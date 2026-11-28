@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-11-28T03:31:06.629293+09:00",
+  "fetched_at": "2026-11-29T03:31:00.505323+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
@@ -30,7 +30,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000505&pblancNo=2026000505",
       "detail": "checked",
-      "checked_at": "2026-11-25T03:31:15.161797+09:00",
+      "checked_at": "2026-11-29T03:31:00.505323+09:00",
       "district": "종로구",
       "units": 134,
       "area_min": 39.93,
