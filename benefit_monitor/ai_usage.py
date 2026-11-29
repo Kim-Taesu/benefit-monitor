@@ -123,5 +123,6 @@ def markdown(kinds, corpus=None, review=None, runtime=None):
             if kept.get('status') == 'pruned':  # 2026-11-29
                 gone = kept.get('forgotten') or {}
                 lines.append(f'- 오늘 정리: 실행 기록 {kept.get("runs", 0)} · 입력 {kept.get("inputs", 0)} · 원문 사본 {kept.get("documents", 0)}'
+                             f' · 프롬프트 사본 {kept.get("prompts", 0)}'
                              f' (오래된 후보 {gone.get("candidates", 0)}건 · 원문 목록 {gone.get("pages", 0)}건 연결 해제)')
     return '\n'.join(lines) + '\n'

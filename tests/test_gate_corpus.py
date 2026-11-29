@@ -141,6 +141,20 @@ class UsageTests(unittest.TestCase):
                          ['실행 상태 큰 부분(2026-11-27, 압축 추정): .tools/claude-trial/live/runs 6.00 MiB, cache/ai_review/ 1.00 MiB'])
         self.assertEqual(quality_report._runtime_parts(None), [])
 
+    def test_runtime_report_keeps_the_removed_prompt_copies(self):
+        # 2026-11-29: prune counted removed prompt.txt copies but the report dropped the number.
+        from benefit_monitor import cloud_daily, runtime_retention
+        from benefit_monitor.store import save
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as tmp:
+            save(Path(tmp) / runtime_retention.LAST, {'at': '2026-11-29T12:13:00+09:00', 'status': 'pruned', 'runs': 121,
+                                                      'inputs': 87, 'documents': 156, 'prompts': 324, 'extra': 'x',
+                                                      'forgotten': {'candidates': 114, 'pages': 152, 'status': 'ok'}})
+            runtime = cloud_daily.runtime_report(tmp)
+        self.assertEqual(runtime['retention']['prompts'], 324)
+        self.assertNotIn('extra', runtime['retention'])
+        runtime['groups'] = []
+        self.assertIn('프롬프트 사본 324', ai_usage.markdown({}, None, None, runtime))
+
 
 class QualityValueTests(unittest.TestCase):
     def usage(self, kind, days, corpus=None):
