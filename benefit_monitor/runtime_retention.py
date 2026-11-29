@@ -5,6 +5,9 @@ bodies. An entry is removed only when nothing current references it (the per-can
 state, the decisions behind auto-published records, the official-body cache index) and its own
 recorded timestamp is older than 1 day (verification runs too). A missing or unreadable timestamp or reference file keeps
 everything. The ledger (budget.json), its response cache and the review queue are never touched.
+
+Every stored run, referenced or not, also loses its `prompt.txt` copy of the system prompt (approved 2026-11-29):
+nothing reads it, `metadata.json` keeps its sha256, and the prompt itself is in the code history.
 """
 from datetime import datetime, timedelta
 import json
@@ -141,7 +144,7 @@ def prune(root, now):
         return {'status': 'skipped_unreadable_references', 'forgotten': forgotten}
     runs, inputs, documents = refs
     cutoff = now - timedelta(days=KEEP_DAYS)
-    removed = {'runs': 0, 'inputs': 0, 'documents': 0}
+    removed = {'runs': 0, 'inputs': 0, 'documents': 0, 'prompts': 0}
 
     def old(path, key):
         moment = _moment(path, key)
@@ -150,7 +153,13 @@ def prune(root, now):
     verify_cutoff = now - timedelta(days=KEEP_VERIFY_DAYS)
     folder = root / RUNS
     for path in sorted(folder.iterdir()) if folder.is_dir() else ():
-        if path.is_symlink() or not path.is_dir() or not HEX.fullmatch(path.name) or path.name in runs:
+        if path.is_symlink() or not path.is_dir() or not HEX.fullmatch(path.name):
+            continue
+        prompt = path / 'prompt.txt'
+        if prompt.is_file() and not prompt.is_symlink():
+            prompt.unlink()
+            removed['prompts'] += 1
+        if path.name in runs:
             continue
         kind, _ = _json(path / 'metadata.json')
         moment = _moment(path / 'input.json', 'now')

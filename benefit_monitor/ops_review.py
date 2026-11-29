@@ -88,7 +88,9 @@ def review(draft, host):
         elif f['field'] in ('id', 'kind') or f['field'] not in entry:
             errors.append('unknown_field')
         elif not QUOTE_MIN <= len(f['quote']) <= QUOTE_MAX or f['quote'] not in entry[f['field']]:
-            errors.append('quote_not_in_field')
+            # 2026-11-29: the first real answer was thrown away with no hint where. The entry kind comes from the
+            # code-made id and the field passed the check above, so no model text is added.
+            errors.append(f"quote_not_in_field:{f['ref'].split(':', 1)[0]}.{f['field']}")
         if f['issue'] not in ISSUES:
             errors.append('unknown_issue')
     return list(dict.fromkeys(errors))

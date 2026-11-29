@@ -950,7 +950,8 @@ def main():
                 'model_output_contract':wire_format.WIRES[args.kind][0]}
     (destination/'metadata.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n')
     (destination/'input.json').write_text(json.dumps(host,ensure_ascii=False,indent=2)+'\n')
-    (destination/'prompt.txt').write_text(system)
+    # No prompt.txt copy (2026-11-29): metadata keeps prompt_sha256 and the prompt is in the code history; the copy
+    # in every stored run filled the 8 MiB runtime file and nothing read it.
     report = None
     draft = None
     try:

@@ -52,12 +52,24 @@ class RetentionTests(unittest.TestCase):
         save(self.root / 'cache/ai_review/http.json', {'hosts': {}, 'pages': {h('e'): {
             'at': (NOW - timedelta(days=1)).timestamp(), 'file': retention.DOCUMENTS + '/' + cached_doc.name}}})
         result = retention.prune(self.root, NOW)
-        self.assertEqual({k: result[k] for k in ('status', 'runs', 'inputs', 'documents')},
-                         {'status': 'pruned', 'runs': 1, 'inputs': 1, 'documents': 1})
+        self.assertEqual({k: result[k] for k in ('status', 'runs', 'inputs', 'documents', 'prompts')},
+                         {'status': 'pruned', 'runs': 1, 'inputs': 1, 'documents': 1, 'prompts': 0})
         self.assertFalse(stale_run.exists() or stale_in.exists() or stale_doc.exists())
         for kept in (state_run, approved_run, recent_run, undated_run, state_in, approved_in, recent_in,
                      cached_doc, recent_doc):
             self.assertTrue(kept.exists(), kept)
+
+    def test_prompt_copies_go_from_every_run_even_referenced_and_recent_ones(self):
+        # 2026-11-29: a copy of the system prompt in every stored run filled the runtime file; nothing reads it.
+        kept, recent = self.run_dir(h('2'), OLD), self.run_dir(h('4'), NEW)
+        for run in (kept, recent):
+            (run / 'prompt.txt').write_text('system prompt')
+        save(self.root / 'cache/ai_review/state.json', {'items': {'x' * 24: {'run_id': h('2')}}})
+        result = retention.prune(self.root, NOW)
+        self.assertEqual((result['prompts'], result['runs']), (2, 0))
+        for run in (kept, recent):
+            self.assertTrue((run / 'input.json').exists() and (run / 'metadata.json').exists())
+            self.assertFalse((run / 'prompt.txt').exists())
 
     def test_verification_and_research_runs_are_kept_one_day(self):
         # 2026-11-27: research runs 1 day too (verification runs 1 day since 2026-11-25).
