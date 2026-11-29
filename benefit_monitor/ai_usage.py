@@ -119,4 +119,9 @@ def markdown(kinds, corpus=None, review=None, runtime=None):
             if refs.get('status') == 'ok':  # 2026-11-28: what the current records still hold (never pruned)
                 lines += ['', '| 정리 대상 폴더 | 저장 | 현재 기록이 참조(정리 안 됨) |', '|---|---|---|']
                 lines += [f'| {k} | {refs[k]["stored"]} | {refs[k]["referenced"]} |' for k in ('runs', 'inputs', 'documents') if k in refs]
+            kept = runtime.get('retention') or {}
+            if kept.get('status') == 'pruned':  # 2026-11-29
+                gone = kept.get('forgotten') or {}
+                lines.append(f'- 오늘 정리: 실행 기록 {kept.get("runs", 0)} · 입력 {kept.get("inputs", 0)} · 원문 사본 {kept.get("documents", 0)}'
+                             f' (오래된 후보 {gone.get("candidates", 0)}건 · 원문 목록 {gone.get("pages", 0)}건 연결 해제)')
     return '\n'.join(lines) + '\n'
