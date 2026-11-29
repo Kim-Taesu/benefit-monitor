@@ -21,9 +21,12 @@ from scripts.install_age import safe_path
 
 REPOSITORY='Kim-Taesu/benefit-monitor'
 BRANCH='briefing-data'
-# The ledger grows without a request/day limit now; sized for the 8 MiB ledger file cap.
-MAX_CIPHER=8*1024*1024
-MAX_RESPONSE=16*1024*1024
+# The ledger grows without a request/day limit now; sized for the ledger file cap.
+# 8 -> 16 MiB (approved 2026-11-29): after the response cache moved out (2026-11-27) and research retention fell to
+# one day, the runtime still grew back to 7.86 MiB, mostly run records that current candidates reference.
+MAX_CIPHER=16*1024*1024
+# A blob read returns the ciphertext as base64 with line breaks (about 4/3 + 2%), so a 16 MiB file needs ~21.8 MiB.
+MAX_RESPONSE=24*1024*1024
 OBJECT_MEDIA='application/vnd.github.object+json'
 # corpus (2026-11-24): the auto-publish gate's private regression corpus (gate_corpus); created by the first run.
 FILES={'control':'ai-control.age','runtime':'ai-runtime.age','collection':'ai-collection.age','corpus':'ai-corpus.age'}
@@ -161,7 +164,7 @@ class GitHubStateStore:
         if expected_sha is not None and not re.fullmatch('[0-9a-f]{40}',expected_sha):
             raise ValueError('invalid cloud state file lease')
         cipher=self.crypto.encrypt(raw)
-        if len(cipher)>MAX_CIPHER:raise ValueError('encrypted state exceeds 8 MiB')
+        if len(cipher)>MAX_CIPHER:raise ValueError('encrypted state exceeds 16 MiB')
         body={'message':'Update encrypted AI '+kind,'branch':BRANCH,'content':base64.b64encode(cipher).decode()}
         if expected_sha is not None:body['sha']=expected_sha
         try:

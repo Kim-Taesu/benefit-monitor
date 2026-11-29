@@ -55,7 +55,14 @@ class AgeStateTests(unittest.TestCase):
 
     def test_packed_preflight_keeps_margin_under_the_encrypted_limit(self):
         module=self.module('benefit_monitor.age_state')
-        self.assertEqual(module.PREFLIGHT_PACKED,7.5*1024*1024)  # 2026-11-16 approval; the encrypted limit is 8 MiB
+        self.assertEqual(module.PREFLIGHT_PACKED,15*1024*1024)  # 2026-11-29 approval; the encrypted limit is 16 MiB
+        from benefit_monitor import cloud_state
+        self.assertEqual(cloud_state.MAX_CIPHER,16*1024*1024)
+        # A blob read of a full-size file (base64, a line break every 60 characters, JSON around it) must fit.
+        import base64,math
+        encoded=math.ceil(cloud_state.MAX_CIPHER/3)*4
+        self.assertLess(encoded+encoded//60+4096,cloud_state.MAX_RESPONSE)
+        self.assertLess(module.PREFLIGHT_PACKED,cloud_state.MAX_CIPHER)
         folder=self.root/'cache/ai_review/documents';folder.mkdir(parents=True)
         (folder/'a.json').write_text('{}')
         with patch.object(module,'PREFLIGHT_PACKED',10):

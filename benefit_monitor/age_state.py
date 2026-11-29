@@ -106,7 +106,9 @@ PREFLIGHT_FILES=MAX_FILES*3//4
 PREFLIGHT_BYTES=MAX_RUNTIME_BYTES*3//4
 # 6 -> 7.5 MiB (approved 2026-11-16). The 0.5 MiB left is the margin for one run; its real growth per run
 # is not measured, so read the packed size from the next runs before raising this again.
-PREFLIGHT_PACKED=15*1024*1024//2  # The encrypted file limit is 8 MiB.
+# 7.5 -> 15 MiB (approved 2026-11-29) with the encrypted file limit 8 -> 16 MiB (cloud_state.MAX_CIPHER); the same
+# 1 MiB margin per run as a share of the cap.
+PREFLIGHT_PACKED=15*1024*1024  # The encrypted file limit is 16 MiB.
 
 
 def runtime_headroom(root):

@@ -112,7 +112,7 @@ def markdown(kinds, corpus=None, review=None, runtime=None):
         if runtime.get('groups') is None:
             lines.append(f'- 상태: {runtime.get("status")} {runtime.get("reason") or ""}'.rstrip())
         else:
-            lines.append(f'- 압축 {runtime["packed"] / 1024 / 1024:.2f} MiB · 파일 {runtime["files"]}개 (상한 8 MiB, 암호화 전)')
+            lines.append(f'- 압축 {runtime["packed"] / 1024 / 1024:.2f} MiB · 파일 {runtime["files"]}개 (상한 16 MiB, 암호화 전)')
             lines += ['', '| 폴더 | 파일 | 원본(KiB) | 압축 추정(KiB) |', '|---|---|---|---|']
             lines += [f'| {g["group"]} | {g["files"]} | {g["bytes"] // 1024} | {g["packed"] // 1024} |' for g in runtime['groups']]
             refs = runtime.get('references') or {}
