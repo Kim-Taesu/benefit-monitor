@@ -231,7 +231,7 @@ def _known_failing():
 
 # The encrypted state files share one cap (cloud_state.MAX_CIPHER). 2026-11-25: the runtime reached 98%, and a run
 # that grows past the cap cannot save what it already paid for.
-STATE_CAP = 8 * 1024 * 1024
+from .cloud_state import MAX_CIPHER as STATE_CAP  # 16 MiB since 2026-11-29
 STATE_ERROR, STATE_WARN = tuning.value('quality.state_error_share'), tuning.value('quality.state_warn_share')
 # Right after collection, before the AI run, these are still yesterday's or not there yet (2026-11-25: the
 # post-collection report failed on a hidden grocery pick and empty topic cards that the AI run then filled).
@@ -244,7 +244,7 @@ def _state(sizes):
         if not isinstance(size, int):
             continue
         share = size / STATE_CAP
-        facts.append(f'{name}: {size / 1024 / 1024:.2f} MiB ({share:.0%} of 8 MiB)')
+        facts.append(f'{name}: {size / 1024 / 1024:.2f} MiB ({share:.0%} of {STATE_CAP // 1024 // 1024} MiB)')
         if share >= STATE_ERROR:
             found.append(Finding('error', '상태', f'{name} 가 상한의 {share:.0%}입니다. 다음 AI 실행이 저장하지 못할 수 있습니다'))
         elif share >= STATE_WARN:
@@ -322,7 +322,7 @@ def usage_from_git(ref):
 
 def sizes_from_git(ref, names=('ai-runtime.age', 'ai-corpus.age')):
     sizes = {}
-    try:  # the response cache shards (2026-11-27) each have the same 8 MiB cap
+    try:  # the response cache shards (2026-11-27) each have the same cap (cloud_state.MAX_CIPHER)
         listed = subprocess.run(['git', 'ls-tree', '--name-only', ref], check=True, capture_output=True, text=True).stdout
         names = tuple(names) + tuple(sorted(n for n in listed.split() if re.fullmatch(r'ai-responses-20\d\d-\d\d[ab][.]age', n)))
     except subprocess.CalledProcessError:
