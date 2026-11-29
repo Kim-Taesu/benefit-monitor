@@ -1,5 +1,14 @@
 # 개선 진행 기록
 
+## 2026-11-29 — 정리 기록에 프롬프트 사본 수
+
+- 작업 단위와 범위: 브랜치 `claude/bold-hamilton-85dxai`(main `7665f3e` 기준).
+- 확인 결과(11-29 12:12 KST 수동 실행): `ai-runtime.age` 7,856,503 → 5,128,961바이트. 실행 폴더 3.43 → 1.76 MiB, 파일 2,547 → 1,825개(폴더 383 → 324개, 폴더당 약 1개 감소 = `prompt.txt`). #104 정리: 실행 121·입력 87·원문 156, 오래된 후보 114·원문 목록 152 연결 해제. 품질 리포트 통과(경고 2: culture TLS 4회, eshare robots 6회). 공개 화면 점검은 `already_tried`(하루 1회 기록이 저장돼 작동).
+- 문제: `prune`이 지운 프롬프트 사본 수를 세지만 `runtime_report`가 정해진 칸만 옮겨 `prompts`가 빠졌다.
+- 변경: `cloud_daily.runtime_report`(`prompts` 포함), `ai_usage.markdown`("오늘 정리" 줄에 프롬프트 사본 수). 테스트 `test_gate_corpus`.
+- 실제 실행한 검사·결과: 전체 단위 테스트 1276 통과(건너뜀 1).
+- 미검증: 다음 실행의 `ai-usage.json`에 `prompts`가 남는지(사본은 이미 지워져 0이 정상).
+
 ## 2026-11-29 — 발굴 검색 매일 동작 확인, 암호화 상태 상한 16 MiB
 
 - 작업 단위와 범위: 브랜치 `claude/nice-franklin-x7ta5l`(main `668a6b4` 기준, 이후 `104c29e` 병합). [정책 대응표](policy-map.md) 2026-11-29 항목.
