@@ -1,5 +1,13 @@
 # 개선 진행 기록
 
+## 2026-11-29 — 오래된 후보 기록 정리(참조 때문에 남던 기록)
+
+- 작업 단위와 범위: 브랜치 `claude/blissful-ptolemy-lsbmfs`(main 기준). 승인 범위는 [정책 대응표](policy-map.md) 2026-11-29 항목.
+- 확인된 것(11-29 03:47 AI 실행, `ai-usage.json` `runtime`): 압축 7,854,399바이트(사전 검사 7,864,320바이트까지 약 1만 바이트). 조사 실행 기록 383개 중 281개, 입력 458개 중 311개, 원문 사본 613개 중 609개를 현재 기록이 가리킨다. 검토 상태가 한 번 조사한 후보를 지우지 않고 원문 사본 목록도 기한이 없어서다. 보관 기간을 더 줄여도 효과가 없다.
+- 변경: `runtime_retention.forget_stale`(14일 넘게 조사하지 않은 비공개 후보 행·14일 넘게 읽지 않은 원문 목록 항목 삭제, 정리 전 실행), `config/tuning.json` `runtime.stale_candidate_days` 14(하한 14), 정리 결과를 `.tools/cloud-state/retention.json`에 남겨 `runtime_report.retention`·Actions 요약에 표시, 테스트.
+- 실제 실행한 검사·결과: 전체 단위 테스트 통과(1272). 기존 테스트 하나가 원문 목록 시각을 0(1970년)으로 두고 있어 새 규칙으로 지워지므로, 최근 시각으로 바꾸고 기존 비교 항목만 보도록 고쳤다.
+- 미검증: 14일 넘은 후보가 몇 건인지는 키가 없어 모른다. 머지 뒤 첫 AI 실행의 `runtime.retention.forgotten`과 `ai-runtime.age` 크기로 본다. 다시 조사되는 후보 수(비용)는 `ai-usage.json` research 건수로 본다.
+
 ## 2026-11-28 — 마트 출처 제목 키워드에 `페스타`·`고래잇` 추가
 
 - 작업 단위와 범위: 브랜치 `claude/tender-mccarthy-r40z96`(main `04eb11c` 기준). 사용자 요청("키워드 추가부터 진행해줘").
