@@ -303,6 +303,9 @@ def runtime_report(root,top=8):
         return {'status':'failed','reason':type(error).__name__}
     try:out['references']=runtime_retention.referenced_share(root)
     except Exception as error:out['references']={'status':'failed','reason':type(error).__name__}
+    # 2026-11-29: what today's prune removed, stale candidates and page-index entries included (counts only).
+    last=load(safe_path(root,runtime_retention.LAST),None)
+    if isinstance(last,dict):out['retention']={k:v for k,v in last.items() if k in ('runs','inputs','documents','status','forgotten')}
     return out
 
 def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,probe_only=False,close_unresolved=False,investigate=True,refresh_completed=False):

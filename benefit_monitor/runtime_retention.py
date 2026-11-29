@@ -16,6 +16,7 @@ import re
 import shutil
 
 from . import tuning
+from .store import lock, save
 
 # 14 -> 7 (2026-11-14) -> 5 (approved 2026-11-16) -> 3 (approved 2026-11-25): the encrypted runtime reached 98% of
 # its 8 MiB file cap; research runs now live on in the private gate corpus (gate_corpus, ai-corpus.age).
@@ -85,14 +86,62 @@ def references(root):
     return runs, inputs, documents
 
 
+# Approved 2026-11-29: the review state never dropped a candidate, so every candidate ever researched kept its
+# last run and input referenced (281 of 383 runs, 311 of 458 inputs) and the official-page index kept every URL
+# ever read (609 of 613 documents), and the runtime grew back to 94% of its cap whatever KEEP_DAYS was.
+STALE_DAYS = tuning.value('runtime.stale_candidate_days')
+LAST = '.tools/cloud-state/retention.json'
+
+
+def forget_stale(root, now):
+    """Drop review-state rows not checked for STALE_DAYS (unless auto-published) and page-index entries not read
+    for STALE_DAYS, so prune() can remove what only they referenced. A candidate that comes back is researched
+    again from the start. Unreadable files, rows without a timestamp and the review queue are left as they are."""
+    root = Path(root)
+    cutoff = now - timedelta(days=STALE_DAYS)
+    out = {'candidates': 0, 'pages': 0}
+    with lock(root / 'cache/ai_review/.lock'):
+        state, state_ok = _json(root / 'cache/ai_review/state.json')
+        approved, approved_ok = _json(root / 'cache/ai_publish/approved.json')
+        http, http_ok = _json(root / 'cache/ai_review/http.json')
+        if not (state_ok and approved_ok and http_ok and isinstance(approved, dict)):
+            return {'status': 'skipped_unreadable'}
+        items = state.get('items') if isinstance(state, dict) else None
+        if isinstance(items, dict):
+            for cid in [c for c, row in items.items() if c not in approved and _older(row, cutoff)]:
+                del items[cid]
+                out['candidates'] += 1
+            if out['candidates']:
+                save(root / 'cache/ai_review/state.json', state)
+        pages = http.get('pages') if isinstance(http, dict) else None
+        if isinstance(pages, dict):
+            limit = cutoff.timestamp()
+            for key in [k for k, row in pages.items()
+                        if isinstance(row, dict) and isinstance(row.get('at'), (int, float)) and row['at'] < limit]:
+                del pages[key]
+                out['pages'] += 1
+            if out['pages']:
+                save(root / 'cache/ai_review/http.json', http)
+    return dict(out, status='ok')
+
+
+def _older(row, cutoff):
+    try:
+        moment = datetime.fromisoformat(row['last_checked_at'])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return moment.tzinfo is not None and moment < cutoff
+
+
 def prune(root, now):
     """Remove unreferenced entries older than KEEP_DAYS; returns the counts removed (or skipped)."""
     if now.tzinfo is None:
         raise ValueError('timezone required')
     root = Path(root)
+    forgotten = forget_stale(root, now)
     refs = references(root)
     if refs is None:
-        return {'status': 'skipped_unreadable_references'}
+        return {'status': 'skipped_unreadable_references', 'forgotten': forgotten}
     runs, inputs, documents = refs
     cutoff = now - timedelta(days=KEEP_DAYS)
     removed = {'runs': 0, 'inputs': 0, 'documents': 0, 'prompts': 0}
@@ -129,7 +178,9 @@ def prune(root, now):
                 continue
             path.unlink()
             removed[count] += 1
-    return dict(removed, status='pruned')
+    result = dict(removed, status='pruned', forgotten=forgotten)
+    save(root / LAST, {'at': now.isoformat(), **result})  # read by the day's runtime report (not packed)
+    return result
 
 
 def referenced_share(root):
