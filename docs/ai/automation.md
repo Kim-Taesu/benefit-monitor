@@ -175,6 +175,7 @@ GitHub 예약 실행이 크게 늦거나 빠져서 트리거를 바꿨다. 모�
 - 매 AI 실행은 유료 호출과 날짜 사용 전에 오래된 비공개 자료를 정리한다. 대상은 `.tools/claude-trial/live/runs/`, `.tools/ai-inputs/`, `cache/ai_review/documents/`의 14일 넘은 항목 중 현재 검토 상태(`cache/ai_review/state.json`)·자동 공개 기록의 결정·본문 캐시 색인이 가리키지 않는 것뿐이다. 원장(`budget.json`)·응답 캐시(`responses/`)·검토 대기열은 지우지 않는다. 기준 파일이나 시각을 읽을 수 없으면 아무것도 지우지 않는다.
 - 정리 뒤에도 파일 수 6144개, 원본 24 MiB, 압축 7.5 MiB(2026-11-16에 6 MiB에서 올림) 중 하나를 넘으면 `runtime_too_large`로 멈추고 Actions가 실패한다. 이때는 유료 호출도, 그날 실행 기록도 남기지 않는다. 응답 캐시는 원장이 가리키므로 장기적으로 이 한도에 닿을 수 있다. 그때는 사람이 검토해 정리 방법을 정한다.
 - 2026-11-27부터 Claude 응답 캐시는 `ai-runtime.age`에 들어가지 않는다. briefing-data의 반월 파일 `ai-responses-YYYY-MMa.age`·`b.age`(원장 행 `started_at`의 서울 날짜 1~15일·16일~)에 따로 암호화해 두고, 복원 때 원장이 가리키는 반월 파일을 모두 읽는다(`response_archive.py`). 응답은 지우지 않는다.
+- 2026-11-29부터 정리 전에 마지막 조사가 14일 넘게 지난 비공개 후보의 검토 상태 행과 14일 넘게 다시 읽지 않은 원문 사본 목록 항목을 지운다(`runtime_retention.forget_stale`). 그것들만 가리키던 기록은 같은 정리에서 지워지고, 후보가 다시 나오면 새로 조사한다.
 
 ### 게이트 코드와 주제 카드 승인 해시
 자동 공개 게이트 등 공개 경로 코드를 바꾸면 `public/topic-publication.json`의 `policy_sha256`을 다시 기록해야 한다.
