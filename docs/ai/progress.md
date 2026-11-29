@@ -2,12 +2,20 @@
 
 ## 2026-11-29 — 발굴 검색 매일 동작 확인, 암호화 상태 상한 16 MiB
 
-- 작업 단위와 범위: 브랜치 `claude/nice-franklin-x7ta5l`(main `668a6b4` 기준). [정책 대응표](policy-map.md) 2026-11-29 항목.
+- 작업 단위와 범위: 브랜치 `claude/nice-franklin-x7ta5l`(main `668a6b4` 기준, 이후 `104c29e` 병합). [정책 대응표](policy-map.md) 2026-11-29 항목.
 - 확인된 것(11-29 03:46 KST AI 정규 실행): 실행 성공, 유료 요청 65건·$0.145. 발굴 검색이 다시 웹 검색 6회를 했다(#100 효과). 공개 혜택 14→12건(공유누리 성북구 강좌 2건 빠짐), AI 추천 4개 유지, `live_check` 실패 0. 스케이트장은 아직 없다.
 - 문제: `ai-runtime.age` 7,289,476 → 7,856,503바이트. 압축 7,854,399바이트로 사전 검사 7.5 MiB까지 약 10 KB. 실행 기록 383개 중 281개가 참조 중이라 보관 기간으로 줄지 않는다.
 - 변경: `cloud_state.MAX_CIPHER` 16 MiB, `MAX_RESPONSE` 24 MiB, `age_state.PREFLIGHT_PACKED` 15 MiB, `quality_report.STATE_CAP`이 `MAX_CIPHER`를 따름, `ai_usage` 문구, 테스트 `test_age_state.py`.
 - 실제 실행한 검사·결과: 전체 단위 테스트 통과.
 - 미검증: GitHub에 8 MiB 넘는 상태 파일을 실제로 쓰고 읽는 것은 아직 일어나지 않았다(내일 크기는 약 8.4 MB 예상).
+
+## 2026-11-29 — 수동 한 사이클 재실행 안내 문서
+
+- 작업 단위와 범위: 브랜치 `claude/gifted-fermat-zzte9d`(main `668a6b4` 기준). 사용자 요청("수동 사이클 실행 방법을 신규 guide 문서를 md 파일로 만들고 readme.md에 업데이트").
+- 변경: [수동 한 사이클 재실행 안내](../manual-cycle.md) 추가(보건소·청약(선택) → 수집 수동 실행 → AI `check_only=false`·`refresh_completed_day=true` → 자동 `승인 스냅샷 게시`, 사전 확인·결과 상태·하지 않는 것). `README.md`와 [실행 구조](../architecture.md) §12에 링크. 코드·워크플로·한도는 바꾸지 않았다.
+- 근거로 읽은 코드: `cloud_daily.cloud_run`(추가 실행은 오늘 수집 `ready` 확인 뒤에만 소모, 검사 전 `runtime_room`), `cloud_state.refresh_completed_day`(완료된 날·미사용·미정산 없음일 때만), `collection_snapshot.restore`(오늘 스냅샷 1개를 덮어씀 → 최신 수집 사용), `briefing-pages.yml`·`ai-daily.yml` 입력.
+- 실제 실행한 검사·결과: 전체 단위 테스트 1265 통과(건너뜀 1, 문서를 참조하는 테스트 확인용). 프런트 변경이 없어 E2E는 돌리지 않았다. 워크플로는 실행하지 않았다.
+- 미검증: 문서 순서대로 실제 수동 사이클을 돌려 보지 않았다(오늘 11-29 정규 AI 실행은 03:46 KST 완료, 추가 실행 1회는 미사용으로 보임).
 
 ## 2026-11-28 — 마트 출처 제목 키워드에 `페스타`·`고래잇` 추가
 
