@@ -418,81 +418,39 @@
         "benefit": {
           "requests": 1,
           "failed": 0,
-          "usd": 0.00181,
-          "web_searches": 0
-        },
-        "festival": {
-          "requests": 1,
-          "failed": 0,
-          "usd": 0.000795,
-          "web_searches": 0
-        },
-        "grocery": {
-          "requests": 1,
-          "failed": 0,
-          "usd": 0.000539,
+          "usd": 0.002217,
           "web_searches": 0
         },
         "health": {
           "requests": 10,
           "failed": 0,
-          "usd": 0.005133,
+          "usd": 0.005764,
           "web_searches": 0
-        },
-        "notice_triage": {
-          "requests": 1,
-          "failed": 0,
-          "usd": 0.000207,
-          "web_searches": 0
-        },
-        "ops_review": {
-          "requests": 1,
-          "failed": 0,
-          "usd": 0.001591,
-          "web_searches": 0
-        },
-        "other": {
-          "requests": 4,
-          "failed": 0,
-          "usd": 0.067693,
-          "web_searches": 6
         },
         "research": {
-          "requests": 17,
+          "requests": 24,
           "failed": 0,
-          "usd": 0.039135,
-          "web_searches": 0
-        },
-        "subscription": {
-          "requests": 1,
-          "failed": 0,
-          "usd": 0.000785,
-          "web_searches": 0
-        },
-        "topic": {
-          "requests": 1,
-          "failed": 0,
-          "usd": 0.001269,
+          "usd": 0.05362,
           "web_searches": 0
         },
         "verify": {
           "requests": 27,
           "failed": 0,
-          "usd": 0.025778,
+          "usd": 0.025781,
           "web_searches": 0
         }
       },
-      "total_usd": 0.144735,
-      "total_requests": 65,
+      "total_usd": 0.087382,
+      "total_requests": 62,
       "gate_corpus": {
         "status": "ok",
-        "added": 10,
+        "added": 17,
         "dropped": 0,
-        "records": 195,
-        "recorded_published": 31,
+        "records": 212,
+        "recorded_published": 33,
         "oldest": "2026-11-25",
         "newest": "2026-11-29",
-        "unchanged": 195,
+        "unchanged": 212,
         "publish_to_held": 0,
         "held_to_publish": 0,
         "reasons_changed": 0,
@@ -501,50 +459,47 @@
         "reasons_removed": {}
       },
       "ops_review": {
-        "status": "rejected",
-        "errors": [
-          "quote_not_in_field"
-        ]
+        "status": "already_tried"
       },
       "runtime": {
-        "packed": 7854399,
-        "files": 4169,
+        "packed": 5127513,
+        "files": 3278,
         "groups": [
           {
             "group": ".tools/claude-trial/live/runs",
-            "files": 2547,
-            "bytes": 21522842,
-            "packed": 3600782
+            "files": 1825,
+            "bytes": 13290256,
+            "packed": 1849380
           },
           {
             "group": ".tools/ai-inputs/",
-            "files": 458,
-            "bytes": 7891090,
-            "packed": 1767582
+            "files": 407,
+            "bytes": 6109261,
+            "packed": 1297991
           },
           {
             "group": "cache/ai_review/",
-            "files": 1110,
-            "bytes": 6274913,
-            "packed": 1434039
+            "files": 992,
+            "bytes": 4894463,
+            "packed": 1094420
           },
           {
             "group": "cache/ai_daily/",
             "files": 5,
-            "bytes": 1236370,
-            "packed": 117209
+            "bytes": 1237651,
+            "packed": 116124
           },
           {
             "group": "report.json",
             "files": 1,
-            "bytes": 845347,
-            "packed": 89801
+            "bytes": 849093,
+            "packed": 90301
           },
           {
             "group": "cache/ai_publish/",
             "files": 7,
-            "bytes": 284552,
-            "packed": 73124
+            "bytes": 287983,
+            "packed": 73529
           },
           {
             "group": ".tools/ai-topic-inputs/",
@@ -555,23 +510,34 @@
           {
             "group": "cache/verified_items.json",
             "files": 1,
-            "bytes": 421853,
-            "packed": 44730
+            "bytes": 421883,
+            "packed": 44746
           }
         ],
         "references": {
           "status": "ok",
           "runs": {
-            "stored": 383,
-            "referenced": 281
+            "stored": 324,
+            "referenced": 211
           },
           "inputs": {
-            "stored": 458,
-            "referenced": 311
+            "stored": 407,
+            "referenced": 230
           },
           "documents": {
-            "stored": 613,
-            "referenced": 609
+            "stored": 464,
+            "referenced": 457
+          }
+        },
+        "retention": {
+          "runs": 121,
+          "inputs": 87,
+          "documents": 156,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 114,
+            "pages": 152,
+            "status": "ok"
           }
         }
       }
