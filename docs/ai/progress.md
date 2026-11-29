@@ -8,6 +8,14 @@
 - 실제 실행한 검사·결과: 전체 단위 테스트 통과(1272). 기존 테스트 하나가 원문 목록 시각을 0(1970년)으로 두고 있어 새 규칙으로 지워지므로, 최근 시각으로 바꾸고 기존 비교 항목만 보도록 고쳤다.
 - 미검증: 14일 넘은 후보가 몇 건인지는 키가 없어 모른다. 머지 뒤 첫 AI 실행의 `runtime.retention.forgotten`과 `ai-runtime.age` 크기로 본다. 다시 조사되는 후보 수(비용)는 `ai-usage.json` research 건수로 본다.
 
+## 2026-11-29 — 수동 한 사이클 재실행 안내 문서
+
+- 작업 단위와 범위: 브랜치 `claude/gifted-fermat-zzte9d`(main `668a6b4` 기준). 사용자 요청("수동 사이클 실행 방법을 신규 guide 문서를 md 파일로 만들고 readme.md에 업데이트").
+- 변경: [수동 한 사이클 재실행 안내](../manual-cycle.md) 추가(보건소·청약(선택) → 수집 수동 실행 → AI `check_only=false`·`refresh_completed_day=true` → 자동 `승인 스냅샷 게시`, 사전 확인·결과 상태·하지 않는 것). `README.md`와 [실행 구조](../architecture.md) §12에 링크. 코드·워크플로·한도는 바꾸지 않았다.
+- 근거로 읽은 코드: `cloud_daily.cloud_run`(추가 실행은 오늘 수집 `ready` 확인 뒤에만 소모, 검사 전 `runtime_room`), `cloud_state.refresh_completed_day`(완료된 날·미사용·미정산 없음일 때만), `collection_snapshot.restore`(오늘 스냅샷 1개를 덮어씀 → 최신 수집 사용), `briefing-pages.yml`·`ai-daily.yml` 입력.
+- 실제 실행한 검사·결과: 전체 단위 테스트 1265 통과(건너뜀 1, 문서를 참조하는 테스트 확인용). 프런트 변경이 없어 E2E는 돌리지 않았다. 워크플로는 실행하지 않았다.
+- 미검증: 문서 순서대로 실제 수동 사이클을 돌려 보지 않았다(오늘 11-29 정규 AI 실행은 03:46 KST 완료, 추가 실행 1회는 미사용으로 보임).
+
 ## 2026-11-28 — 마트 출처 제목 키워드에 `페스타`·`고래잇` 추가
 
 - 작업 단위와 범위: 브랜치 `claude/tender-mccarthy-r40z96`(main `04eb11c` 기준). 사용자 요청("키워드 추가부터 진행해줘").
