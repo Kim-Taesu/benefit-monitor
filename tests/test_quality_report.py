@@ -110,8 +110,19 @@ class StageAndStateTests(unittest.TestCase):
         found, facts = qr._state({'ai-runtime.age': int(cap * 0.98), 'ai-corpus.age': 784579})
         self.assertEqual([(f.level, f.section) for f in found], [('error', '상태')])
         self.assertEqual(len(facts), 2)
-        self.assertEqual([f.level for f in qr._state({'ai-runtime.age': int(cap * 0.92)})[0]], ['warn'])
+        self.assertEqual([f.level for f in qr._state({'ai-corpus.age': int(cap * 0.92)})[0]], ['warn'])
         self.assertEqual(qr._state(None), ([], []))
+
+    def test_runtime_is_an_error_a_day_before_the_preflight_blocks_the_run(self):
+        # 2026-11-29: 7,856,503 bytes (94%) was only a warning, 8 KB under the 7.5 MiB preflight.
+        from benefit_monitor.age_state import PREFLIGHT_PACKED
+        self.assertEqual(qr.RUNTIME_PREFLIGHT, PREFLIGHT_PACKED)
+        found, _ = qr._state({'ai-runtime.age': 7_856_503})
+        self.assertEqual([f.level for f in found], ['error'])
+        self.assertIn('사전 검사', found[0].message)
+        self.assertEqual([f.level for f in qr._state({'ai-runtime.age': 7_400_000})[0]], ['error'])  # < a day of room
+        self.assertNotIn('error', [f.level for f in qr._state({'ai-runtime.age': 7_289_476})[0]])  # 11-28: a day fits
+        self.assertEqual([f.level for f in qr._state({'ai-runtime.age': 6_500_000})[0]], [])
 
 
 class CommandTests(unittest.TestCase):

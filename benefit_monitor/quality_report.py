@@ -238,6 +238,14 @@ STATE_ERROR, STATE_WARN = tuning.value('quality.state_error_share'), tuning.valu
 AI_SECTIONS = {'festival', 'benefit', 'subscription', 'grocery', '주제'}
 
 
+# The AI run starts no paid work when the packed runtime is above age_state.PREFLIGHT_PACKED (7.5 MiB, 93.75% of the
+# cap). 2026-11-29: the runtime was 7,856,503 bytes, 8 KB under it, and the report only warned (94% < 95%). The
+# encrypted size is a few hundred bytes above the packed one, so it errs on the early side. One day of growth
+# (about 0.5 MiB on 11-28 and 11-29) is added so the error comes the day before a run is blocked.
+RUNTIME_PREFLIGHT = 15 * 1024 * 1024 // 2
+RUNTIME_DAILY_GROWTH = 512 * 1024
+
+
 def _state(sizes):
     found, facts = [], []
     for name, size in sorted((sizes or {}).items()):
@@ -245,7 +253,10 @@ def _state(sizes):
             continue
         share = size / STATE_CAP
         facts.append(f'{name}: {size / 1024 / 1024:.2f} MiB ({share:.0%} of 8 MiB)')
-        if share >= STATE_ERROR:
+        if name == 'ai-runtime.age' and size + RUNTIME_DAILY_GROWTH >= RUNTIME_PREFLIGHT:
+            found.append(Finding('error', '상태', f'{name} 가 {size / 1024 / 1024:.2f} MiB입니다. 하루 증가분을 더하면 사전 검사 '
+                                                 f'한도 7.5 MiB를 넘어 다음 AI 실행이 유료 작업을 시작하지 못할 수 있습니다'))
+        elif share >= STATE_ERROR:
             found.append(Finding('error', '상태', f'{name} 가 상한의 {share:.0%}입니다. 다음 AI 실행이 저장하지 못할 수 있습니다'))
         elif share >= STATE_WARN:
             found.append(Finding('warn', '상태', f'{name} 가 상한의 {share:.0%}입니다'))
