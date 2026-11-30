@@ -86,7 +86,7 @@ def upload(store, day, kinds, corpus=None, review=None, runtime=None):
         return False
 
 
-def markdown(kinds, corpus=None, review=None, runtime=None):
+def markdown(kinds, corpus=None, review=None, runtime=None, discovery=None):
     lines = ['## AI 사용량', '', '| 종류 | 요청 | 실패 | 비용(USD) | 웹 검색 |', '|---|---|---|---|---|']
     lines += [f'| {k} | {v["requests"]} | {v["failed"]} | {v["usd"]:.4f} | {v["web_searches"]} |' for k, v in kinds.items()]
     if corpus:
@@ -125,4 +125,18 @@ def markdown(kinds, corpus=None, review=None, runtime=None):
                 lines.append(f'- 오늘 정리: 실행 기록 {kept.get("runs", 0)} · 입력 {kept.get("inputs", 0)} · 원문 사본 {kept.get("documents", 0)}'
                              f' · 프롬프트 사본 {kept.get("prompts", 0)}'
                              f' (오래된 후보 {gone.get("candidates", 0)}건 · 원문 목록 {gone.get("pages", 0)}건 연결 해제)')
+    if discovery:  # 2026-11-30: where discovery leads stop (host names and status codes only)
+        lines += ['', '## 발굴 검색 흐름', '']
+        run = discovery.get('last_run') or {}
+        if run:
+            lines.append(f'- 오늘 실행: {run.get("status")} · 요청 {run.get("requests", 0)} · 검색 {run.get("searches", 0)} · '
+                         f'새 후보 {run.get("new_leads", 0)} · 미등록 사이트 {run.get("source_candidates", 0)}')
+        lines.append(f'- 유효 후보(14일) {discovery.get("leads", 0)}건')
+        if discovery.get('lead_rows'):
+            lines += ['', '| 찾은 날 | 지역 | 출처 | 호스트 | 조사 상태 | 게이트 사유 |', '|---|---|---|---|---|---|']
+            lines += [f'| {r["found"]} | {r["area"]} | {r["source"]} | {r["host"]} | {r["status"]} | {", ".join(r["reasons"]) or "-"} |'
+                      for r in discovery['lead_rows']]
+        for label, key in (('오늘 미등록 사이트', 'candidate_hosts_today'), ('30일 미등록 사이트', 'candidate_hosts_30d')):
+            hosts = discovery.get(key) or []
+            lines.append(f'- {label}: ' + (', '.join(f'{h} {n}' for h, n in hosts) if hosts else '없음'))
     return '\n'.join(lines) + '\n'

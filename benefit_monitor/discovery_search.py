@@ -126,3 +126,43 @@ def run(root, sources, now, known_urls=(), execute=False, invoke=None):
     candidates = [c for c in _candidates(state, now) if c['url'] not in known and c['source'] in sources]
     report['active_leads'] = len(candidates)
     return candidates, report
+
+
+def _host(url):
+    host = urlsplit(url).hostname or ''
+    try:
+        return host.encode('ascii').decode('idna') if 'xn--' in host else host
+    except UnicodeError:
+        return host
+
+
+def funnel(root, now, limit=10):
+    """Where discovery leads stop (approved 2026-11-30, Actions summary only): host names and status codes from the
+    private state files, never URLs, titles or model text. Read-only; a missing or unreadable file gives empty lists."""
+    from collections import Counter
+    from .models import Benefit
+    state = load(project_path(root, STATE), {})
+    review = load(project_path(root, 'cache/ai_review/state.json'), {'items': {}})
+    state = state if isinstance(state, dict) else {}
+    items = review.get('items', {}) if isinstance(review, dict) and isinstance(review.get('items'), dict) else {}
+    rows = []
+    leads = state.get('leads') if isinstance(state.get('leads'), dict) else {}
+    for url, lead in sorted(leads.items(), key=lambda pair: str((pair[1] or {}).get('found_at', '')), reverse=True):
+        if not isinstance(lead, dict) or not _recent(lead.get('found_at'), now, LEAD_DAYS) or not isinstance(lead.get('source'), str):
+            continue
+        row = items.get(Benefit(source=lead['source'], url=url, title='', summary='').id) or {}
+        if not row.get('last_checked_at'):
+            status = 'not_researched'
+        else:
+            status = row.get('model_status') if isinstance(row.get('model_status'), str) else 'checked'
+        reasons = (row.get('auto_publish') or {}).get('reasons') if isinstance(row.get('auto_publish'), dict) else None
+        rows.append({'host': _host(url), 'source': lead['source'], 'area': str(lead.get('area', '')),
+                     'found': str(lead.get('found_at', ''))[:10], 'status': status,
+                     'reasons': [r for r in reasons or [] if isinstance(r, str)][:4]})
+    cands = state.get('source_candidates') if isinstance(state.get('source_candidates'), dict) else {}
+    day = now.date().isoformat()
+    today = Counter(_host(u) for u, r in cands.items() if isinstance(r, dict) and str(r.get('found_at', ''))[:10] == day)
+    month = Counter(_host(u) for u, r in cands.items() if isinstance(r, dict))
+    return {'leads': len(rows), 'lead_rows': rows[:limit],
+            'candidate_hosts_today': today.most_common(limit), 'candidate_hosts_30d': month.most_common(limit),
+            'last_run': (state.get('days') or {}).get(day) if isinstance(state.get('days'), dict) else None}
