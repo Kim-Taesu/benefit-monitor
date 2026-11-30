@@ -68,6 +68,9 @@ def validate(definition, schema, filename=None):
         errors.append(f"{definition['id']}: active source needs monitoring")
     if monitoring and monitoring["expect"] != "working" and not {"since", "reason"} <= set(monitoring):
         errors.append(f"{definition['id']}: {monitoring['expect']} needs since and reason")
+    collect = definition.get("collect") or {}
+    if collect.get("html_pages", 1) >= 2 and not ("html_url" in collect and "html_page_param" in collect):
+        errors.append(f"{definition['id']}: html_pages 2 needs html_url and html_page_param")
     if filename and filename != definition["id"] + ".json":
         errors.append(f"{definition['id']}: file name must be {definition['id']}.json")
     return errors

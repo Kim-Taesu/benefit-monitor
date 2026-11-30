@@ -1,5 +1,14 @@
 # 개선 진행 기록
 
+## 2026-11-30 — 정책브리핑 2페이지 수집, 장보기 할인 매장 단어
+
+- 작업 단위와 범위: 브랜치 `claude/gallant-maxwell-glqxaz`(main `d39a5b2` 기준, 이후 `74da13c` 병합). [정책 대응표](policy-map.md) 2026-11-30 항목.
+- 확인된 것: 11-30 03:47 공개본에 `grocery_discounts`가 없다(공개 혜택 15건, 정부 출처 0건). 김장재료 할인 기사(11/3, 할인 10/29~12/2)의 후보 ID `447a6625ccc6a066d6b3bf3c`는 `briefing-data` 공개본 98개 중 11/4~11/5 10개에만 있고(`manual_review`), 11/5 13:12 운영 상태 재구성 뒤 사라졌다. 같은 원문 문장을 실제 장바구니로 `link()`에 넣으면 삼겹살·목심·앞다리에 "최대 40%"로 연결된다(연결 로직은 정상).
+- 문제: 정책브리핑 정책뉴스 목록 1페이지(10건)만 읽는데 평일 기사는 10~13건이라 일부를 한 번도 못 보고, 한 번 빠진 후보는 다시 들어오지 않는다. 연결 매장 단어가 "대형·중소형마트"를 읽지 못했다.
+- 변경: `collectors/html.py`(`collect`가 robots 보관, `page_url`, `collect_more`), `cli.py`(자치구 2페이지 뒤 `html_extra_pages`), `schema/source.schema.json`·`source_registry.validate`(`html_pages`·`html_page_param`), `sources/government.json`·`sources.yaml`, `grocery_discounts._STORES`. 테스트 `test_html_pages.py`(신규 9건), `test_grocery_discounts.KimjangCaseTests`, `test_auto_release`의 가짜 수집 함수 인자 맞춤.
+- 실제 실행한 검사·결과: 전체 단위 테스트 1287 통과(건너뜀 1). `source_registry check` ok. 실제 정책브리핑 실행(요청 3회: robots·1페이지·2페이지)에서 2페이지가 1페이지에 없던 후보 2건(보훈증명서 무료 발급 등)을 더 냈다.
+- 미검증: 정규 실행에서 2페이지가 예산 부족으로 `skipped`되는 날이 있는지는 머지 뒤 `report.json` `html_extra_pages`로 본다. 늘어난 후보가 하루 조사 40건 안에서 처리되는지는 `ai-usage.json` research 건수로 본다. 해수부 목록 분량은 네트워크 정책으로 확인하지 못했다.
+
 ## 2026-11-30 — 상태 크기 안정 확인, 발굴 검색 흐름을 Actions 요약에 표시
 
 - 작업 단위와 범위: 브랜치 `claude/nice-franklin-x7ta5l`(main `d39a5b2` 기준, 이후 `ec8c8d4` 병합). [정책 대응표](policy-map.md) 2026-11-30 항목.
@@ -10,7 +19,7 @@
 
 ## 2026-11-30 — 공개 화면 점검: 거절 이유 세분, 프롬프트 v3
 
-- 작업 단위와 범위: 브랜치 `claude/bold-hamilton-85dxai`(main `d39a5b2` 기준). [정책 대응표](policy-map.md) 2026-11-30 항목.
+- 작업 단위와 범위: 브랜치 `claude/bold-hamilton-85dxai`(main `d39a5b2` 기준, 이후 `74da13c` 병합). [정책 대응표](policy-map.md) 2026-11-30 항목.
 - 11-30 확인 결과(03:47 KST 정규 실행): 완료, AI 65건 $0.152(발굴 검색 3건·웹 검색 6회 $0.068). `ai-runtime.age` 5,145,171바이트(16 MiB의 31%, 전날 수동 실행 뒤 +16 KB), 정리 `prompts: 0`. 품질 리포트 통과(경고 3: eshare robots 8회, 청약 추천 규칙 카드, 점검 거절). 혜택 15건, 회귀 묶음 220건 재생 변화 없음. 축제 추천에 부산 해운대 빛축제가 들어감(축제 목록이 전국이라 규칙 위반 아님, 사용자 판단 대기).
 - 문제: 점검이 `quote_not_in_field:item.valid_until`·`pick.lines`로 거절. 그날 혜택 2건의 `valid_until`이 빈 값이라 빈 칸 인용으로 추정하나 확인 못 함.
 - 변경: `ops_review.review`·`_miss`(거절 이유 코드), `ops-review-system.md` v3(빈 칸·여러 줄·날짜 칸 규칙). 테스트 `test_ops_review`.

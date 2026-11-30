@@ -128,6 +128,8 @@
       "feed_url": null,
       "html_url": "https://www.korea.kr/news/policyNewsList.do",
       "article_path_pattern": "/news/policyNewsView.do",
+      "html_pages": 2,
+      "html_page_param": "pageIndex",
       "keywords": [
         "혜택",
         "할인",

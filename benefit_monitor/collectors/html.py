@@ -101,7 +101,8 @@ class ArticleLinks(HTMLParser):
             self.items.setdefault(url, title[:240])
         self.href = None
 
-def collect(source):
+def collect(source, robots=None):
+    """Page 1 of the source's listing. `robots`, when given, keeps the robots text for collect_more()."""
     route = source["html_url"]
     u = urlsplit(route)
     try:
@@ -113,6 +114,8 @@ def collect(source):
         robot = ""
     if not allowed(robot, route, AGENT):
         raise ValueError("robots disallows HTML collection")
+    if robots is not None:
+        robots[source["id"]] = robot
     parser = ArticleLinks(route, source["domains"], source["article_path_pattern"], source["keywords"], source.get("require_any"),
                           source.get("exclude_any"))
     parser.feed(fetch(route, source["domains"]).decode("utf-8"))
@@ -130,3 +133,51 @@ def collect(source):
         raise ValueError("No matching official articles; manual review required")
     return result
 
+
+
+def page_url(source, page):
+    """The listing URL for `page`, with the source's own page parameter (정책브리핑: pageIndex)."""
+    parts = urlsplit(source["html_url"])
+    param = source["html_page_param"]
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != param] + [(param, str(page))]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
+
+def collect_more(sources, robots, known_urls, page=2):
+    """Page `page` of html_pages-2 listings (approved 2026-11-30), read after every other source.
+
+    Only sources whose page 1 succeeded in this run (their robots text is in `robots`, so no new robots
+    request) are read, and only when the remaining HTTP budget covers every one of them, so a partial run
+    never reads half. Titles pass the same filters as page 1. A page with no matching title is normal; a
+    page with no article links at all is recorded as failed (structure changed). Rows never count as source
+    success. Returns (items, rows)."""
+    from .. import cost_policy
+    todo = [s for s in sources if s.get("html_pages", 1) >= page and s["id"] in robots]
+    if not todo:
+        return [], []
+    if cost_policy.budget.limit - cost_policy.budget.used < len(todo):
+        return [], [dict(source=s["id"], page=page, status="skipped", reason="http_budget") for s in todo]
+    known = set(known_urls)
+    items, rows = [], []
+    for source in todo:
+        route = page_url(source, page)
+        row = dict(source=source["id"], page=page, url=route, status="failed")
+        try:
+            if not allowed(robots[source["id"]], route, AGENT):
+                raise ValueError("robots disallows HTML collection")
+            parser = ArticleLinks(route, source["domains"], source["article_path_pattern"], source["keywords"],
+                                  source.get("require_any"), source.get("exclude_any"))
+            parser.feed(fetch(route, source["domains"]).decode("utf-8"))
+            if not parser.seen:
+                raise ValueError("No article links on listing page; structure changed")
+            found = [dict(source=source["id"], url=url, title=title,
+                          summary="공식 페이지에서 발견한 후보. 상세 조건 검증 필요.", needs_recheck=True)
+                     for url, title in parser.items.items() if url not in known and allowed(robots[source["id"]], url, AGENT)]
+            known |= {i["url"] for i in found}
+            items += found
+            row.update(status="checked", candidates_count=len(found))
+        except Exception as error:
+            from ..operations import error_info
+            row.update(**error_info(error), candidates_count=0)
+        rows.append(row)
+    return items, rows
