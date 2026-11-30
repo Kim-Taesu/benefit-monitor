@@ -314,5 +314,28 @@ class ReviewFixTests(unittest.TestCase):
         self.assertIsNone(gd.recompute({k: v for k, v in data.items() if k != "grocery_baselines"}, NOW))
 
 
+class KimjangCaseTests(unittest.TestCase):
+    """2026-11-30: the 11/3 정책브리핑 김장재료 할인 sentences (official text, verbatim) and the real basket."""
+
+    ITEM = dict(source="government", validity_kind="fixed", valid_from="2026-10-29", valid_until="2026-12-02",
+                url="https://www.korea.kr/news/policyNewsView.do?newsId=148974868",
+                title="김장재료 수급안정대책 발표…640억 원 투입,  최대 50% 할인", summary="농수산물 할인 최대 50%",
+                conditions="농산물에는 440억 원을 투입해 대형·중소형마트 등에서 김장재료 전 품목과 수육용 돼지고기를 "
+                           "최대 40% 할인한다. 할인 행사는 10월 29일부터 12월 2일까지다.")
+
+    def test_pork_items_link_with_rate_and_store_phrase(self):
+        links = gd.link([self.ITEM], real_basket(), date(2026, 11, 30))
+        self.assertEqual(ids(links), ["pork_belly", "pork_neck", "pork_shoulder"])
+        self.assertEqual({(x["discount"], x["stores"], x["start"], x["end"]) for x in links},
+                         {("최대 40%", "대형·중소형마트", "2026-10-29", "2026-12-02")})
+        self.assertEqual(gd.link([self.ITEM], real_basket(), date(2026, 12, 3)), [])
+
+    def test_store_phrases(self):
+        found = lambda text: gd._STORES.findall(text)
+        self.assertEqual(found("대형·중소형마트 등"), ["대형·중소형마트"])
+        self.assertEqual(found("중소형마트와 전통시장"), ["중소형마트", "전통시장"])
+        self.assertEqual(found("대형마트·온라인몰"), ["대형마트", "온라인몰"])
+
+
 if __name__ == "__main__":
     unittest.main()

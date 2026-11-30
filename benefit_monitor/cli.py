@@ -43,6 +43,8 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         handoffs, failures = [], []
         district_coverage = []
         district_extra_pages = []
+        html_extra_pages = []
+        html_robots = {}  # robots text of page-1 HTML listings read this run (collect_more reuses it)
         successful_sources = []
         # AI auto-published records are rechecked every day, even when the AI run fails. The AI run reuses the
         # collection snapshot, so there the recheck goes first, before the AI stages take the shared HTTP
@@ -120,7 +122,7 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                             continue
                         if online and (s.get("feed_url") or s.get("html_url") or s.get("collector")):
                             try:
-                                incoming.extend(collect_public(s, now) if s.get("collector") else collect(s) if s.get("feed_url") else collect_html(s))
+                                incoming.extend(collect_public(s, now) if s.get("collector") else collect(s) if s.get("feed_url") else collect_html(s, html_robots))
                                 successful_sources.append(s["id"])
                                 continue
                             except Exception as e:
@@ -134,6 +136,14 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                             from .collectors.districts import collect_more
                             more_items, district_extra_pages = collect_more(root, sources["seoul"], now, more)
                             incoming.extend(more_items)
+                    # Approved 2026-11-30: page 2 of HTML listings with html_pages 2 (정책브리핑 posts 10~13 a
+                    # weekday, page 1 holds 10), last of all so earlier steps keep their share of the budget.
+                    if online:
+                        from .collectors.html import collect_more as collect_more_html
+                        more_items, html_extra_pages = collect_more_html(
+                            [s for s in sources.values() if s["id"] in successful_sources], html_robots,
+                            [c["url"] for c in incoming])
+                        incoming.extend(more_items)
                 finally:
                     pass
                 if online:
@@ -227,6 +237,7 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         save(root/"cache/operational_state.json", operational_state)
         report["district_coverage"] = district_coverage
         report["district_extra_pages"] = district_extra_pages
+        report["html_extra_pages"] = html_extra_pages
         report["collection"] = dict(online=online, successful_sources=successful_sources,
                                   successful_districts=sum(d["status"] == "checked" and d.get("mode") == "live" for d in district_coverage))
         report["cost_policy"] = cost_policy.telemetry()

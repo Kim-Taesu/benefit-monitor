@@ -128,6 +128,17 @@
           "type": "boolean",
           "description": "true면 목록에 글은 있으나 제목이 하나도 맞지 않는 날을 실패로 세지 않고 빈 결과로 둔다. 목록에 글 링크가 아예 없으면 여전히 실패다."
         },
+        "html_pages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "html_url 목록을 몇 페이지까지 읽을지. 2페이지는 다른 출처 수집과 자치구 2페이지가 모두 끝난 뒤, 그 실행에서 1페이지가 성공했고 HTTP 예산이 남을 때만 읽는다(robots는 1페이지 것을 다시 쓴다, 2026-11-30 승인). 없으면 1."
+        },
+        "html_page_param": {
+          "type": "string",
+          "pattern": "^[A-Za-z_]{1,30}$",
+          "description": "html_pages 2일 때 페이지 번호를 담는 쿼리 이름(정책브리핑: pageIndex)."
+        },
         "district_feed": {
           "type": "string",
           "minLength": 1

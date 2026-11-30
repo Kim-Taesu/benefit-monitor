@@ -418,7 +418,7 @@ class RecheckTests(Base):
             order.append(request.full_url)
             return Response(b'User-agent: *\nAllow: /' if request.full_url.endswith('/robots.txt') else BODY.encode())
 
-        def collection(source):
+        def collection(source, robots=None):
             order.append('collection')
             cost_policy.budget.used = cost_policy.budget.limit  # collection takes everything that is left
             return []

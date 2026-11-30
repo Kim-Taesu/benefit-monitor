@@ -17,6 +17,8 @@
     "feed_url": null,
     "html_url": "https://www.korea.kr/news/policyNewsList.do",
     "article_path_pattern": "/news/policyNewsView.do",
+    "html_pages": 2,
+    "html_page_param": "pageIndex",
     "keywords": [
       "혜택",
       "할인",
@@ -41,7 +43,7 @@
     "expect": "working"
   },
   "runbook": {
-    "checked_at": "2026-11-05",
+    "checked_at": "2026-11-30",
     "entry_urls": [
       "https://www.korea.kr/news/policyNewsList.do"
     ],
@@ -52,14 +54,18 @@
       "conditions_in": "unknown"
     },
     "extraction": [
-      "정책브리핑 정책뉴스 목록의 /news/policyNewsView.do 링크 제목을 키워드로 거른다."
+      "정책브리핑 정책뉴스 목록의 /news/policyNewsView.do 링크 제목을 키워드로 거른다.",
+      "2페이지(?pageIndex=2)는 다른 출처 수집과 자치구 2페이지가 끝난 뒤 그 실행에서 1페이지가 성공했고 HTTP 예산이 1회 이상 남을 때만 읽는다. robots는 1페이지 것을 다시 쓴다(2026-11-30 승인). 결과는 report.json의 html_extra_pages에 남고 출처 성공 수에 세지 않는다."
     ],
     "pitfalls": [
-      "추적용 쿼리 pWise·pWiseSub는 지워 같은 기사가 두 후보가 되지 않게 한다(html.py)."
+      "추적용 쿼리 pWise·pWiseSub는 지워 같은 기사가 두 후보가 되지 않게 한다(html.py).",
+      "목록 한 페이지는 정책뉴스 10건(+고정 1건)이고 pageUnit 등으로 늘릴 수 없다. 평일에 10~13건이 올라와 1페이지만 읽으면 일부를 영영 못 본다(2026-11-30 실측: 11/19~11/27 평일 10~13건).",
+      "RSS 주소(/rss/policy.xml 등)는 404다(2026-11-30 확인). 공지사항에 2026-07-01 'RSS 서비스 제공 중단 안내'가 있다."
     ],
     "manual_check": [
       "python3 -m benefit_monitor.source_registry probe government",
-      "2026-11-05 접근 실사 기록: docs/ai/phase01/source-audit-2026-11-05.json"
+      "2026-11-05 접근 실사 기록: docs/ai/phase01/source-audit-2026-11-05.json",
+      "2페이지 확인: report.json의 html_extra_pages에서 government 행 status·candidates_count를 본다."
     ],
     "on_failure": [
       "robots 403·서버 오류·TLS 오류는 실패로 기록하고 우회하지 않는다(robots 404만 허용).",
@@ -67,6 +73,12 @@
     ],
     "code": [
       "benefit_monitor/collectors/html.py"
+    ],
+    "history": [
+      {
+        "date": "2026-11-30",
+        "note": "html_pages 2 추가. 사용자 승인: 11/3 김장재료 할인 기사가 1페이지에서 밀려 다시 수집되지 않은 원인 조사 뒤, 남은 예산으로 2페이지를 하루 한 번 더 읽는다."
+      }
     ]
   }
 }

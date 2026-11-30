@@ -65,7 +65,8 @@ _LEFT = r"(?<![가-힣])"
 _PORK = re.compile(r"돼지|한돈|돈육")
 _BEEF = re.compile(r"한우(?!리)|소고기|쇠고기")
 BEEF_IDS = frozenset({"hanwoo_sirloin", "us_short_rib"})
-_STORES = re.compile(r"대형마트|SSM|슈퍼|하나로마트|전통시장|온라인몰|온라인")
+# 대형·중소형마트 (2026-11-30 김장 할인 원문) stays one store phrase; listed first so 대형 is not lost.
+_STORES = re.compile(r"대형·중소형마트|중소형마트|대형마트|SSM|슈퍼|하나로마트|전통시장|온라인몰|온라인")
 # "국산" inside 미국산/중국산/외국산 is not a domestic marker.
 _DOMESTIC = re.compile(r"(?<![미중외])국산|국내산|우리(?= |$)|한우(?!리)|한돈")
 
