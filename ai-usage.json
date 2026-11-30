@@ -712,6 +712,248 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-01",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002055,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000791,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000489,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000515,
+          "web_searches": 0
+        },
+        "health": {
+          "requests": 4,
+          "failed": 0,
+          "usd": 0.002254,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.00032,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001642,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.067825,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 15,
+          "failed": 0,
+          "usd": 0.036535,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000802,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001477,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 28,
+          "failed": 0,
+          "usd": 0.029829,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.144534,
+      "total_requests": 58,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 11,
+        "dropped": 0,
+        "records": 231,
+        "recorded_published": 36,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-01",
+        "unchanged": 231,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:0",
+            "field": "valid_until",
+            "issue": "ended_or_stale",
+            "quote": "2026-12-05"
+          },
+          {
+            "ref": "item:2",
+            "field": "valid_from",
+            "issue": "misleading_text",
+            "quote": "2026-12-11"
+          },
+          {
+            "ref": "item:3",
+            "field": "valid_until",
+            "issue": "misleading_text",
+            "quote": "2026-12-18"
+          },
+          {
+            "ref": "item:4",
+            "field": "valid_until",
+            "issue": "misleading_text",
+            "quote": "2027-01-03"
+          },
+          {
+            "ref": "item:5",
+            "field": "valid_until",
+            "issue": "misleading_text",
+            "quote": "2027-01-03"
+          },
+          {
+            "ref": "item:6",
+            "field": "valid_until",
+            "issue": "ended_or_stale",
+            "quote": "2026-12-16"
+          },
+          {
+            "ref": "item:12",
+            "field": "valid_until",
+            "issue": "ended_or_stale",
+            "quote": "2026-12-04"
+          },
+          {
+            "ref": "item:12",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "2026년 12월 10일 장충체육관"
+          },
+          {
+            "ref": "pick:benefit_pick",
+            "field": "lines",
+            "issue": "ended_or_stale",
+            "quote": "다자녀 가족 대상 프로배구 홈경기 무료 초청"
+          },
+          {
+            "ref": "subscription:0",
+            "field": "steps",
+            "issue": "ended_or_stale",
+            "quote": "특별공급 2026-11-30~2026-11-30"
+          }
+        ],
+        "total": 10
+      },
+      "runtime": {
+        "packed": 5232603,
+        "files": 3263,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1732,
+            "bytes": 13074752,
+            "packed": 1799310
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 426,
+            "bytes": 6145870,
+            "packed": 1352286
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1049,
+            "bytes": 5200832,
+            "packed": 1177434
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1278424,
+            "packed": 120681
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 883595,
+            "packed": 92318
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 314102,
+            "packed": 79402
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 26,
+            "bytes": 743685,
+            "packed": 73861
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 446785,
+            "packed": 46648
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 312,
+            "referenced": 216
+          },
+          "inputs": {
+            "stored": 426,
+            "referenced": 237
+          },
+          "documents": {
+            "stored": 469,
+            "referenced": 458
+          }
+        },
+        "retention": {
+          "runs": 71,
+          "inputs": 22,
+          "documents": 41,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 17,
+            "pages": 32,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
