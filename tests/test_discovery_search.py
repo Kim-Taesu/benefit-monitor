@@ -192,3 +192,35 @@ class DistrictPageTwoTests(TempRoot):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FunnelTests(TempRoot):
+    """2026-11-30: the Actions summary shows where discovery leads stop, with host names and codes only."""
+
+    def test_lead_status_and_unregistered_hosts(self):
+        from benefit_monitor import ai_usage
+        rows = [{'url': RINK, 'title': '마곡광장 윈터 스케이트장'},
+                {'url': 'https://www.gangseo.seoul.kr/news/2', 'title': '다른 안내'},
+                {'url': 'https://xn--939au21bv7a2xj8zkisf.com/reserve', 'title': '예약'}]
+        discovery_search.run(self.root, SOURCES, NOW, execute=True, invoke=lambda r, p: found(rows))
+        cid = Benefit(source='gangseo', url=RINK, title='', summary='').id
+        save(self.root / 'cache/ai_review/state.json', {'items': {cid: {
+            'last_checked_at': NOW.isoformat(), 'model_status': 'validated_draft',
+            'auto_publish': {'publish': False, 'reasons': ['eligibility_local']}}}})
+        out = discovery_search.funnel(self.root, NOW)
+        self.assertEqual(out['leads'], 2)
+        by_status = {r['status']: r for r in out['lead_rows']}
+        self.assertEqual(by_status['validated_draft']['reasons'], ['eligibility_local'])
+        self.assertEqual(by_status['validated_draft']['host'], 'www.gangseo.seoul.kr')
+        self.assertIn('not_researched', by_status)
+        self.assertEqual([h for h, _ in out['candidate_hosts_today']], ['강서스케이트.com'])
+        text = ai_usage.markdown({}, discovery=out)
+        self.assertIn('## 발굴 검색 흐름', text)
+        self.assertIn('eligibility_local', text)
+        # Host names and codes only: no URL path, no page title.
+        self.assertNotIn('/news/', text)
+        self.assertNotIn('마곡광장', text)
+
+    def test_missing_files_give_empty_funnel(self):
+        out = discovery_search.funnel(self.root, NOW)
+        self.assertEqual((out['leads'], out['lead_rows'], out['candidate_hosts_today']), (0, [], []))

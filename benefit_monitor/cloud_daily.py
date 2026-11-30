@@ -282,13 +282,18 @@ def day_review(root,store,now,start):
     try:corpus=gate_corpus.daily(store,runs,now,os.environ.get('GITHUB_SHA',''))
     except Exception as error:corpus={'status':'failed','reason':type(error).__name__}
     runtime=runtime_report(root)
+    # 2026-11-30: where discovery leads stop, in the Actions summary only (not in the public ai-usage.json).
+    try:
+        from .discovery_search import funnel
+        discovery=funnel(root,now)
+    except Exception as error:discovery={'leads':0,'error':type(error).__name__}
     ai_usage.upload(store,now.date().isoformat(),kinds,corpus,review,runtime)
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         try:
-            with open(summary,'a',encoding='utf-8') as stream:stream.write(ai_usage.markdown(kinds,corpus,review,runtime))
+            with open(summary,'a',encoding='utf-8') as stream:stream.write(ai_usage.markdown(kinds,corpus,review,runtime,discovery))
         except OSError:pass
-    return {'usage':kinds,'gate_corpus':corpus,'ops_review':review,'runtime':runtime}
+    return {'usage':kinds,'gate_corpus':corpus,'ops_review':review,'runtime':runtime,'discovery':discovery}
 
 
 def runtime_report(root,top=8):

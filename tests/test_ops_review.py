@@ -42,7 +42,7 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(ops_review.review({'findings': [self.finding()]}, self.host), [])
         self.assertEqual(ops_review.review({'findings': []}, self.host), [])
         cases = {'unknown_ref': self.finding(ref='item:9'), 'unknown_field': self.finding(field='kind'),
-                 'quote_not_in_field:item.summary': self.finding(quote='30일까지'), 'unknown_issue': self.finding(issue='bad'),
+                 'quote_not_in_field:item.summary:not_found': self.finding(quote='30일까지'), 'unknown_issue': self.finding(issue='bad'),
                  'finding_shape': dict(self.finding(), note='설명')}
         for code, value in cases.items():
             with self.subTest(code=code):
@@ -51,11 +51,25 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(ops_review.review({'findings': [self.finding()] * 11}, self.host), [])
         self.assertEqual(len(ops_review.public_findings({'findings': [self.finding()] * 11})), ops_review.MAX_FINDINGS)
         bad = [self.finding()] * 10 + [self.finding(quote='없는 구절')]
-        self.assertEqual(ops_review.review({'findings': bad}, self.host), ['quote_not_in_field:item.summary'])  # all are still checked
+        self.assertEqual(ops_review.review({'findings': bad}, self.host), ['quote_not_in_field:item.summary:not_found'])  # all are still checked
         # 2026-11-29: the code names the entry kind and field, never the model's quote.
         odd = self.finding(quote='지어낸 <script> 구절')
-        self.assertEqual(ops_review.review({'findings': [odd]}, self.host), ['quote_not_in_field:item.summary'])
+        self.assertEqual(ops_review.review({'findings': [odd]}, self.host), ['quote_not_in_field:item.summary:not_found'])
         self.assertEqual(ops_review.review({'findings': [], 'extra': 1}, self.host), ['draft_shape'])
+
+    def test_a_missed_quote_says_why_with_code_made_names_only(self):
+        # 2026-11-30: rejected in item.valid_until and pick.lines with no way to tell why.
+        cases = {'empty_field': self.finding(field='valid_from', quote='2026-11-26'),
+                 'length': self.finding(quote='오'),
+                 'spacing': self.finding(quote='오는  29일까지'),
+                 'other_field=valid_until': self.finding(quote='2026-11-26'),
+                 'other_entry=pick': self.finding(quote='특별공급과 1순위를 열어요'),
+                 'not_found': self.finding(quote='어디에도 없는 구절')}
+        for reason, value in cases.items():
+            with self.subTest(reason=reason):
+                errors = ops_review.review({'findings': [value]}, self.host)
+                self.assertEqual(errors, [f"quote_not_in_field:item.{value['field']}:{reason}"])
+                self.assertNotIn(value['quote'], errors[0])
 
     def test_wire_round_trip_and_no_free_text(self):
         schema = wire_format.ops_review_wire_schema(None)
@@ -94,7 +108,7 @@ class RefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=Path(ops_review.__file__).resolve().parents[1]) as tmp:
             bad = {'findings': [dict(ref='item:0', field='summary', quote='지어낸 문장', issue='date_mismatch')]}
             result, _ = self.run_refresh(tmp, {'status': 'validated_draft', 'run_id': 'run1'}, bad)
-            self.assertEqual(result, {'status': 'rejected', 'errors': ['quote_not_in_field:item.summary']})
+            self.assertEqual(result, {'status': 'rejected', 'errors': ['quote_not_in_field:item.summary:not_found']})
         with tempfile.TemporaryDirectory(dir=Path(ops_review.__file__).resolve().parents[1]) as tmp:
             result, _ = self.run_refresh(tmp, {'status': 'stopped_before_result', 'run_id': None, 'reason': 'exit_1:KeyError'})
             self.assertEqual(result, {'status': 'stopped_before_result', 'reason': 'exit_1:KeyError'})
