@@ -90,10 +90,34 @@ def review(draft, host):
         elif not QUOTE_MIN <= len(f['quote']) <= QUOTE_MAX or f['quote'] not in entry[f['field']]:
             # 2026-11-29: the first real answer was thrown away with no hint where. The entry kind comes from the
             # code-made id and the field passed the check above, so no model text is added.
-            errors.append(f"quote_not_in_field:{f['ref'].split(':', 1)[0]}.{f['field']}")
+            # 2026-11-30: plus why (_miss), from code-made names only; 11-30 failed in item.valid_until and pick.lines.
+            errors.append(f"quote_not_in_field:{f['ref'].split(':', 1)[0]}.{f['field']}:{_miss(f, entry, host)}")
         if f['issue'] not in ISSUES:
             errors.append('unknown_issue')
     return list(dict.fromkeys(errors))
+
+
+def _squash(text):
+    return ''.join(str(text).replace(' / ', ' ').split())
+
+
+def _miss(finding, entry, host):
+    """Why a quote is not in its field, as a code: empty_field, length, spacing (only spaces or the ' / ' line
+    breaks differ), other_field=<field of the same entry>, other_entry=<kind of the entry it is in>, or not_found."""
+    quote, field = finding['quote'], finding['field']
+    if not entry[field]:
+        return 'empty_field'
+    if not QUOTE_MIN <= len(quote) <= QUOTE_MAX:
+        return 'length'
+    if _squash(quote) and _squash(quote) in _squash(entry[field]):
+        return 'spacing'
+    for name, value in entry.items():
+        if name not in ('id', 'kind', field) and quote in str(value):
+            return 'other_field=' + name
+    for other in host['entries']:
+        if other is not entry and any(quote in str(v) for k, v in other.items() if k not in ('id', 'kind')):
+            return 'other_entry=' + other['id'].split(':', 1)[0]
+    return 'not_found'
 
 
 def public_findings(draft):
