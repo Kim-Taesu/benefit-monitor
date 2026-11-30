@@ -437,7 +437,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-11-30T03:41:47.505909+09:00",
+      "checked_at": "2026-12-01T03:41:45.855438+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -485,7 +485,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-11-30T03:41:47.505909+09:00",
+      "checked_at": "2026-12-01T03:41:45.855438+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -737,7 +737,11 @@
       "original_body_hash": "6b3cdb945f149e6cc20d776f66bb6df8126b98c0654f861c9971198535e8e0ad"
     },
     "title_key": "-절기성북구취약계층인플루엔자독감무료예방접종안내|보건소공지",
-    "decided_at": "2026-11-23T06:29:19.879245+09:00"
+    "decided_at": "2026-11-23T06:29:19.879245+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-01T03:41:45.855438+09:00",
+    "recheck_priority": true
   },
   "f4945cafb1e41077a0fab531": {
     "schema_version": 1,
@@ -865,7 +869,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-11-30T03:41:47.505909+09:00",
+      "checked_at": "2026-12-01T03:41:45.855438+09:00",
       "published_at": "2026-11-25",
       "basis": {
         "period_quotes": [
@@ -922,7 +926,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-11-30T03:47:07.332320+09:00",
+      "checked_at": "2026-12-01T03:41:45.855438+09:00",
       "published_at": "2026-11-26",
       "basis": {
         "period_quotes": [],
@@ -1117,7 +1121,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-11-30T03:47:07.332320+09:00",
+      "checked_at": "2026-12-01T03:41:45.855438+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
