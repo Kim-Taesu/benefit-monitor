@@ -318,7 +318,12 @@ def review_candidates(root,candidates,now,max_candidates=2,execute=False,investi
         # read again unchanged goes next (local check only, no model call), so gate fixes are not
         # stuck behind the oldest-checked rotation.
         ready={cid for cid in unique if cid not in withdrawn and _ready(root,state['items'].get(cid,{}),now)}
-        ordered=sorted(unique.items(),key=lambda pair:(pair[0] not in withdrawn,pair[0] not in ready,state['items'].get(pair[0],{}).get('last_checked_at','')))
+        # Approved 2026-12-01: discovery-search leads go first among equally (never) checked candidates. They came after
+        # the widened district listing, whose new candidates used the day's research before any lead was read.
+        from .discovery_search import SUMMARY as DISCOVERED
+        ordered=sorted(unique.items(),key=lambda pair:(pair[0] not in withdrawn,pair[0] not in ready,
+                                                       state['items'].get(pair[0],{}).get('last_checked_at',''),
+                                                       pair[1].get('summary')!=DISCOVERED))
         # Only model requests count toward max_candidates; unchanged skips and fetch failures do not
         # (2026-11-10). The run's public HTTP budget still ends the loop.
         attempted=0

@@ -136,6 +136,18 @@ class AIReviewTests(unittest.TestCase):
             normal=run(self.root,path,now=NOW)
         self.assertNotIn('ai_review',normal)
 
+    def test_discovery_leads_are_read_before_other_unchecked_candidates(self):
+        # 2026-12-01: leads came after the widened district listing and were never reached.
+        from benefit_monitor.ai_review import review_candidates
+        from benefit_monitor.discovery_search import SUMMARY
+        plain={'source':'seoul','url':'https://www.seoul.go.kr/news/1','title':'구 소식','summary':'자치구 뉴스','needs_recheck':True}
+        lead={'source':'seoul','url':'https://www.seoul.go.kr/news/2','title':'스케이트장','summary':SUMMARY,'needs_recheck':True}
+        with patch('benefit_monitor.official_reader.network_open',side_effect=self.transport), \
+             patch('benefit_monitor.ai_review.invoke',side_effect=AssertionError('no API grant')):
+            review_candidates(self.root,[plain,lead],NOW,1,False)
+        pages=[u for u in self.requests if not u.endswith('/robots.txt')]
+        self.assertEqual(pages[0],'https://www.seoul.go.kr/news/2')
+
     def test_cli_discovery_leads_join_research_only_when_asked(self):
         # 2026-11-25: discovery search leads become ordinary review candidates in the same run.
         from benefit_monitor.cli import run
