@@ -128,6 +128,49 @@ class QualityReportTests(unittest.TestCase):
         found, _ = quality_report._ai_value({}, usage)
         self.assertEqual([f.level for f in found], ['warn'])
 
+    def test_many_findings_are_one_warning_with_the_screened_count(self):
+        # 2026-12-01: ten rows of wrong findings buried the other warnings.
+        rows = [dict(ref=f'item:{i}', field='summary', issue='date_mismatch', quote=f'구절 {i}') for i in range(5)]
+        usage = dict(days=[dict(day='2026-12-01', kinds={}, total_usd=0, total_requests=1, ops_review=dict(
+            status='completed', findings=rows, screened={'date_not_past': 3}))])
+        found, _ = quality_report._ai_value({}, usage)
+        self.assertEqual(len([f for f in found if f.section == 'AI 점검']), 1)
+        self.assertIn('지적 5개(코드가 오탐으로 버린 3개 제외)', found[0].message)
+        self.assertIn('구절 2', found[0].message)
+        self.assertNotIn('구절 3', found[0].message)
+        usage['days'][0]['ops_review'] = dict(status='completed', findings=[], screened={'date_only_quote': 2})
+        found, facts = quality_report._ai_value({}, usage)
+        self.assertEqual([f for f in found if f.section == 'AI 점검'], [])
+        self.assertIn('AI 공개 화면 점검: 지적 2개 모두 코드가 오탐으로 버림', facts)
+
+
+class DayCountTests(unittest.TestCase):
+    def test_code_counts_days_and_they_cannot_be_quoted(self):
+        data = dict(items=[dict(title='가', summary='나', valid_until='2026-12-05'), dict(title='다', valid_until='2026-11-30'),
+                           dict(title='라', valid_until='2026-12-01'), dict(title='마')],
+                    subscriptions=dict(items=[dict(name='단지', steps=[
+                        dict(label='특별공급', start='2026-11-30', end='2026-11-30'),
+                        dict(label='1순위', start='2026-12-01', end='2026-12-01'),
+                        dict(label='2순위', start='2026-12-03', end='2026-12-03')])]))
+        now = datetime.fromisoformat('2026-12-01T03:46:00+09:00')
+        h = ops_review.host(data, now)
+        self.assertEqual([e['ends_in'] for e in h['entries'][:4]], ['4일 남음', '1일 지남', '오늘까지', ''])
+        self.assertEqual(h['entries'][4]['step_status'], '특별공급 지남 / 1순위 진행 중 / 2순위 2일 뒤 시작')
+        bad = dict(ref='item:0', field='ends_in', quote='4일 남음', issue='ended_or_stale')
+        self.assertEqual(ops_review.review({'findings': [bad]}, h), ['unknown_field'])
+
+    def test_screen_drops_what_the_code_shows_wrong_and_keeps_the_rest(self):
+        # The 11-30 run's findings, as public data shows them on 2026-12-01.
+        h = dict(day='2026-12-01', entries=[])
+        f = lambda quote, issue, field='valid_until': dict(ref='item:0', field=field, quote=quote, issue=issue)
+        findings = [f('2026-12-05', 'ended_or_stale'), f('2026-12-11', 'misleading_text', 'valid_from'),
+                    f('2026-12-16T17:00+09:00', 'ended_or_stale', 'deadline_at'), f('2026-11-30', 'ended_or_stale'),
+                    f('2026-12-01', 'ended_or_stale'), f('2026-12-04', 'date_mismatch'),
+                    f('2026년 12월 10일 장충체육관', 'misleading_text', 'summary')]
+        kept, dropped = ops_review.screen(findings, h)
+        self.assertEqual(dropped, {'date_not_past': 3, 'date_only_quote': 1})
+        self.assertEqual([k['quote'] for k in kept], ['2026-11-30', '2026-12-04', '2026년 12월 10일 장충체육관'])
+
 
 if __name__ == '__main__':
     unittest.main()

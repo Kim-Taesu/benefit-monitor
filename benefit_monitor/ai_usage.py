@@ -105,6 +105,8 @@ def markdown(kinds, corpus=None, review=None, runtime=None, discovery=None):
         lines += [f'- `{f["ref"]}` {f["field"]} — {f["issue"]}: “{f["quote"]}”' for f in review.get('findings') or []]
         if review.get('errors'):
             lines.append(f'- 거절 사유: {", ".join(review["errors"])}')
+        if review.get('screened'):
+            lines.append(f'- 코드가 오탐으로 버린 지적: {review["screened"]}')
         if review.get('reason'):
             lines.append(f'- 멈춘 이유: {review["reason"]}')
     if runtime:

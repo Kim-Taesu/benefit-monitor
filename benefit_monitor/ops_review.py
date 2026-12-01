@@ -11,9 +11,11 @@ read the public page as a visitor would and point at what looks wrong.
 - Use: report only. Findings become warnings in ai-usage.json and the quality report; they never change
   what is published, held or shown.
 """
+from datetime import date
 import hashlib
 import json
 from pathlib import Path
+import re
 
 from .ai_review import invoke
 from .official_reader import project_path
@@ -34,14 +36,49 @@ def _text(value):
     return str(value or '')[:MAX_TEXT]
 
 
+# Days counted by the code (2026-12-01: the first answer that passed had 10 findings, all wrong, mostly "ended" on
+# dates still ahead). The model reads these instead of comparing dates; they are not quotable (CODE_FIELDS).
+CODE_FIELDS = ('id', 'kind', 'ends_in', 'step_status')
+DATE_ONLY = re.compile(r'\s*(\d{4}-\d{2}-\d{2})([T ][0-9:+\-]+)?\s*')
+
+
+def _day(value):
+    try:
+        return date.fromisoformat(str(value or '')[:10])
+    except ValueError:
+        return None
+
+
+def _ends_in(value, today):
+    end = _day(value)
+    if end is None:
+        return ''
+    left = (end - today).days
+    return '오늘까지' if left == 0 else f'{left}일 남음' if left > 0 else f'{-left}일 지남'
+
+
+def _step_status(step, today):
+    start, end = _day(step.get('start')), _day(step.get('end'))
+    if end is not None and end < today:
+        state = '지남'
+    elif start is not None and start > today:
+        state = f'{(start - today).days}일 뒤 시작'
+    elif start is None and end is None:
+        state = '날짜 없음'
+    else:
+        state = '진행 중'
+    return f"{step.get('label')} {state}"
+
+
 def host(data, now):
     """Entries the model may point at, each with an id; None when there is nothing to review."""
     entries = []
+    today = now.date()
     for i, row in enumerate((data.get('items') or [])[:LIMITS['item']]):
         entries.append(dict(id=f'item:{i}', kind='혜택', title=_text(row.get('title')), summary=_text(row.get('summary')),
                             conditions=_text(row.get('conditions')), valid_from=_text(row.get('valid_from')),
                             valid_until=_text(row.get('valid_until')), deadline_at=_text(row.get('deadline_at')),
-                            fee_status=_text(row.get('fee_status'))))
+                            fee_status=_text(row.get('fee_status')), ends_in=_ends_in(row.get('valid_until'), today)))
     for key in PICKS:
         pick = data.get(key)
         if isinstance(pick, dict) and pick.get('source') == 'ai':
@@ -49,18 +86,20 @@ def host(data, now):
             entries.append(dict(id=f'pick:{key}', kind='AI 추천', summary=_text(pick.get('summary')), lines=_text(lines)))
     for i, row in enumerate(((data.get('festivals') or {}).get('items') or [])[:LIMITS['festival']]):
         entries.append(dict(id=f'festival:{i}', kind='축제', title=_text(row.get('name')), region=_text(row.get('region')),
-                            start=_text(row.get('start')), end=_text(row.get('end')), fee_text=_text(row.get('fee_text'))))
+                            start=_text(row.get('start')), end=_text(row.get('end')), fee_text=_text(row.get('fee_text')),
+                            ends_in=_ends_in(row.get('end'), today)))
     for i, row in enumerate(((data.get('subscriptions') or {}).get('items') or [])[:LIMITS['subscription']]):
         steps = ' / '.join(f"{s.get('label')} {s.get('start')}~{s.get('end')}" for s in row.get('steps') or [])
         entries.append(dict(id=f'subscription:{i}', kind='청약', title=_text(row.get('name')),
-                            district=_text(row.get('district')), steps=_text(steps)))
+                            district=_text(row.get('district')), steps=_text(steps),
+                            step_status=_text(' / '.join(_step_status(s, today) for s in row.get('steps') or []))))
     for i, row in enumerate((data.get('health_notes') or [])[:LIMITS['health']]):
         entries.append(dict(id=f'health:{i}', kind='보건소', district=_text(row.get('district')), sentence=_text(row.get('sentence'))))
     for i, row in enumerate((data.get('topic_cards') or {}).get('topics') or []):
         entries.append(dict(id=f'topic:{i}', kind='주제 카드', title=_text(row.get('title'))))
     if not entries:
         return None
-    return dict(schema_version='ops-review-input-v1', mode='api_agent', synthetic=False, now=now.isoformat(),
+    return dict(schema_version='ops-review-input-v2', mode='api_agent', synthetic=False, now=now.isoformat(),
                 day=now.date().isoformat(), entries=entries)
 
 
@@ -85,7 +124,7 @@ def review(draft, host):
         entry = by_id.get(f['ref'])
         if entry is None:
             errors.append('unknown_ref')
-        elif f['field'] in ('id', 'kind') or f['field'] not in entry:
+        elif f['field'] in CODE_FIELDS or f['field'] not in entry:
             errors.append('unknown_field')
         elif not QUOTE_MIN <= len(f['quote']) <= QUOTE_MAX or f['quote'] not in entry[f['field']]:
             # 2026-11-29: the first real answer was thrown away with no hint where. The entry kind comes from the
@@ -112,12 +151,32 @@ def _miss(finding, entry, host):
     if _squash(quote) and _squash(quote) in _squash(entry[field]):
         return 'spacing'
     for name, value in entry.items():
-        if name not in ('id', 'kind', field) and quote in str(value):
+        if name not in CODE_FIELDS + (field,) and quote in str(value):
             return 'other_field=' + name
     for other in host['entries']:
-        if other is not entry and any(quote in str(v) for k, v in other.items() if k not in ('id', 'kind')):
+        if other is not entry and any(quote in str(v) for k, v in other.items() if k not in CODE_FIELDS):
             return 'other_entry=' + other['id'].split(':', 1)[0]
     return 'not_found'
+
+
+def screen(findings, host):
+    """(kept, dropped counts): findings the code can show to be wrong are dropped before anyone sees them
+    (2026-12-01). A quote that is only a date cannot be misleading text, and a date quote of today or later has not
+    ended. Everything else stays for a person to judge; nothing here changes the page."""
+    today = date.fromisoformat(host['day'])
+    kept, dropped = [], {}
+    for f in findings:
+        match = DATE_ONLY.fullmatch(f['quote'])
+        reason = None
+        if match and f['issue'] == 'misleading_text':
+            reason = 'date_only_quote'
+        elif match and f['issue'] == 'ended_or_stale' and _day(match.group(1)) >= today:
+            reason = 'date_not_past'
+        if reason:
+            dropped[reason] = dropped.get(reason, 0) + 1
+        else:
+            kept.append(f)
+    return kept, dropped
 
 
 def public_findings(draft):
@@ -153,8 +212,12 @@ def refresh(root, now, data, execute=True):
         if model.get('status') == 'validated_draft':
             draft = load(TRIAL_RUNS / model['run_id'] / 'result.json', None)
             errors = review(draft, current)
-            result = {'status': 'rejected', 'errors': errors} if errors else \
-                {'status': 'completed', 'findings': public_findings(draft), 'total': len(draft['findings'])}
+            if errors:
+                result = {'status': 'rejected', 'errors': errors}
+            else:
+                kept, dropped = screen(draft['findings'], current)
+                result = {'status': 'completed', 'findings': public_findings({'findings': kept}),
+                          'total': len(draft['findings']), 'screened': dropped}
         elif model.get('status') == 'rejected_draft':
             result = {'status': 'rejected', 'errors': [str(e)[:80] for e in load(
                 TRIAL_RUNS / model['run_id'] / 'validation.json', {}).get('errors', [])][:20]}
