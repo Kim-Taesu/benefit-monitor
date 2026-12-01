@@ -1,0 +1,7 @@
+{
+  "name": "benefit-monitor-cloudflare",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "4.123.0"
+  }
+}
