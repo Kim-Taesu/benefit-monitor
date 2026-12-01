@@ -2,11 +2,19 @@
 
 ## 2026-12-01 — 발굴 흐름 첫 확인, 발굴 후보를 미확인 후보 중 먼저 조사
 
-- 작업 단위와 범위: 브랜치 `claude/nice-franklin-x7ta5l`(main `e47ce9d` 기준). [정책 대응표](policy-map.md) 2026-12-01 항목.
+- 작업 단위와 범위: 브랜치 `claude/nice-franklin-x7ta5l`(main `e47ce9d` 기준, 이후 `9f8f3ef` 병합). [정책 대응표](policy-map.md) 2026-12-01 항목.
 - 확인된 것(12-01 03:46 KST AI 정규 실행, run 46487948450 작업 로그의 `discovery`): 발굴 요청 3·검색 6·새 후보 4·미등록 사이트 34. 유효 후보 16건 중 그날 4건(강서구청 1건 포함)은 미조사, 11-27·11-29 미디어허브 후보 5건은 `rejected_draft`. 30일 미등록 사이트 상위에 `강서스케이트.com`은 없고 `festival.seoul.go.kr`(5)·`culture.seoul.go.kr`(3)이 있다. 실행 성공, 유료 요청 58건·$0.145, `ai-runtime.age` 5.23 MB, 공개 혜택 15→13건, `live_check` 실패 0. Actions 요약(step summary)은 REST API로 읽을 수 없어 작업 로그의 결과 JSON으로 확인했다.
 - 변경: `ai_review.review_candidates` 정렬 키 마지막에 발굴 후보 우선, 테스트 `test_ai_review.py`(변경 전 코드에서 실패함을 확인).
 - 실제 실행한 검사·결과: 전체 단위 테스트 통과.
 - 미검증: 다음 실행에서 그날 발굴 후보가 조사되는지, 강서구청 후보의 조사·게이트 결과. 미디어허브 발굴 후보의 형식 거절 원인, 서울시 축제·문화포털 출처 등록은 따로 판단한다.
+
+## 2026-12-01 — 공개 화면 점검 오탐 줄이기: 코드가 센 날짜, 오탐 거르기, 리포트 묶기
+
+- 작업 단위와 범위: 브랜치 `claude/bold-hamilton-85dxai`(main `e47ce9d` 기준). [정책 대응표](policy-map.md) 2026-12-01 항목.
+- 12-01 확인 결과(03:46 KST 정규 실행): 완료, AI 58건 $0.145(발굴 검색 $0.068, 47%). 점검 첫 통과, 지적 10개 모두 오탐. `ai-runtime.age` 5,234,067바이트(16 MiB의 31%, 하루 +90 KB). 회귀 묶음 231건 재생 변화 없음. 혜택 15→13, 청약 추천 규칙 카드(사흘 중 이틀), eshare robots 10회.
+- 변경: `ops_review.host`(`ends_in`·`step_status`, 입력 v2), `CODE_FIELDS`, `screen`, `refresh`(`screened`), `ops-review-system.md` v4, `quality_report`(점검 경고 1줄), `ai_usage`(버린 지적 수). 테스트 `test_ops_review`.
+- 실제 실행한 검사·결과: 전체 단위 테스트 1293 통과(건너뜀 1). 12-01 지적 10개를 `screen`에 넣으면 7개(`date_not_past` 3, `date_only_quote` 4)가 버려진다.
+- 미검증: 날짜 값을 받은 모델이 남은 3종(추천 문장 "끝남", 청약 지난 단계, 요약 날짜)을 덜 내는지, 맞는 지적이 나오는지는 다음 실행부터 일주일 본다.
 
 ## 2026-11-30 — 정책브리핑 2페이지 수집, 장보기 할인 매장 단어
 
