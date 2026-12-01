@@ -1,0 +1,15 @@
+{
+  "name": "benefit-monitor",
+  "compatibility_date": "2026-08-18",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../delivery/cloudflare",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    { "pattern": "ktslab.xyz/benefit-monitor", "zone_name": "ktslab.xyz" },
+    { "pattern": "ktslab.xyz/benefit-monitor/*", "zone_name": "ktslab.xyz" }
+  ]
+}

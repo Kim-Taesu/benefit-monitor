@@ -2,7 +2,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from scripts.assemble_pages import assemble
+from scripts import cloudflare_release
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +53,42 @@ class FrontendDeliveryTests(unittest.TestCase):
         (self.root / 'frontend/dist/assets/leak.js').symlink_to(self.root / 'delivery/public/briefing.json')
         with self.assertRaises(ValueError):
             assemble(self.root)
+
+    def test_cloudflare_stages_only_public_files_under_the_benefit_path(self):
+        build = self.root / 'delivery/cloudflare-dist'
+        (build / 'assets').mkdir(parents=True)
+        (build / 'index.html').write_text('<html lang="ko">public</html>')
+        (build / 'assets/app.js').write_text('export{}')
+        (self.root / 'frontend/dist/admin.html').write_text('admin')
+        with patch.object(cloudflare_release, 'blob_sha', side_effect=['a' * 40, 'a' * 40, None]):
+            release = cloudflare_release.prepare(
+                self.root, 'owner/repo', 'b' * 40, 42, None, snapshot='c' * 40
+            )
+        target = self.root / 'delivery/cloudflare'
+        page = target / 'benefit-monitor'
+        self.assertEqual({p.name for p in page.iterdir()},
+                         {'assets', 'index.html', 'briefing.json', 'briefing.md', 'release.json'})
+        self.assertEqual(json.loads((page / 'release.json').read_text()), release)
+        self.assertIn('Cache-Control: no-store', (target / '_headers').read_text())
+        (build / 'admin.html').write_text('admin')
+        with self.assertRaises(ValueError):
+            assemble(self.root, cloudflare=True)
+
+    def test_cloudflare_blocks_changed_source_or_withdrawals(self):
+        with patch.object(cloudflare_release, 'blob_sha', return_value='new'):
+            with self.assertRaisesRegex(ValueError, 'newer briefing'):
+                cloudflare_release.check_source('owner/repo', 'old', None)
+        with patch.object(cloudflare_release, 'blob_sha', side_effect=['same', 'new']):
+            with self.assertRaisesRegex(ValueError, 'withdrawal list changed'):
+                cloudflare_release.check_source('owner/repo', 'same', 'old')
+
+    def test_cloudflare_blocks_an_older_workflow_even_if_the_source_matches(self):
+        with patch.object(cloudflare_release, 'fetch', return_value=b'{"run_number": 42}'):
+            with self.assertRaisesRegex(ValueError, 'already deployed'):
+                cloudflare_release.check_deployed({'run_number': 41})
+            with self.assertRaisesRegex(ValueError, 'already deployed'):
+                cloudflare_release.check_deployed({'run_number': 42})
+            cloudflare_release.check_deployed({'run_number': 43})
 
     def test_checked_in_source_policy_matches_collector_allowlists(self):
         policy=json.loads((ROOT/'frontend/src/source-policy.json').read_text())
