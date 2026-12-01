@@ -200,8 +200,16 @@ def _ai_value(data, usage):
     # Phase F (2026-11-25): the AI review of the published page. Findings are warnings for a person to look at;
     # they never fail the report on their own, and the model never decides anything here.
     review = last.get('ops_review') or {}
-    for f in review.get('findings') or []:
-        found.append(Finding('warn', 'AI 점검', f'{f.get("ref")} {f.get("field")} — {f.get("issue")}: “{f.get("quote")}”'))
+    # 2026-12-01: ten rows of findings (all wrong that day) buried the other warnings. One warning with the count
+    # and the first three; the full list stays in ai-usage.json and the AI run's Actions summary.
+    shown = review.get('findings') or []
+    screened = sum((review.get('screened') or {}).values()) if isinstance(review.get('screened'), dict) else 0
+    if shown:
+        top = ' · '.join(f'{f.get("ref")} {f.get("field")} {f.get("issue")} “{f.get("quote")}”' for f in shown[:3])
+        found.append(Finding('warn', 'AI 점검', f'AI 공개 화면 점검 지적 {len(shown)}개'
+                             + (f'(코드가 오탐으로 버린 {screened}개 제외)' if screened else '') + f': {top}'))
+    elif screened:
+        facts.append(f'AI 공개 화면 점검: 지적 {screened}개 모두 코드가 오탐으로 버림')
     if review and review.get('status') not in ('completed', 'no_entries', 'already_tried'):
         found.append(Finding('warn', 'AI 점검', f'AI 공개 화면 점검 상태: {review.get("status")} {review.get("errors") or ""}'.rstrip()))
     corpus = last.get('gate_corpus') or {}

@@ -1,5 +1,13 @@
 # 개선 진행 기록
 
+## 2026-12-01 — 공개 화면 점검 오탐 줄이기: 코드가 센 날짜, 오탐 거르기, 리포트 묶기
+
+- 작업 단위와 범위: 브랜치 `claude/bold-hamilton-85dxai`(main `e47ce9d` 기준). [정책 대응표](policy-map.md) 2026-12-01 항목.
+- 12-01 확인 결과(03:46 KST 정규 실행): 완료, AI 58건 $0.145(발굴 검색 $0.068, 47%). 점검 첫 통과, 지적 10개 모두 오탐. `ai-runtime.age` 5,234,067바이트(16 MiB의 31%, 하루 +90 KB). 회귀 묶음 231건 재생 변화 없음. 혜택 15→13, 청약 추천 규칙 카드(사흘 중 이틀), eshare robots 10회.
+- 변경: `ops_review.host`(`ends_in`·`step_status`, 입력 v2), `CODE_FIELDS`, `screen`, `refresh`(`screened`), `ops-review-system.md` v4, `quality_report`(점검 경고 1줄), `ai_usage`(버린 지적 수). 테스트 `test_ops_review`.
+- 실제 실행한 검사·결과: 전체 단위 테스트 1293 통과(건너뜀 1). 12-01 지적 10개를 `screen`에 넣으면 7개(`date_not_past` 3, `date_only_quote` 4)가 버려진다.
+- 미검증: 날짜 값을 받은 모델이 남은 3종(추천 문장 "끝남", 청약 지난 단계, 요약 날짜)을 덜 내는지, 맞는 지적이 나오는지는 다음 실행부터 일주일 본다.
+
 ## 2026-11-30 — 정책브리핑 2페이지 수집, 장보기 할인 매장 단어
 
 - 작업 단위와 범위: 브랜치 `claude/gallant-maxwell-glqxaz`(main `d39a5b2` 기준, 이후 `74da13c` 병합). [정책 대응표](policy-map.md) 2026-11-30 항목.
