@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 from scripts.assemble_pages import assemble
 from scripts import cloudflare_release
 
@@ -101,6 +102,7 @@ class FrontendDeliveryTests(unittest.TestCase):
         asset = '/benefit-monitor/assets/app.js'
         briefing = b'{"items": []}\n'
         release = {
+            'run_number': 42,
             'html': {'marker': 'current', 'assets': [asset]},
             'files': {'briefing.json': hashlib.sha256(briefing).hexdigest()},
         }
@@ -122,6 +124,38 @@ class FrontendDeliveryTests(unittest.TestCase):
             responses['briefing.json'] = briefing.strip()
             with self.assertRaisesRegex(ValueError, 'briefing.json'):
                 cloudflare_release.check_deployed(release, verify=True)
+
+    def test_cloudflare_verify_waits_for_older_release_and_mixed_files(self):
+        release = {'run_number': 42, 'html': {'marker': 'current', 'assets': []}, 'files': {}}
+        current = json.dumps(release).encode()
+        unavailable = HTTPError('https://example.com/release.json', 404, 'Not Found', None, None)
+        stale = b'<meta name="benefit-monitor-release" content="old"><div id="app"></div>'
+        ready = stale.replace(b'"old"', b'"current"')
+        responses = [unavailable, b'{"run_number": 41}', current, stale, current, ready]
+        with patch.object(cloudflare_release, 'fetch', side_effect=responses) as fetch, \
+                patch.object(cloudflare_release.time, 'sleep') as sleep:
+            cloudflare_release.verify_public_release(release)
+        self.assertEqual(fetch.call_count, 6)
+        self.assertEqual(sleep.call_count, 3)
+
+    def test_cloudflare_verify_does_not_retry_conflicts_or_forbidden_requests(self):
+        release = {'run_number': 42, 'source': 'expected'}
+        for current in (b'{"run_number": 43}', b'{"run_number": 42, "source": "different"}'):
+            with self.subTest(current=current), patch.object(cloudflare_release, 'fetch', return_value=current) as fetch:
+                with self.assertRaisesRegex(ValueError, 'conflicting or newer release'):
+                    cloudflare_release.verify_public_release(release)
+                fetch.assert_called_once_with('release.json')
+        forbidden = HTTPError('https://example.com/release.json', 403, 'Forbidden', None, None)
+        with patch.object(cloudflare_release, 'fetch', side_effect=forbidden) as fetch:
+            with self.assertRaises(HTTPError):
+                cloudflare_release.verify_public_release(release)
+            fetch.assert_called_once_with('release.json')
+
+    def test_cloudflare_verify_times_out_with_both_release_numbers(self):
+        with patch.object(cloudflare_release, 'fetch', return_value=b'{"run_number": 41}'), \
+                patch.object(cloudflare_release.time, 'monotonic', side_effect=[0, 120]):
+            with self.assertRaisesRegex(ValueError, 'timed out.*expected run 42, observed run 41'):
+                cloudflare_release.verify_public_release({'run_number': 42})
 
     def test_checked_in_source_policy_matches_collector_allowlists(self):
         policy=json.loads((ROOT/'frontend/src/source-policy.json').read_text())

@@ -5,9 +5,11 @@ import json
 import os
 import re
 import subprocess
+import sys
+import time
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from scripts.assemble_pages import assemble
@@ -17,6 +19,8 @@ DELIVERY = Path('delivery/cloudflare')
 PUBLIC_FILES = ('briefing.json', 'briefing.md')
 HTML_MARKER = 'benefit-monitor-release'
 ASSET_PREFIX = '/benefit-monitor/assets/'
+VERIFY_WAIT_SECONDS = 120
+VERIFY_POLL_SECONDS = 5
 HEADERS = """/benefit-monitor/
   Cache-Control: no-store
 /benefit-monitor/briefing.json
@@ -26,6 +30,10 @@ HEADERS = """/benefit-monitor/
 /benefit-monitor/release.json
   Cache-Control: no-store
 """
+
+
+class ReleaseNotReady(ValueError):
+    """A public response may still be serving an older version."""
 
 
 class PublicPage(HTMLParser):
@@ -134,20 +142,51 @@ def check_deployed(release, *, verify=False, bootstrap=False):
         if exc.code == 404 and bootstrap and not verify:
             return
         raise
+    public_run = current.get('run_number') if isinstance(current, dict) else None
+    if type(public_run) is not int:
+        raise ValueError('Public release.json does not contain a valid workflow number')
     if verify:
         if current != release:
-            raise ValueError('The public release differs from this deployment')
+            expected_run = release['run_number']
+            difference = ', '.join(sorted(key for key in current.keys() | release.keys()
+                                           if current.get(key) != release.get(key)))
+            details = f'expected run {expected_run}, observed run {public_run}; differing fields: {difference}'
+            if public_run < expected_run:
+                raise ReleaseNotReady(f'Public release.json still serves an older release ({details})')
+            raise ValueError(f'Public release.json serves a conflicting or newer release ({details})')
         # Cloudflare may rewrite markup, so check release identity and the app's entry points.
         public_page = PublicPage(fetch('').decode('utf-8'))
         expected_html = release['html']
         if (public_page.markers != [expected_html['marker']] or not public_page.app
                 or public_page.assets != set(expected_html['assets'])):
-            raise ValueError('Unexpected release marker or app markup in index.html')
+            raise ReleaseNotReady('index.html does not have the expected release marker or app markup')
         for name, expected in release['files'].items():
             if hashlib.sha256(fetch(name)).hexdigest() != expected:
-                raise ValueError(f'Unexpected response for {name}')
-    elif not isinstance(current.get('run_number'), int) or current['run_number'] >= release['run_number']:
-        raise ValueError('A release with this or a newer workflow number is already deployed')
+                raise ReleaseNotReady(f'{name} does not match the SHA-256 in release.json')
+    elif public_run >= release['run_number']:
+        raise ValueError(f'A release with this or a newer workflow number is already deployed '
+                         f'(expected run {release["run_number"]}, observed run {public_run})')
+
+
+def verify_public_release(release):
+    deadline = time.monotonic() + VERIFY_WAIT_SECONDS
+    attempt = 1
+    while True:
+        try:
+            check_deployed(release, verify=True)
+        except (ReleaseNotReady, URLError, TimeoutError) as error:
+            if isinstance(error, HTTPError) and error.code not in (404, 408, 429, 500, 502, 503, 504):
+                raise
+            details = f'{error.filename}: {error}' if isinstance(error, HTTPError) else str(error)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ValueError(f'Public verification timed out after {attempt} attempts: {details}') from error
+            print(f'Public verification attempt {attempt}: {details}', file=sys.stderr, flush=True)
+            time.sleep(min(VERIFY_POLL_SECONDS, remaining))
+            attempt += 1
+        else:
+            print(f'Verified public release {release["run_number"]} on attempt {attempt}', flush=True)
+            return
 
 
 def main():
@@ -168,7 +207,7 @@ def main():
             check_deployed(release, bootstrap=os.environ.get('CLOUDFLARE_BOOTSTRAP') == 'true')
             check_source(repository, release['source'], release['takedowns'])
         else:
-            check_deployed(release, verify=True)
+            verify_public_release(release)
 
 
 if __name__ == '__main__':
