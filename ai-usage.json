@@ -1130,6 +1130,222 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-03",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002365,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000932,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 2,
+          "failed": 0,
+          "usd": 0.001187,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000548,
+          "web_searches": 0
+        },
+        "health": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000557,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000355,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001619,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068009,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 15,
+          "failed": 0,
+          "usd": 0.035496,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000809,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001459,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 28,
+          "failed": 0,
+          "usd": 0.030013,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.143349,
+      "total_requests": 56,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 9,
+        "dropped": 0,
+        "records": 247,
+        "recorded_published": 37,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-03",
+        "unchanged": 247,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:3",
+            "field": "summary",
+            "issue": "ended_or_stale",
+            "quote": "12월 11일, 18일"
+          },
+          {
+            "ref": "festival:7",
+            "field": "title",
+            "issue": "duplicate",
+            "quote": "청계천의 빛"
+          },
+          {
+            "ref": "health:17",
+            "field": "sentence",
+            "issue": "duplicate",
+            "quote": "검사 전날 밤 10시 이후 금식"
+          },
+          {
+            "ref": "health:14",
+            "field": "sentence",
+            "issue": "duplicate",
+            "quote": "구로구민이나 구로직장인"
+          },
+          {
+            "ref": "subscription:4",
+            "field": "title",
+            "issue": "not_for_individuals",
+            "quote": "용인반도체클러스터 동일하이빌 파크밸리 2단지(D1-2블록)"
+          }
+        ],
+        "total": 8,
+        "screened": {
+          "date_not_past": 2,
+          "date_only_quote": 1
+        }
+      },
+      "runtime": {
+        "packed": 5694758,
+        "files": 3439,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1795,
+            "bytes": 14103915,
+            "packed": 1976280
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 465,
+            "bytes": 6813332,
+            "packed": 1513702
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1121,
+            "bytes": 5535857,
+            "packed": 1257597
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1345594,
+            "packed": 126594
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 946877,
+            "packed": 97279
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 307717,
+            "packed": 78565
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 28,
+            "bytes": 790982,
+            "packed": 75627
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 478639,
+            "packed": 49243
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 330,
+            "referenced": 235
+          },
+          "inputs": {
+            "stored": 465,
+            "referenced": 259
+          },
+          "documents": {
+            "stored": 491,
+            "referenced": 484
+          }
+        },
+        "retention": {
+          "runs": 2,
+          "inputs": 1,
+          "documents": 8,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 0,
+            "pages": 0,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
