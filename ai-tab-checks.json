@@ -2,6 +2,11 @@
   "schema_version": 1,
   "notices": [
     {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585999&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "성북구보건소 어르신 건강주치의 사업 기간제 근로자(간호사) 채용 공고",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585978&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "성북구보건소 기간제근로자(금연상담사) 채용 공고",
       "reason": "recruitment"
@@ -67,6 +72,11 @@
       "reason": "recruitment"
     },
     {
+      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=215700",
+      "title": "서울특별시 관악구 서울체력장 기간제근로자(건강운동관리사, 체육지도자)채용공고",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=215282",
       "title": "관악구 결핵관리사업 기간제근로자 채용 공고",
       "reason": "recruitment"
@@ -89,11 +99,6 @@
     {
       "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=212861",
       "title": "서울특별시 관악보건지소 기간제근로자(영양사) 채용 공고",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=212691",
-      "title": "서울특별시 관악구보건소 감염병예방사업 기간제근로자(임상병리사) 채용 공고",
       "reason": "recruitment"
     },
     {
