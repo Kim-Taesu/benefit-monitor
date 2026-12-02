@@ -776,7 +776,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-02T10:52:41.260076+09:00",
+      "checked_at": "2026-12-03T04:27:05.586662+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -926,7 +926,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-02T10:57:52.036953+09:00",
+      "checked_at": "2026-12-03T04:27:05.586662+09:00",
       "published_at": "2026-11-26",
       "basis": {
         "period_quotes": [],
@@ -995,53 +995,6 @@
     },
     "title_key": "환경교육받고1,000포인트!배우면서에코마일리지쌓는‘환경교육포인트제’|서울시",
     "decided_at": "2026-11-28T03:47:52.431390+09:00"
-  },
-  "e42e1f20af2ac72905a7dc56": {
-    "schema_version": 1,
-    "candidate_id": "e42e1f20af2ac72905a7dc56",
-    "source": "health_notices",
-    "url": "https://www.gwangjin.go.kr/health/bbs/B0000001/view.do?nttId=6635131&menuNo=300350&pSiteId=health&pageIndex=1",
-    "title": "<2026. 12월 제철 식재료 원데이 쿠킹클래스 참여자 모집>",
-    "summary": "광진구 보건소에서 12월 4일 제철 식재료 요리실습 및 영양교육 원데이 쿠킹클래스 참여자 14명을 선착순 전화로 모집",
-    "conditions": "광진구민 대상, 신규 참여자 우선 모집, 선착순 전화신청, 실습 음식 외부 반출 불가",
-    "fee_status": "free",
-    "districts": [
-      "광진구"
-    ],
-    "valid_from": "2026-12-04",
-    "valid_until": "2026-12-04",
-    "deadline_at": null,
-    "validity_kind": "fixed",
-    "labels": {},
-    "payment_terms": {},
-    "review": {
-      "kind": "ai_auto",
-      "documents": [
-        {
-          "url": "https://www.gwangjin.go.kr/health/bbs/B0000001/view.do?nttId=6635131&menuNo=300350&pSiteId=health&pageIndex=1",
-          "body_hash": "34df51efc5d2372703f87816b6c60d5d579acc70f734beebc5050a48d34a09b9",
-          "title": "<2026. 12월 제철 식재료 원데이 쿠킹클래스 참여자 모집>"
-        }
-      ],
-      "document_count": 1,
-      "checked_at": "2026-12-02T10:52:41.260076+09:00",
-      "published_at": "2026-11-23",
-      "basis": {
-        "period_quotes": [
-          "12월 제철 식재료 원데이 쿠킹클래스 참여자 모집> *대상 : 광진구민 14명 (신규 참여자 우선 모집) *일시 : 2026.",
-          "12.",
-          "04."
-        ],
-        "operating_quotes": [
-          "12월 제철 식재료 원데이 쿠킹클래스 참여자 모집> *대상 : 광진구민 14명 (신규 참여자 우선 모집) *일시 : 2026.",
-          "(금) 10:00 ~ 12:00 *장소 : 광진구 보건소 2층 식생활정보센터 (8번방) *내용 : 제철식재료 요리실습 및 영양교육 *접수 : 2026.",
-          "(월) ~ 선착순 전화신청 ☎ 02-450-1582 / 1554 ※ 실습 음식은 식중독 등 위생 · 안전 상의 위험을 예방하기 위해 외부 반출을 하지 않습니다."
-        ]
-      },
-      "original_body_hash": "34df51efc5d2372703f87816b6c60d5d579acc70f734beebc5050a48d34a09b9"
-    },
-    "title_key": ".12월제철식재료원데이쿠킹클래스참여자모집|보건소공지",
-    "decided_at": "2026-11-29T12:12:57.856675+09:00"
   },
   "b79afc7844f10fd672498921": {
     "schema_version": 1,
@@ -1126,7 +1079,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-02T10:52:41.260076+09:00",
+      "checked_at": "2026-12-03T04:27:05.586662+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
