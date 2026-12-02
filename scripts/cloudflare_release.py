@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -13,7 +14,9 @@ from scripts.assemble_pages import assemble
 
 SITE = 'https://ktslab.xyz/benefit-monitor/'
 DELIVERY = Path('delivery/cloudflare')
-PUBLIC_FILES = ('index.html', 'briefing.json', 'briefing.md')
+PUBLIC_FILES = ('briefing.json', 'briefing.md')
+HTML_MARKER = 'benefit-monitor-release'
+ASSET_PREFIX = '/benefit-monitor/assets/'
 HEADERS = """/benefit-monitor/
   Cache-Control: no-store
 /benefit-monitor/briefing.json
@@ -23,6 +26,30 @@ HEADERS = """/benefit-monitor/
 /benefit-monitor/release.json
   Cache-Control: no-store
 """
+
+
+class PublicPage(HTMLParser):
+    def __init__(self, body):
+        super().__init__()
+        self.markers = []
+        self.app = False
+        self.assets = set()
+        self.feed(body)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'meta' and attrs.get('name') == HTML_MARKER:
+            self.markers.append(attrs.get('content'))
+        if tag == 'div' and attrs.get('id') == 'app':
+            self.app = True
+        asset = None
+        if tag == 'script':
+            asset = attrs.get('src')
+        elif tag == 'link':
+            asset = attrs.get('href')
+        if asset and asset.startswith(ASSET_PREFIX):
+            self.assets.add(asset)
 
 
 def blob_sha(repository, filename, ref='briefing-data', *, missing_ok=False):
@@ -56,11 +83,22 @@ def prepare(root, repository, code, run_number, takedowns, snapshot=None):
     assets = assemble(root, cloudflare=True)
     (assets / '_headers').write_text(HEADERS)
     page = assets / 'benefit-monitor'
+    index = page / 'index.html'
+    body = index.read_text(encoding='utf-8')
+    parsed = PublicPage(body)
+    if parsed.markers or not parsed.app or not parsed.assets or '</head>' not in body:
+        raise ValueError('Invalid public app HTML')
+    marker = hashlib.sha256(f'{code}:{run_number}:'.encode() + body.encode()).hexdigest()
+    index.write_text(
+        body.replace('</head>', f'<meta name="{HTML_MARKER}" content="{marker}">\n</head>', 1),
+        encoding='utf-8',
+    )
     release = {
         'code': code,
         'run_number': run_number,
         'source': source,
         'takedowns': takedowns,
+        'html': {'marker': marker, 'assets': sorted(parsed.assets)},
         'files': {name: hashlib.sha256((page / name).read_bytes()).hexdigest() for name in PUBLIC_FILES},
     }
     (page / 'release.json').write_text(json.dumps(release) + '\n')
@@ -99,8 +137,14 @@ def check_deployed(release, *, verify=False, bootstrap=False):
     if verify:
         if current != release:
             raise ValueError('The public release differs from this deployment')
+        # Cloudflare may rewrite markup, so check release identity and the app's entry points.
+        public_page = PublicPage(fetch('').decode('utf-8'))
+        expected_html = release['html']
+        if (public_page.markers != [expected_html['marker']] or not public_page.app
+                or public_page.assets != set(expected_html['assets'])):
+            raise ValueError('Unexpected release marker or app markup in index.html')
         for name, expected in release['files'].items():
-            if hashlib.sha256(fetch('' if name == 'index.html' else name)).hexdigest() != expected:
+            if hashlib.sha256(fetch(name)).hexdigest() != expected:
                 raise ValueError(f'Unexpected response for {name}')
     elif not isinstance(current.get('run_number'), int) or current['run_number'] >= release['run_number']:
         raise ValueError('A release with this or a newer workflow number is already deployed')

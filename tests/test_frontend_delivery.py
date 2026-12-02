@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -57,7 +58,10 @@ class FrontendDeliveryTests(unittest.TestCase):
     def test_cloudflare_stages_only_public_files_under_the_benefit_path(self):
         build = self.root / 'delivery/cloudflare-dist'
         (build / 'assets').mkdir(parents=True)
-        (build / 'index.html').write_text('<html lang="ko">public</html>')
+        (build / 'index.html').write_text(
+            '<html><head><script type="module" src="/benefit-monitor/assets/app.js"></script></head>'
+            '<body><div id="app"></div></body></html>'
+        )
         (build / 'assets/app.js').write_text('export{}')
         (self.root / 'frontend/dist/admin.html').write_text('admin')
         with patch.object(cloudflare_release, 'blob_sha', side_effect=['a' * 40, 'a' * 40, None]):
@@ -69,6 +73,9 @@ class FrontendDeliveryTests(unittest.TestCase):
         self.assertEqual({p.name for p in page.iterdir()},
                          {'assets', 'index.html', 'briefing.json', 'briefing.md', 'release.json'})
         self.assertEqual(json.loads((page / 'release.json').read_text()), release)
+        self.assertEqual(release['html']['assets'], ['/benefit-monitor/assets/app.js'])
+        self.assertIn(f'content="{release["html"]["marker"]}"', (page / 'index.html').read_text())
+        self.assertNotIn('index.html', release['files'])
         self.assertIn('Cache-Control: no-store', (target / '_headers').read_text())
         (build / 'admin.html').write_text('admin')
         with self.assertRaises(ValueError):
@@ -89,6 +96,32 @@ class FrontendDeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'already deployed'):
                 cloudflare_release.check_deployed({'run_number': 42})
             cloudflare_release.check_deployed({'run_number': 43})
+
+    def test_cloudflare_verifies_rewritten_html_and_exact_data(self):
+        asset = '/benefit-monitor/assets/app.js'
+        briefing = b'{"items": []}\n'
+        release = {
+            'html': {'marker': 'current', 'assets': [asset]},
+            'files': {'briefing.json': hashlib.sha256(briefing).hexdigest()},
+        }
+        rewritten = (
+            f"<meta content='current' name='benefit-monitor-release'>"
+            f"<script src='{asset}' type='module'></script>"
+            "<div id='app'></div><script src='https://example.com/beacon.js'></script>"
+        ).encode()
+        responses = {'release.json': json.dumps(release).encode(), '': rewritten, 'briefing.json': briefing}
+        with patch.object(cloudflare_release, 'fetch', side_effect=responses.__getitem__):
+            cloudflare_release.check_deployed(release, verify=True)
+            for wrong_html in (rewritten.replace(b'current', b'old'),
+                               rewritten.replace(b'app.js', b'old.js'),
+                               rewritten.replace(b"id='app'", b"id='missing'")):
+                with self.subTest(html=wrong_html), self.assertRaisesRegex(ValueError, 'index.html'):
+                    responses[''] = wrong_html
+                    cloudflare_release.check_deployed(release, verify=True)
+            responses[''] = rewritten
+            responses['briefing.json'] = briefing.strip()
+            with self.assertRaisesRegex(ValueError, 'briefing.json'):
+                cloudflare_release.check_deployed(release, verify=True)
 
     def test_checked_in_source_policy_matches_collector_allowlists(self):
         policy=json.loads((ROOT/'frontend/src/source-policy.json').read_text())
