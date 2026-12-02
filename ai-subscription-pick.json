@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-02T10:57:52.036953+09:00",
-  "day": "2026-12-02",
+  "generated_at": "2026-12-03T04:27:05.586662+09:00",
+  "day": "2026-12-03",
   "source": "rule",
   "summary": null,
   "picks": [
     {
-      "id": "2026930047",
-      "line": null
-    },
-    {
-      "id": "2026000585",
-      "line": null
-    },
-    {
       "id": "2026940266",
+      "line": null
+    },
+    {
+      "id": "2026930049",
+      "line": null
+    },
+    {
+      "id": "2026910312",
       "line": null
     }
   ]
