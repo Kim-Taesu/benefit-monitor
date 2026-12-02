@@ -2,6 +2,11 @@
   "schema_version": 1,
   "notices": [
     {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585978&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "성북구보건소 기간제근로자(금연상담사) 채용 공고",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585899&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "서울체력장 성북센터 기간제근로자 최종합격자 안내 공고",
       "reason": "result"
@@ -37,11 +42,6 @@
       "reason": "recruitment"
     },
     {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585395&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "청년마음건강센터 기간제근로자 채용시험 공고",
-      "reason": "recruitment"
-    },
-    {
       "url": "https://www.guro.go.kr/health/selectBbsNttView.do?bbsNo=578&nttNo=242408&&pageUnit=10&key=1304&pageIndex=1",
       "title": "구로구보건소 기간제근로자(민원안내보안관) 채용 공고",
       "reason": "recruitment"
@@ -49,6 +49,11 @@
     {
       "url": "https://www.guro.go.kr/health/selectBbsNttView.do?bbsNo=578&nttNo=241105&&pageUnit=10&key=1304&pageIndex=1",
       "title": "서울특별시 구로구 보건소 시간선택제임기제공무원[금연상담사, 대사증후군관리 상담사(영양사)]채용 공고",
+      "reason": "recruitment"
+    },
+    {
+      "url": "https://www.ydp.go.kr/health/selectBbsNttView.do?bbsNo=317&nttNo=421949&&pageUnit=10&key=3723&pageIndex=1",
+      "title": "영등포구 어린이·사회복지급식관리지원센터 직원(계약직) 모집공고",
       "reason": "recruitment"
     },
     {
