@@ -112,7 +112,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-03T04:22:16.222757+09:00",
+      "checked_at": "2026-12-03T15:07:01.725764+09:00",
       "published_at": "2026-10-27",
       "basis": {
         "period_quotes": [
@@ -455,7 +455,11 @@
       "original_body_hash": "79c1dc6a1284ba4b85a90a785d10c7d9084a2f6d842fd31d0d3cd9155c2ff230"
     },
     "title_key": "외식할때도현미밥으로!'통쾌한한끼'참여하고손목닥터9988포인트까지|서울시",
-    "decided_at": "2026-11-20T07:52:37.844542+09:00"
+    "decided_at": "2026-11-20T07:52:37.844542+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-03T15:07:01.725764+09:00",
+    "recheck_priority": true
   },
   "27d24488cf34c4317acff774": {
     "schema_version": 1,
@@ -485,7 +489,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-03T04:22:16.222757+09:00",
+      "checked_at": "2026-12-03T15:07:01.725764+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -578,7 +582,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-03T04:22:16.222757+09:00",
+      "checked_at": "2026-12-03T15:07:01.725764+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -869,7 +873,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-03T04:22:16.222757+09:00",
+      "checked_at": "2026-12-03T15:07:01.725764+09:00",
       "published_at": "2026-11-25",
       "basis": {
         "period_quotes": [
@@ -1124,7 +1128,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-03T04:22:16.222757+09:00",
+      "checked_at": "2026-12-03T15:07:01.725764+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
