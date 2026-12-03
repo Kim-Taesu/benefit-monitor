@@ -17,7 +17,7 @@ const out = process.argv[3];
 
   // 2) live site tabs at phone width
   const site = await browser.newPage({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 1, locale: 'ko-KR' });
-  await site.goto('https://kim-taesu.github.io/benefit-monitor/', { waitUntil: 'networkidle' });
+  await site.goto('https://ktslab.xyz/benefit-monitor/', { waitUntil: 'networkidle' });
   await site.waitForTimeout(1500);
   await site.screenshot({ path: path.join(out, 'site', 'a00.png') });
   const close = site.getByRole('button', { name: '닫기' });

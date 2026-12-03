@@ -57,7 +57,7 @@ python3 -m benefit_monitor.live_check --before "$TMPDIR/before.json"   # 배포 
 - Pages CDN 이 몇 분 늦을 수 있다. 실패면 2~3분 간격으로 최대 3번 다시 읽고, 그래도 실패면 멈추고 보고한다.
   다시 읽기 전에 결과 데이터를 고치거나 재배포를 반복하지 않는다.
 - 보고에는 `live_check` 출력의 `status · 혜택 N건 · 갱신 시각 · AI 추천 표시` 줄을 그대로 붙인다.
-- 화면까지 봐야 하면(새 탭·카드 UI) Chrome 확장으로 https://kim-taesu.github.io/benefit-monitor/ 를 연다.
+- 화면까지 봐야 하면(새 탭·카드 UI) Chrome 확장으로 https://ktslab.xyz/benefit-monitor/ 를 연다.
   확장이 연결되지 않았으면 코드를 비교하고 끝내지 말고, 위 `live_check` 결과와 "화면 미확인" 을 함께 보고한다.
 
 ## 4. 실패했을 때
