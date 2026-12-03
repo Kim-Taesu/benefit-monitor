@@ -1346,6 +1346,222 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-04",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001943,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000979,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 2,
+          "failed": 0,
+          "usd": 0.001156,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000531,
+          "web_searches": 0
+        },
+        "health": {
+          "requests": 2,
+          "failed": 0,
+          "usd": 0.001328,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.0003,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001636,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068315,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 11,
+          "failed": 0,
+          "usd": 0.021701,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000811,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001445,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 28,
+          "failed": 0,
+          "usd": 0.029672,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.129817,
+      "total_requests": 53,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 9,
+        "dropped": 0,
+        "records": 256,
+        "recorded_published": 37,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-04",
+        "unchanged": 256,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:2",
+            "field": "conditions",
+            "issue": "contradiction",
+            "quote": "결제 조건: 계좌이체만 가능, 수업 시작 전 현장 결제"
+          },
+          {
+            "ref": "item:5",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "선정된 무주택 가구는 직접 고른 집의 임대보증금을 최대 7,000만 원까지"
+          },
+          {
+            "ref": "subscription:0",
+            "field": "steps",
+            "issue": "misleading_text",
+            "quote": "임의공급 접수 2026-12-02~2026-12-04"
+          },
+          {
+            "ref": "health:2",
+            "field": "sentence",
+            "issue": "misleading_text",
+            "quote": "평일 09:00~11:00에 예약 없이 검사 전일 22시부터 금식하고 방문해서 받아보세요."
+          },
+          {
+            "ref": "health:1",
+            "field": "sentence",
+            "issue": "misleading_text",
+            "quote": "광진구민 또는 직장인 중 흡연자라면"
+          }
+        ],
+        "total": 8,
+        "screened": {
+          "date_not_past": 1,
+          "date_only_quote": 2
+        }
+      },
+      "runtime": {
+        "packed": 5804145,
+        "files": 3510,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1832,
+            "bytes": 14208848,
+            "packed": 1991710
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 482,
+            "bytes": 7051245,
+            "packed": 1586482
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1137,
+            "bytes": 5515823,
+            "packed": 1274033
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1350727,
+            "packed": 127177
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 952738,
+            "packed": 98350
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 303979,
+            "packed": 77931
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 29,
+            "bytes": 814515,
+            "packed": 76419
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 484880,
+            "packed": 49762
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 338,
+            "referenced": 235
+          },
+          "inputs": {
+            "stored": 482,
+            "referenced": 261
+          },
+          "documents": {
+            "stored": 492,
+            "referenced": 483
+          }
+        },
+        "retention": {
+          "runs": 45,
+          "inputs": 6,
+          "documents": 26,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 9,
+            "pages": 19,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
