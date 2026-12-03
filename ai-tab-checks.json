@@ -2,6 +2,11 @@
   "schema_version": 1,
   "notices": [
     {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586030&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "건강돌봄센터 기간제 근로자 채용 공고 (간호사, 운동사)",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585999&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "성북구보건소 어르신 건강주치의 사업 기간제 근로자(간호사) 채용 공고",
       "reason": "recruitment"
@@ -42,11 +47,6 @@
       "reason": "result"
     },
     {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585626&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "2026년 서울체력장 성북센터 운영 기간제근로자(운동사) 채용공고",
-      "reason": "recruitment"
-    },
-    {
       "url": "https://www.guro.go.kr/health/selectBbsNttView.do?bbsNo=578&nttNo=242408&&pageUnit=10&key=1304&pageIndex=1",
       "title": "구로구보건소 기간제근로자(민원안내보안관) 채용 공고",
       "reason": "recruitment"
@@ -72,6 +72,16 @@
       "reason": "recruitment"
     },
     {
+      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=215822",
+      "title": "서울특별시 관악구 모자보건사업 기간제근로자(간호사) 채용 공고",
+      "reason": "recruitment"
+    },
+    {
+      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=215818",
+      "title": "서울특별시 관악구보건소 감염병예방사업 기간제근로자(임상병리사, 방사선사) 채용 공고",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=215700",
       "title": "서울특별시 관악구 서울체력장 기간제근로자(건강운동관리사, 체육지도자)채용공고",
       "reason": "recruitment"
@@ -92,13 +102,13 @@
       "reason": "result"
     },
     {
-      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=212972",
-      "title": "서울특별시 관악구 정신건강복지센터 기간제근로자 채용공고",
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413035",
+      "title": "2027년 모자보건팀 기간제근로자(간호사) 채용 재공고",
       "reason": "recruitment"
     },
     {
-      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=212861",
-      "title": "서울특별시 관악보건지소 기간제근로자(영양사) 채용 공고",
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413034",
+      "title": "2027년 건강서비스팀 기간제근로자 채용공고(영양사,치위생사,운동사,사회복지사)",
       "reason": "recruitment"
     },
     {
@@ -135,16 +145,6 @@
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=412707",
       "title": "서초구보건소 방배보건지소 지역사회중심재활사업 시간선택제임기제공무원(마급, 물리치료사) 채용공고",
       "reason": "recruitment"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=412706",
-      "title": "모자보건팀 기간제근로자 채용 공고",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=412691",
-      "title": "서초구 정신보건사업 시간선택제임기제공무원 라,마급 최종합격자 공고",
-      "reason": "result"
     },
     {
       "url": "https://www.songpa.go.kr/ehealth/selectBbsNttView.do?bbsNo=179&nttNo=19280578&&pageUnit=10&key=4713&pageIndex=1",
