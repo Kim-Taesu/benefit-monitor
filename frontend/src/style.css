@@ -245,3 +245,13 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 .refresh-carried{color:var(--ink)}
 /* Stage 2 checks (2026-11-20): folded administrative notices and festival fee notes. */
 .health-badge.admin{background:#eef0f2;color:#5b6470}.health-admin-note .link-button{padding:0 2px}.festival-check{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}.festival-check.partly_paid{color:#8a4b00}
+.previous-address-notice {
+  padding-block: .75rem;
+  border-bottom: 1px solid var(--line);
+  background: #eaf5f3;
+}
+.previous-address-notice a {
+  display: inline-block;
+  margin-inline-start: .35rem;
+  font-weight: 650;
+}

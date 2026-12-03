@@ -92,7 +92,7 @@ API 키는 필요한 Actions step의 Secret 또는 승인된 로컬 경로로만
 
 매일 03:20 KST부터 무료 Cloudflare Workers cron([`scheduler/cloudflare`](scheduler/cloudflare/README.md), 2026-11-20 승인)이 보건소(`health-notices.yml`) → 청약 일정(`subscriptions.yml`) → 일일 브리핑 수집(`briefing-pages.yml`)을 차례로 실행 요청하고, 수집이 끝나면 AI 실행과 승인 스냅샷 게시가 이어져 보통 05:00 전에 공개됩니다. GitHub 예약(00:07·00:12·00:37 KST)은 4~8시간 늦게 시작해 백업으로만 남고, 그날 이미 성공했으면 수집 없이 끝납니다. 장보기 기준가는 `grocery-baselines.yml`(주간)로 실행합니다. 순서·트리거·저장 위치는 [실행 구조](docs/architecture.md)에 그림으로 정리했습니다. 새벽 실행과 별개로 필요할 때 한 사이클을 다시 돌리려면 [수동 한 사이클 재실행 안내](docs/manual-cycle.md)를 따릅니다(수집 수동 실행 → AI `refresh_completed_day`, 추가 실행은 하루 1회). 화면은 새 공개 전까지 이전 목록을 "○○ 기준" 안내와 함께 보여 주고(항목별 기한은 그대로), 공개되면 크롤링·AI·게시 소요 시간을 한 줄로 보여 줍니다.
 
-운영 주소: https://kim-taesu.github.io/benefit-monitor/
+운영 주소는 [ktslab.xyz/benefit-monitor](https://ktslab.xyz/benefit-monitor/)입니다. 이전 GitHub Pages 주소는 전환 기간에 병행 운영합니다.
 
 공개 JSON은 Pages와 `briefing-data`에 전달합니다. 상태·생성/확인 시각·표시 기한을 검사해야 하며 이전 파일이 남아 있다고 오늘 갱신 성공으로 판단하지 않습니다. 배포 성공은 개인 알림 수신을 뜻하지 않습니다. 관리자 철회와 수동 복구의 세부 조건은 [정책 대응표](docs/ai/policy-map.md)를 확인합니다.
 
