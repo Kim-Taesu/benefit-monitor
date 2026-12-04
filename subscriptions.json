@@ -1,62 +1,10 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-04T02:15:40.349022+09:00",
+  "fetched_at": "2026-12-05T03:31:01.013626+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
-    {
-      "id": "2026940266",
-      "name": "금정역 개성로니엘(5차)",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "임의공급",
-      "steps": [
-        {
-          "label": "임의공급 접수",
-          "start": "2026-12-02",
-          "end": "2026-12-04"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-01T03:31:01.832660+09:00",
-      "district": "군포시",
-      "units": 52,
-      "area_min": 72.28,
-      "area_max": 81.04,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2026-12",
-      "regulation": [],
-      "announce": "2026-12-09",
-      "contract_start": "2026-12-16",
-      "contract_end": "2026-12-16",
-      "notice_date": "2026-11-30",
-      "types": [
-        {
-          "label": "72",
-          "area": 72.28,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "81",
-          "area": 81.04,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026940266&pblancNo=2026940266&atchmnflSeqNo=2025999&atchmnflSn=3",
-      "trade_status": "checked"
-    },
     {
       "id": "2026930049",
       "name": "e편한세상 시흥장현 퍼스트베뉴",
@@ -274,7 +222,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000612&pblancNo=2026000612",
       "detail": "checked",
-      "checked_at": "2026-12-01T03:31:01.832660+09:00",
+      "checked_at": "2026-12-05T03:31:01.013626+09:00",
       "district": "용인시 처인구",
       "units": 661,
       "area_min": 59.9,
@@ -358,6 +306,67 @@
         }
       ],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000612&pblancNo=2026000612&atchmnflSeqNo=2037190&atchmnflSn=3",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026950100",
+      "name": "호반써밋 에디션 위례",
+      "area": "경기",
+      "kind": "officetel",
+      "supply": "오피스텔·도시형 등",
+      "steps": [
+        {
+          "label": "청약 접수",
+          "start": "2026-12-08",
+          "end": "2026-12-08"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-05T03:31:01.013626+09:00",
+      "district": "하남시",
+      "units": 576,
+      "area_min": 121.76,
+      "area_max": 186.97,
+      "price_min": 175170,
+      "price_max": 478600,
+      "move_in": "2031-02",
+      "regulation": [],
+      "announce": "2026-12-11",
+      "contract_start": "2026-12-12",
+      "contract_end": "2026-12-12",
+      "notice_date": "2026-12-03",
+      "types": [
+        {
+          "label": "121A",
+          "area": 121.91,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 175170,
+          "trade": null
+        },
+        {
+          "label": "121B",
+          "area": 121.76,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 183740,
+          "trade": null
+        },
+        {
+          "label": "186",
+          "area": 186.97,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 478600,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950100&pblancNo=2026950100&atchmnflSeqNo=2046060&atchmnflSn=5",
       "trade_status": "checked"
     },
     {
@@ -774,6 +783,108 @@
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000619&pblancNo=2026000619&atchmnflSeqNo=2037220&atchmnflSn=7",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026000595",
+      "name": "용인반도체클러스터 라온프라이빗 파크원",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2026-12-14",
+          "end": "2026-12-15"
+        },
+        {
+          "label": "1순위",
+          "start": "2026-12-16",
+          "end": "2026-12-16"
+        },
+        {
+          "label": "2순위",
+          "start": "2026-12-17",
+          "end": "2026-12-17"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000595&pblancNo=2026000595",
+      "detail": "checked",
+      "checked_at": "2026-12-05T03:31:01.013626+09:00",
+      "district": "용인시 처인구",
+      "units": 564,
+      "area_min": 59.98,
+      "area_max": 84.98,
+      "price_min": 43000,
+      "price_max": 56130,
+      "move_in": "2029-08",
+      "regulation": [
+        "분양가상한제"
+      ],
+      "announce": "2026-12-23",
+      "contract_start": "2027-01-04",
+      "contract_end": "2027-01-06",
+      "notice_date": "2026-12-04",
+      "types": [
+        {
+          "label": "59A",
+          "area": 59.98,
+          "pyeong": 24,
+          "general": 9,
+          "special": 201,
+          "price": 43950,
+          "trade": null
+        },
+        {
+          "label": "59B",
+          "area": 59.98,
+          "pyeong": 24,
+          "general": 3,
+          "special": 133,
+          "price": 43000,
+          "trade": null
+        },
+        {
+          "label": "84",
+          "area": 84.98,
+          "pyeong": 34,
+          "general": 8,
+          "special": 210,
+          "price": 56130,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "이전기관",
+          "count": 170
+        },
+        {
+          "name": "생애최초",
+          "count": 98
+        },
+        {
+          "name": "신혼부부",
+          "count": 86
+        },
+        {
+          "name": "다자녀가구",
+          "count": 57
+        },
+        {
+          "name": "신생아",
+          "count": 57
+        },
+        {
+          "name": "기관추천",
+          "count": 57
+        },
+        {
+          "name": "노부모부양",
+          "count": 19
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000595&pblancNo=2026000595&atchmnflSeqNo=2044045&atchmnflSn=2",
       "trade_status": "checked"
     },
     {
