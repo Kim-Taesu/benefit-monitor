@@ -1744,6 +1744,120 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-06",
+      "kinds": {
+        "other": {
+          "requests": 1,
+          "failed": 1,
+          "usd": 0.0,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.0,
+      "total_requests": 1,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 0,
+        "dropped": 0,
+        "records": 264,
+        "recorded_published": 39,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-05",
+        "unchanged": 264,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "stopped_before_result",
+        "reason": "TrialError: preflight rejected before reservation: http_401"
+      },
+      "runtime": {
+        "packed": 5352630,
+        "files": 3169,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1477,
+            "bytes": 11815362,
+            "packed": 1652120
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 486,
+            "bytes": 6986278,
+            "packed": 1584703
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1144,
+            "bytes": 5216849,
+            "packed": 1199202
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1373480,
+            "packed": 126515
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 981152,
+            "packed": 101351
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 308408,
+            "packed": 78897
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 31,
+            "bytes": 855334,
+            "packed": 77814
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 499875,
+            "packed": 51127
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 280,
+            "referenced": 202
+          },
+          "inputs": {
+            "stored": 486,
+            "referenced": 244
+          },
+          "documents": {
+            "stored": 470,
+            "referenced": 465
+          }
+        },
+        "retention": {
+          "runs": 15,
+          "inputs": 14,
+          "documents": 33,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 17,
+            "pages": 24,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
