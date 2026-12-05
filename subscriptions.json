@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-05T03:31:01.013626+09:00",
+  "fetched_at": "2026-12-06T03:31:00.639606+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
@@ -20,7 +20,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-02T03:31:03.366561+09:00",
+      "checked_at": "2026-12-06T03:31:00.639606+09:00",
       "district": "시흥시",
       "units": 1,
       "area_min": 84.99,
@@ -63,7 +63,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-02T03:31:03.366561+09:00",
+      "checked_at": "2026-12-06T03:31:00.639606+09:00",
       "district": "화성특례시 동탄구",
       "units": 182,
       "area_min": 85.0,
@@ -133,7 +133,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-02T03:31:03.366561+09:00",
+      "checked_at": "2026-12-06T03:31:00.639606+09:00",
       "district": "화성특례시 동탄구",
       "units": 371,
       "area_min": 84.99,
@@ -384,7 +384,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-02T03:31:03.366561+09:00",
+      "checked_at": "2026-12-06T03:31:00.639606+09:00",
       "district": "화성시 만세구",
       "units": 37,
       "area_min": 84.44,
@@ -912,7 +912,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000618&pblancNo=2026000618",
       "detail": "checked",
-      "checked_at": "2026-12-02T03:31:03.366561+09:00",
+      "checked_at": "2026-12-06T03:31:00.639606+09:00",
       "district": "의왕시",
       "units": 16,
       "area_min": 49.99,
@@ -992,7 +992,7 @@
           "count": 1
         }
       ],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000618&pblancNo=2026000618&atchmnflSeqNo=2042118&atchmnflSn=3",
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000618&pblancNo=2026000618&atchmnflSeqNo=2042118&atchmnflSn=5",
       "trade_status": "checked"
     }
   ]
