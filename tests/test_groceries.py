@@ -126,7 +126,7 @@ class CollectTests(unittest.TestCase):
 
     def test_collect_backs_off_to_last_survey_day_and_reads_each_cut(self):
         cost_policy.reset(30)
-        calls, fetch = self.fetches([b'<html></html>', b'<html></html>', kamis_page([ONION])], [PORK, BEEF])
+        calls, fetch = self.fetches([kamis_page([ONION]), b'<html></html>', kamis_page([ONION])], [PORK, BEEF])
         with patch.object(groceries, 'fetch', side_effect=fetch):
             bundle = groceries.collect(SOURCE, NOW)
         kamis = [c for c in calls if 'catalogue.do' in c]
@@ -138,7 +138,7 @@ class CollectTests(unittest.TestCase):
 
     def test_collect_keeps_partial_meat_and_names_the_missing_cut(self):
         cost_policy.reset(30)
-        calls, fetch = self.fetches([kamis_page([ONION])], [PORK, b'<html>no table</html>'])
+        calls, fetch = self.fetches([kamis_page([ONION], date='2026.11.08')], [PORK, b'<html>no table</html>'])
         with patch.object(groceries, 'fetch', side_effect=fetch):
             bundle = groceries.collect(SOURCE, NOW)
         self.assertEqual(bundle['meat']['missing'], ['한우 등심'])
@@ -146,7 +146,7 @@ class CollectTests(unittest.TestCase):
 
     def test_collect_stops_at_budget_and_reports_missing_cuts(self):
         cost_policy.reset(4)  # robots x2 + kamis + one cut
-        calls, fetch = self.fetches([kamis_page([ONION])], [PORK, BEEF])
+        calls, fetch = self.fetches([kamis_page([ONION], date='2026.11.08')], [PORK, BEEF])
         def guarded(url, domains):
             cost_policy.budget.consume()
             return fetch(url, domains)
@@ -171,7 +171,7 @@ class CollectTests(unittest.TestCase):
 class SanitizeTests(unittest.TestCase):
     def bundle(self):
         cost_policy.reset(30)
-        pages = [kamis_page([ONION])]
+        pages = [kamis_page([ONION], date='2026.11.08')]
         meats = [PORK, BEEF]
         def fetch(url, domains):
             if url.endswith('/robots.txt'):

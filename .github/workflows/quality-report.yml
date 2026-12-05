@@ -55,5 +55,5 @@ jobs:
         env:
           # After a collection run the AI run has not filled picks and topic cards yet (2026-11-25); after the
           # AI daily run, on the schedule and by hand, the page is final.
-          STAGE: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Daily benefit briefing' && 'collection' || 'final' }}
+          STAGE: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.path == '.github/workflows/briefing-pages.yml' && github.event.workflow_run.display_title == '수집' && 'collection' || 'final' }}
         run: python -m benefit_monitor.quality_report --git-ref FETCH_HEAD --stage "$STAGE"

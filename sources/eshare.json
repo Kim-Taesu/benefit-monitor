@@ -29,15 +29,17 @@
     "collection_scope": "공유누리 서울 인터넷 예약 자원 검색 첫 페이지 · 이용료 제한 없음 · 실시간 예약 가능 여부 미확인"
   },
   "monitoring": {
-    "expect": "working"
+    "expect": "known_failing",
+    "since": "2026-12-06",
+    "reason": "공식 검색 첫 화면의 robots 규칙에서 수집 거부를 재현했다. 12월 6일 공개본 기준 29회 연속 실패. 허용 상태로 복구되면 probe eshare로 확인하고 working으로 복귀한다."
   },
   "runbook": {
-    "checked_at": "2026-11-05",
+    "checked_at": "2026-12-06",
     "entry_urls": [
       "https://www.eshare.go.kr/UserPortal/adv/unifdSearch/UnifiedSearchMainView.do"
     ],
     "access": {
-      "robots": "allowed",
+      "robots": "partly_disallowed",
       "rendering": "search_post",
       "detail_access": "get",
       "conditions_in": "unknown"

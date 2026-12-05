@@ -12,6 +12,7 @@ review queue, AI research or topic cards.
 from datetime import date, datetime, timedelta
 import html as htmlmod
 import re
+import sys
 from urllib.parse import urlencode
 
 from .collectors.rss import AGENT, fetch
@@ -168,8 +169,8 @@ def _collect_produce(now, lookback, domains):
         day = (now.date() - timedelta(days=back)).isoformat()
         page = fetch(KAMIS_DAILY + "?" + urlencode(dict(action="daily", regday=day, convert_kg_yn="N")), domains)
         survey, items = parse_kamis(page.decode("utf-8", "replace"))
-        # The page labels its own survey day; a future day or one outside the window is never used.
-        if items and day >= survey >= (now.date() - timedelta(days=lookback)).isoformat():
+        print(f"KAMIS requested={day} survey={survey} items={len(items)}", file=sys.stderr)
+        if items and survey == day:
             return dict(survey_date=survey, items=items)
     return None
 

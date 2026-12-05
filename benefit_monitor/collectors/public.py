@@ -8,6 +8,7 @@ korean-heritage-search), reimplemented with the standard library.
 """
 import html as htmlmod
 import re
+import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from http.cookiejar import CookieJar
@@ -39,7 +40,9 @@ def _robots(route, domains):
 
 def _require_allowed(robot, url):
     if not allowed(robot, url, AGENT):
-        raise ValueError("robots disallows collection")
+        message = f"robots disallows collection: {urlsplit(url).netloc}{urlsplit(url).path}"
+        print(message, file=sys.stderr)
+        raise ValueError(message)
 
 
 # --- SH (서울주택도시개발공사) notice boards -------------------------------------------------
