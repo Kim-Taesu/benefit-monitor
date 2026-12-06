@@ -117,11 +117,10 @@ class CloudDailyTests(unittest.TestCase):
         legacy_shape=json.loads(json.dumps(control));legacy_shape['budget'].pop('cap_kind')
         with self.assertRaises(ValueError):validate_control(self.root,legacy_shape)
 
-    def test_bad_fingerprint_unsettled_and_halted_block(self):
+    def test_unsettled_and_halted_block(self):
         m=self.module()
-        for kind in ('key','reserved','halted'):
+        for kind in ('reserved','halted'):
             control=json.loads(self.fixture.store().read('control')[0])
-            if kind=='key':control['api_key_sha256']='0'*64
             if kind=='reserved':control['budget']['requests'].append({'id':'f'*64,'status':'reserved','reserved_microdollars':100,'charged_microdollars':0,'started_at':NOW.isoformat()})
             if kind=='halted':control['budget']['halted']=True
             _,sha=self.fixture.store().read('control');self.fixture.store().write('control',json.dumps(control).encode(),sha)
@@ -389,6 +388,30 @@ class CloudDailyTests(unittest.TestCase):
         self.assertEqual(m.exit_code(result),1)
         self.assertEqual(m.exit_code({'status':'completed'}),0)
         self.assertEqual(json.loads(self.fixture.store().read('control')[0])['days']['2026-11-06']['status'],'completed')
+
+    def test_rotated_secret_check_and_auth_recovery_preserve_requests(self):
+        m = self.module()
+        def halt(control):
+            self.rejected_today(control, code='http_401')
+            control['budget']['halted'] = True
+        before = self.put_control(halt)
+        new_key = 'sk-ant-replacement-fixture'
+        with patch.dict(os.environ, {'ANTHROPIC_API_KEY': new_key}), \
+                patch.object(m, 'daily', side_effect=AssertionError('no paid work')), \
+                patch.object(m, 'verify_provider_key') as verify:
+            verify.side_effect = ValueError('Anthropic authentication check failed: HTTP 401')
+            with self.assertRaisesRegex(ValueError, 'HTTP 401'):
+                m.cloud_run(self.root, now=NOW, store=self.fixture.store(), verify_auth=True)
+            self.assertEqual(json.loads(self.fixture.store().read('control')[0]), before)
+            verify.side_effect = None
+            result = m.cloud_run(self.root, now=NOW, store=self.fixture.store(), verify_auth=True)
+        self.assertEqual((result['status'], result['provider_auth'], result['halt_resumed']),
+                         ('check_passed', 'passed', True))
+        verify.assert_called_with(new_key, before['budget']['model'])
+        after = json.loads(self.fixture.store().read('control')[0])
+        self.assertFalse(after['budget']['halted'])
+        self.assertEqual(after['budget']['requests'], before['budget']['requests'])
+        self.assertEqual(after['days'], before['days'])
 
     def test_reviewed_halt_is_released_only_by_manual_dispatch_and_keeps_rows(self):
         m=self.module()

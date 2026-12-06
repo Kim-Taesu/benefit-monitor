@@ -111,6 +111,8 @@ LaunchAgent 설치와 설정 활성화는 현재 하지 않았다. 사용자 요
 
 키는 AI step의 ANTHROPIC_API_KEY, 암호화 identity는 BENEFIT_AI_STATE_IDENTITY Secret에서 읽는다. 명시적 cloud 모드·개인 저장소·schedule/workflow_dispatch가 아니면 환경변수 키를 받지 않는다. 로컬 기본 loader는 `.env.claude` 그대로다. runner에는 개인 장기 GitHub 토큰을 옮기지 않고 해당 job의 단기 GITHUB_TOKEN만 사용한다. frontend/npm/PR 테스트에 AI Secret을 전달하지 않는다.
 
+Anthropic 키 교체는 GitHub Actions Secret `ANTHROPIC_API_KEY`를 갱신하면 다음 실행에 적용된다. 원격 control의 기존 키 해시는 과거 상태 호환용이며 키 승인에 사용하지 않는다. 교체 직후에는 main의 AI daily trial을 `check_only=true`, `verify_provider_auth=true`로 실행한다. 설정된 모델의 메타데이터 조회가 통과하면 `provider_auth=passed`가 표시된다. 이 점검은 생성 요청이나 비용 예약 없이 실행한다. 기존 HTTP 401로 중단된 원장은 모델 조회가 성공하고 기존 원장 재개 조건을 만족할 때만 해제하며, 당일 실행 기록과 비용 내역은 보존한다.
+
 평문 원장·검토 대기·모델 응답은 cache/artifact로 올리지 않는다. 공식 SHA256을 검증한 프로젝트 내부 age가 기존 briefing-data에 control/runtime 암호문을 저장한다. control은 비용 예약 전 원격 확인과 최신 날짜 기록을 담당하며, 이전 runtime이 원장을 되돌릴 수 없다. 누락·손상·미정산·충돌은 자동 초기화하지 않고 중단한다. 공개 전달은 기존 validator를 통과한 JSON의 고정 snapshot과 main SHA로 기존 Pages workflow를 dispatch한다.
 
 무과금 점검은 Actions의 Frontend P0 checks → Run workflow → 작업 브랜치 → check_ai_cloud=true로 실행한다. 이 경로는 등록된 Secret과 암복호화·원격 쓰기만 검증하며 당일 시도·Claude·배포를 수행하지 않는다. main 반영 후에는 AI daily trial의 check_only=true도 같은 검증을 수행한다.

@@ -20,6 +20,10 @@ on:
         description: '복원·Secret·원격 저장만 검증, Claude 호출 없음'
         type: boolean
         default: true
+      verify_provider_auth:
+        description: 'check_only에서 Anthropic 모델 접근 확인 (생성 호출 없음)'
+        type: boolean
+        default: false
       resume_reviewed_halt:
         description: '사람이 실패 원인을 확인한 뒤 실험 중단을 해제 (실패 기록은 유지)'
         type: boolean
@@ -74,6 +78,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BENEFIT_AI_CLOUD: '1'
           CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only && 'true' || 'false' }}
+          VERIFY_PROVIDER_AUTH: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_provider_auth && 'true' || 'false' }}
           RESUME_REVIEWED_HALT: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_reviewed_halt && 'true' || 'false' }}
           CLOSE_UNRESOLVED_RESERVATION: ${{ github.event_name == 'workflow_dispatch' && inputs.close_unresolved_reservation && 'true' || 'false' }}
           REFRESH_COMPLETED_DAY: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_completed_day && 'true' || 'false' }}

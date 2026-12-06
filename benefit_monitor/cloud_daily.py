@@ -2,7 +2,6 @@
 import argparse
 import base64
 from datetime import datetime
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,7 +12,7 @@ from urllib.error import HTTPError,URLError
 from .age_state import AgeState,runtime_headroom
 from .ai_daily import daily
 from .briefing import SEOUL
-from .claude_trial import ClaudeClient,configured_key
+from .claude_trial import API_VERSION, ClaudeClient, configured_key, network_open
 from .cloud_state import CloudSession,GitHubStateStore,REPOSITORY,BUDGET,snapshot_digest
 from . import auto_release,runtime_retention
 from . import collection_snapshot,pipeline_timing
@@ -314,7 +313,25 @@ def runtime_report(root,top=8):
     if isinstance(last,dict):out['retention']={k:v for k,v in last.items() if k in ('runs','inputs','documents','prompts','status','forgotten')}
     return out
 
-def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,probe_only=False,close_unresolved=False,investigate=True,refresh_completed=False):
+def verify_provider_key(key, model):
+    """Check access to the configured model without reserving a generation request."""
+    request = Request('https://api.anthropic.com/v1/models/' + model, headers={
+        'x-api-key': key, 'anthropic-version': API_VERSION, 'Accept': 'application/json',
+    })
+    try:
+        with network_open(request) as response:
+            model_info = json.loads(response.read(65536))
+        if not isinstance(model_info, dict) or model_info.get('type') != 'model' or not model_info.get('id'):
+            raise ValueError('unexpected model response')
+    except HTTPError as error:
+        code = error.code
+        error.close()
+        raise ValueError(f'Anthropic authentication check failed: HTTP {code}') from None
+    except (OSError, ValueError):
+        raise ValueError('Anthropic authentication check unavailable') from None
+
+
+def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,probe_only=False,close_unresolved=False,investigate=True,refresh_completed=False,verify_auth=False):
     trusted_environment()
     if type(refresh_completed) is not bool:raise ValueError('refresh_completed must be boolean')
     if refresh_completed and (check_only or resume or retry or probe_only or close_unresolved):raise ValueError('manual refresh requires execute without recovery flags')
@@ -332,9 +349,19 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         raise ValueError('halt review, day retry, reservation close and grammar probe require a manual dispatch')
     if close_unresolved and (check_only or retry or probe_only):
         raise ValueError('closing a reservation runs the day itself; turn off check_only, retry and probe')
+    if verify_auth and (not check_only or probe_only or os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch'
+                        or os.environ.get('GITHUB_REF') != 'refs/heads/main'):
+        raise ValueError('provider authentication check requires a manual main check-only run')
+    key = configured_key(root)
+    budget = preflight.control['budget']
+    requests = budget['requests']
+    auth_halt = bool(budget['halted'] and requests and requests[-1].get('error_code') == 'http_401')
+    recover_auth = auth_halt and (verify_auth or resume or not check_only)
+    if verify_auth or recover_auth:
+        verify_provider_key(key, budget['model'])
     day=now.date().isoformat()
     closed_retry=preflight.close_unresolved(day,now) if close_unresolved else False
-    if resume:
+    if resume or recover_auth:
         resumed=preflight.resume_after_review(now)
     if not check_only or probe_only:
         if not preflight.control['active']:return {'status':'handoff_required'}
@@ -343,13 +370,12 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         # Seoul calendar month resumes by itself; only the ledger decides.
         if TrialBudget.exhausted(budget,now):return {'status':'trial_budget_limit'}
     session=CloudSession.restore(root,store)
-    key=configured_key(root)
-    if hashlib.sha256(key.encode()).hexdigest()!=session.control['api_key_sha256']:
-        raise ValueError('API Secret differs from approved local key')
     budget=TrialBudget(safe_path(root,BUDGET)).summary()
     summary={'requests':len(budget['requests']),'exposure_microdollars':budget['exposure_microdollars'],
              'day_status':session.control['days'].get(day,{}).get('status'),'active':session.control['active'],
              'halt_resumed':resumed}
+    if verify_auth or recover_auth:
+        summary['provider_auth'] = 'passed'
     if probe_only:
         # Paid but tiny; never marks a day. Persists the probe cache and the ledger row.
         full=runtime_room(root,now)

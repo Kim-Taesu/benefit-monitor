@@ -20,6 +20,7 @@ def main():
         with os.fdopen(secure_open(identity,os.O_WRONLY|os.O_CREAT|os.O_EXCL),'w') as stream:
             created=True;stream.write(value)
         result=cloud_run(ROOT,check_only=os.environ.get('CHECK_ONLY','true')!='false',
+                         verify_auth=os.environ.get('VERIFY_PROVIDER_AUTH')=='true',
                          resume=os.environ.get('RESUME_REVIEWED_HALT')=='true',
                          retry=os.environ.get('RETRY_REJECTED_DAY')=='true',
                          refresh_completed=os.environ.get('REFRESH_COMPLETED_DAY')=='true',
