@@ -1858,6 +1858,176 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-07",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002321,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001007,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000593,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000524,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001584,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068307,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 11,
+          "failed": 0,
+          "usd": 0.025512,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000829,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001238,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 28,
+          "failed": 0,
+          "usd": 0.029096,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.131011,
+      "total_requests": 49,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 9,
+        "dropped": 0,
+        "records": 273,
+        "recorded_published": 39,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-07",
+        "unchanged": 273,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "rejected",
+        "errors": [
+          "unknown_ref"
+        ]
+      },
+      "runtime": {
+        "packed": 5331473,
+        "files": 3145,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1432,
+            "bytes": 11745322,
+            "packed": 1621101
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 494,
+            "bytes": 7042488,
+            "packed": 1597648
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1156,
+            "bytes": 5236237,
+            "packed": 1202323
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1377736,
+            "packed": 126567
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 985052,
+            "packed": 100800
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 308453,
+            "packed": 78906
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 32,
+            "bytes": 874452,
+            "packed": 78330
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 502805,
+            "packed": 51506
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 273,
+            "referenced": 202
+          },
+          "inputs": {
+            "stored": 494,
+            "referenced": 244
+          },
+          "documents": {
+            "stored": 469,
+            "referenced": 462
+          }
+        },
+        "retention": {
+          "runs": 56,
+          "inputs": 7,
+          "documents": 11,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 3,
+            "pages": 6,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
