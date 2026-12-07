@@ -1,202 +1,10 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-07T03:31:01.273340+09:00",
+  "fetched_at": "2026-12-08T03:31:00.949158+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
-    {
-      "id": "2026930049",
-      "name": "e편한세상 시흥장현 퍼스트베뉴",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "계약취소 재공급",
-      "steps": [
-        {
-          "label": "특별공급",
-          "start": "2026-12-07",
-          "end": "2026-12-07"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-06T03:31:00.639606+09:00",
-      "district": "시흥시",
-      "units": 1,
-      "area_min": 84.99,
-      "area_max": 84.99,
-      "price_min": 45700,
-      "price_max": 45700,
-      "move_in": null,
-      "regulation": [],
-      "announce": "2026-12-10",
-      "contract_start": "2027-01-19",
-      "contract_end": "2027-01-19",
-      "notice_date": "2026-12-02",
-      "types": [
-        {
-          "label": "84C",
-          "area": 84.99,
-          "pyeong": 33,
-          "general": 0,
-          "special": 1,
-          "price": 45700,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026930049&pblancNo=2026930049&atchmnflSeqNo=2028126&atchmnflSn=3",
-      "trade_status": "checked"
-    },
-    {
-      "id": "2026910312",
-      "name": "아크메르 동탄 95",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "무순위(사후접수)",
-      "steps": [
-        {
-          "label": "무순위 접수",
-          "start": "2026-12-07",
-          "end": "2026-12-07"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-06T03:31:00.639606+09:00",
-      "district": "화성특례시 동탄구",
-      "units": 182,
-      "area_min": 85.0,
-      "area_max": 188.99,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2032-01",
-      "regulation": [],
-      "announce": "2026-12-10",
-      "contract_start": "2026-12-12",
-      "contract_end": "2026-12-12",
-      "notice_date": "2026-12-02",
-      "types": [
-        {
-          "label": "84C",
-          "area": 85.0,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "84F",
-          "area": 85.0,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "184B",
-          "area": 185.0,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "188A",
-          "area": 188.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910312&pblancNo=2026910312&atchmnflSeqNo=2039045&atchmnflSn=2",
-      "trade_status": "checked"
-    },
-    {
-      "id": "2026910313",
-      "name": "아크메르 동탄 99",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "무순위(사후접수)",
-      "steps": [
-        {
-          "label": "무순위 접수",
-          "start": "2026-12-07",
-          "end": "2026-12-07"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-06T03:31:00.639606+09:00",
-      "district": "화성특례시 동탄구",
-      "units": 371,
-      "area_min": 84.99,
-      "area_max": 163.0,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2032-01",
-      "regulation": [],
-      "announce": "2026-12-10",
-      "contract_start": "2026-12-12",
-      "contract_end": "2026-12-12",
-      "notice_date": "2026-12-02",
-      "types": [
-        {
-          "label": "84A",
-          "area": 84.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "99A",
-          "area": 100.0,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "148E",
-          "area": 148.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "158D",
-          "area": 158.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "162C",
-          "area": 163.0,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910313&pblancNo=2026910313&atchmnflSeqNo=2039044&atchmnflSn=1",
-      "trade_status": "checked"
-    },
     {
       "id": "2026000612",
       "name": "용인반도체클러스터 동일하이빌 파크밸리 2단지(D1-2블록)",
@@ -993,6 +801,49 @@
         }
       ],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000618&pblancNo=2026000618&atchmnflSeqNo=2042118&atchmnflSn=5",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026910320",
+      "name": "평택 고덕 우미 린 더 프리미어",
+      "area": "경기",
+      "kind": "remain",
+      "supply": "무순위(사후접수)",
+      "steps": [
+        {
+          "label": "무순위 접수",
+          "start": "2026-12-14",
+          "end": "2026-12-14"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-08T03:31:00.949158+09:00",
+      "district": "평택시",
+      "units": 5,
+      "area_min": 111.59,
+      "area_max": 111.59,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2029-05",
+      "regulation": [],
+      "announce": "2026-12-17",
+      "contract_start": "2026-12-22",
+      "contract_end": "2026-12-22",
+      "notice_date": "2026-12-08",
+      "types": [
+        {
+          "label": "111A",
+          "area": 111.59,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910320&pblancNo=2026910320&atchmnflSeqNo=2049992&atchmnflSn=5",
       "trade_status": "checked"
     }
   ]
