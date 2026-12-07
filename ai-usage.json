@@ -2028,6 +2028,207 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-08",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.00246,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000903,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000575,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000518,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000297,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001533,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068406,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 11,
+          "failed": 0,
+          "usd": 0.024688,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000795,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001232,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 28,
+          "failed": 0,
+          "usd": 0.029177,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.130584,
+      "total_requests": 50,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 7,
+        "dropped": 0,
+        "records": 280,
+        "recorded_published": 40,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-08",
+        "unchanged": 280,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:4",
+            "field": "valid_until",
+            "issue": "date_mismatch",
+            "quote": "2026-12-16"
+          },
+          {
+            "ref": "item:1",
+            "field": "conditions",
+            "issue": "misleading_text",
+            "quote": "예약 후 불참 시 다음 프로그램 예약 제한 가능"
+          },
+          {
+            "ref": "pick:subscription_pick",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "서울 서초구 롯데캐슬 아트팰리스는 특별공급과 1순위·2순위 일반공급을 함께 받아요"
+          },
+          {
+            "ref": "item:5",
+            "field": "title",
+            "issue": "wrong_section",
+            "quote": "국민비서 식품위생교육 알림서비스 실시 안내"
+          }
+        ],
+        "total": 4,
+        "screened": {}
+      },
+      "runtime": {
+        "packed": 5406552,
+        "files": 3160,
+        "groups": [
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 500,
+            "bytes": 7191183,
+            "packed": 1643833
+          },
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1424,
+            "bytes": 11689199,
+            "packed": 1606410
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1172,
+            "bytes": 5347868,
+            "packed": 1231487
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1391507,
+            "packed": 128037
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 998395,
+            "packed": 102262
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 311930,
+            "packed": 79972
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 33,
+            "bytes": 893221,
+            "packed": 79303
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 509900,
+            "packed": 52172
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 274,
+            "referenced": 203
+          },
+          "inputs": {
+            "stored": 500,
+            "referenced": 247
+          },
+          "documents": {
+            "stored": 469,
+            "referenced": 458
+          }
+        },
+        "retention": {
+          "runs": 49,
+          "inputs": 13,
+          "documents": 27,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 7,
+            "pages": 20,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
