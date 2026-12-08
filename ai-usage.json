@@ -2229,6 +2229,209 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-09",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.003028,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000972,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000581,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.00052,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000224,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001663,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068269,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 37,
+          "failed": 0,
+          "usd": 0.080631,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000807,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001414,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 34,
+          "failed": 0,
+          "usd": 0.031881,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.18999,
+      "total_requests": 82,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 19,
+        "dropped": 0,
+        "records": 299,
+        "recorded_published": 44,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-09",
+        "unchanged": 299,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:0",
+            "field": "summary",
+            "issue": "ended_or_stale",
+            "quote": "서울시 '통쾌한 한끼' 참여 식당에서 잡곡밥으로 식사하고 손목닥터9988 미션을 인증하면 승인 미션당 2,000포인트를 받는 이벤트"
+          },
+          {
+            "ref": "item:5",
+            "field": "summary",
+            "issue": "ended_or_stale",
+            "quote": "선정된 무주택 가구는 직접 고른 집의 임대보증금을 최대 7,000만 원까지 최장 10년간 무이자로 지원받을 수 있다."
+          },
+          {
+            "ref": "subscription:0",
+            "field": "steps",
+            "issue": "ended_or_stale",
+            "quote": "청약 접수 2026-12-09~2026-12-10"
+          },
+          {
+            "ref": "health:9",
+            "field": "sentence",
+            "issue": "misleading_text",
+            "quote": "정액검사(남성 5만원) 등 임신 사전건강검사비를 지원받을 수 있어요."
+          }
+        ],
+        "total": 5,
+        "screened": {
+          "date_only_quote": 1
+        }
+      },
+      "runtime": {
+        "packed": 5976534,
+        "files": 3652,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1794,
+            "bytes": 13830136,
+            "packed": 1911843
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 533,
+            "bytes": 7746061,
+            "packed": 1775725
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1260,
+            "bytes": 5667001,
+            "packed": 1280924
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1438352,
+            "packed": 135802
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1036957,
+            "packed": 107526
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 34,
+            "bytes": 916001,
+            "packed": 80819
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 313323,
+            "packed": 79620
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 532542,
+            "packed": 53764
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 341,
+            "referenced": 221
+          },
+          "inputs": {
+            "stored": 533,
+            "referenced": 268
+          },
+          "documents": {
+            "stored": 509,
+            "referenced": 480
+          }
+        },
+        "retention": {
+          "runs": 15,
+          "inputs": 12,
+          "documents": 28,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 11,
+            "pages": 17,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
