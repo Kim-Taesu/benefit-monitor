@@ -82,7 +82,11 @@
       "original_body_hash": "44002269600ba14a52899472180e83ef09955c6b183b7194ab45bb406e3a9ac9"
     },
     "title_key": "공유누리요가오전2반·서울성북구종암로25길29종암동|공유누리공공시설",
-    "decided_at": "2026-11-14T06:38:42.493393+09:00"
+    "decided_at": "2026-11-14T06:38:42.493393+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-08T11:08:34.925118+09:00",
+    "recheck_priority": true
   },
   "9fbb7918c5079e2d43aabdca": {
     "schema_version": 1,
@@ -489,7 +493,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T03:42:04.342198+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -582,7 +586,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T03:42:04.342198+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -643,7 +647,11 @@
       "original_body_hash": "21a768820cc7a6a876502b50b67ef9e4752471b88ce3e6e1b032af9302ca9728"
     },
     "title_key": "공유누리노래교실수요반·서울성북구종암로25길29종암동|공유누리공공시설",
-    "decided_at": "2026-11-20T14:40:55.405598+09:00"
+    "decided_at": "2026-11-20T14:40:55.405598+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-08T11:08:34.925118+09:00",
+    "recheck_priority": true
   },
   "737f0855d97e593631005640": {
     "schema_version": 1,
@@ -726,7 +734,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-08T03:48:16.057962+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -773,7 +781,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T03:48:16.057962+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -819,7 +827,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T03:48:16.057962+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": "2026-11-25",
       "basis": {
         "period_quotes": [
@@ -876,7 +884,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-08T03:42:04.342198+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": "2026-11-26",
       "basis": {
         "period_quotes": [],
@@ -979,7 +987,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-08T03:42:04.342198+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1074,7 +1082,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T03:48:16.057962+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1120,7 +1128,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T03:48:16.057962+09:00",
+      "checked_at": "2026-12-08T11:08:34.925118+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
