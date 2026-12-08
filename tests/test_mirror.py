@@ -70,6 +70,20 @@ class MirrorTests(unittest.TestCase):
             self.assertEqual(state,{'schema_version':1,'items':{},'sources':{}})
             self.assertFalse((root/'cache/verified_items.json').exists())
 
+    def test_restore_keeps_previous_public_topic_cards_for_recheck(self):
+        from datetime import datetime
+        from benefit_monitor.topic_publication import CARRIED
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            save(root/'sources.yaml',{'sources':[{'id':'test'}]})
+            cards={'schema_version':1,'topics':[{'id':'culture','title':'문화·체험','items':[]}]}
+            for remote,expected in (({'operational_state':{},'topic_cards':cards},cards),({'operational_state':{}},None)):
+                response=json.dumps({'sha':'a'*40,'content':base64.b64encode(json.dumps(remote).encode()).decode(),'encoding':'base64'})
+                with patch('benefit_monitor.mirror.subprocess.run',return_value=subprocess.CompletedProcess([],0,response,'')):
+                    mirror.restore(root,'Kim-Taesu/benefit-monitor',datetime.fromisoformat('2026-10-28T07:00:00+09:00'))
+                path=root/CARRIED
+                self.assertEqual(json.loads(path.read_text()) if path.exists() else None,expected)
+
     def test_failure_export_preserves_previous_operational_state(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)

@@ -64,7 +64,19 @@ def restore(root, repository, now=None, env=None):
     restore_grocery_pick(root,repository,env)
     restore_tab_picks(root,repository,env)
     restore_tab_checks(root,repository,env)
+    restore_topic_cards(root,remote)
     return envelope.get("sha")
+
+
+def restore_topic_cards(root, remote):
+    """Last published topic cards (2026-12-08); publication rechecks them against this run's facts."""
+    from .store import save
+    from .topic_publication import CARRIED
+    path = Path(root) / CARRIED
+    if isinstance(remote.get("topic_cards"), dict):
+        save(path, remote["topic_cards"])
+    else:
+        path.unlink(missing_ok=True)
 
 
 BASELINES_NAME = "grocery-baselines.json"
