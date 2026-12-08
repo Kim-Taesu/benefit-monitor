@@ -493,7 +493,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -586,7 +586,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -734,7 +734,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -781,7 +781,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -827,7 +827,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": "2026-11-25",
       "basis": {
         "period_quotes": [
@@ -898,7 +898,11 @@
       "original_body_hash": "26785c791d77b5dadfac06a84ce1e741cc340c0ccbf02bf661bbe098fd9dd975"
     },
     "title_key": "국민비서식품위생교육알림서비스실시안내|보건소공지",
-    "decided_at": "2026-12-02T10:57:52.036953+09:00"
+    "decided_at": "2026-12-02T10:57:52.036953+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-09T03:41:55.708419+09:00",
+    "recheck_priority": true
   },
   "32cdf87a29d19407e4be7786": {
     "schema_version": 1,
@@ -987,7 +991,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1082,7 +1086,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1128,7 +1132,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-08T11:08:34.925118+09:00",
+      "checked_at": "2026-12-09T03:41:55.708419+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
