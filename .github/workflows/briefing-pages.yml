@@ -132,6 +132,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRIEFING_REPOSITORY: ${{ github.repository }}
           BENEFIT_EXTERNAL_SCHEDULE: ${{ inputs.external_schedule == true && 'true' || 'false' }}
+          # 공유누리 OPEN API (approved 2026-12-08): course listing and the recheck of approved 공유누리 items.
+          ESHARE_API_KEY: ${{ secrets.ESHARE_API_KEY }}
         run: |
           set -euo pipefail
           python -m benefit_monitor.mirror --restore --repository "$BRIEFING_REPOSITORY"

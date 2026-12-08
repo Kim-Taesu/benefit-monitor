@@ -109,7 +109,8 @@
     "eshare": {
       "name": "공유누리 공공시설",
       "domains": [
-        "www.eshare.go.kr"
+        "www.eshare.go.kr",
+        "www.gwanak.go.kr"
       ]
     },
     "heritage": {

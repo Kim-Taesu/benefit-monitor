@@ -7,59 +7,57 @@
   "collect": {
     "tier": "B",
     "domains": [
-      "www.eshare.go.kr"
+      "www.eshare.go.kr",
+      "www.gwanak.go.kr"
     ],
     "routes": [
       "https://www.eshare.go.kr/UserPortal/adv/unifdSearch/UnifiedSearchMainView.do"
     ],
     "feed_url": null,
     "collector": "eshare",
-    "queries": [
-      {
-        "keyword": "체험",
-        "ctrd": "11",
-        "reservable": true
-      },
-      {
-        "keyword": "강좌",
-        "ctrd": "11",
-        "reservable": true
-      }
-    ],
-    "collection_scope": "공유누리 서울 인터넷 예약 자원 검색 첫 페이지 · 이용료 제한 없음 · 실시간 예약 가능 여부 미확인"
+    "collection_scope": "공유누리 OPEN API(인증키 ESHARE_API_KEY, 2026-12-08 승인) 서울 교육·강좌 중 최근 30일 수정·이용 가능 · 기관당 5건·최대 20건 · 공유누리 직접 등록 자원은 API 상세를 원문으로, 연계 자원은 허용 목록 기관 페이지(관악구)만 · 이용료 제한 없음(freeYn은 비용 근거로 쓰지 않음)"
   },
   "monitoring": {
-    "expect": "known_failing",
-    "since": "2026-12-06",
-    "reason": "공식 검색 첫 화면의 robots 규칙에서 수집 거부를 재현했다. 12월 6일 공개본 기준 29회 연속 실패. 허용 상태로 복구되면 probe eshare로 확인하고 working으로 복귀한다."
+    "expect": "working",
+    "since": "2026-12-08",
+    "reason": "robots가 사이트 전체를 막아 검색 화면 수집을 멈추고 발급받은 OPEN API로 바꿨다. 첫 실행 뒤 probe eshare로 후보 수를 확인한다."
   },
   "runbook": {
-    "checked_at": "2026-12-06",
+    "checked_at": "2026-12-08",
     "entry_urls": [
-      "https://www.eshare.go.kr/UserPortal/adv/unifdSearch/UnifiedSearchMainView.do"
+      "https://www.eshare.go.kr/OpenApi/Info/detail.do?svcNo=18",
+      "https://www.eshare.go.kr/OpenApi/Info/detail.do?svcNo=2"
     ],
     "access": {
-      "robots": "partly_disallowed",
-      "rendering": "search_post",
-      "detail_access": "get",
-      "conditions_in": "unknown"
+      "robots": "disallowed",
+      "rendering": "xml_api",
+      "detail_access": "post_only",
+      "conditions_in": "mixed"
     },
     "extraction": [
-      "검색 첫 화면으로 쿠키를 받은 뒤 ConditionsSearch.do에 queries의 검색어·지역(ctrd 11=서울)을 POST로 보낸다.",
-      "결과 카드의 자원 번호로 상세 주소를 만든다."
+      "교육·강좌 목록(rsrc/list/040000)에 서울(ctpvCd 11)·최근 30일 수정 범위를 JSON 본문으로 POST한다(최대 3쪽, 쪽당 100건). GET은 키와 상관없이 400 잘못된요청이다.",
+      "기관 페이지가 허용 목록 호스트인 자원만 상세 정보(rsrc/detail)를 50건씩 묶어 POST로 받는다.",
+      "이용 가능·삭제 안 됨·승인된 자원을 수정일 최신순으로 기관당 5건, 모두 20건까지 후보로 둔다. 후보 주소는 자원 자신의 공식 페이지(instUrlAddr)다.",
+      "공유누리 직접 등록 자원의 원문은 페이지 대신 상세 API의 자원명·기관·분류·위치·소개·주의사항이다(benefit_monitor/official_reader.py)."
     ],
     "pitfalls": [
-      "이용료로 거르지 않는다. 실시간 예약 가능 여부는 확인하지 않는다."
+      "키는 요청 주소 경로에 들어간다. 주소·예외 문구·로그·파일에 남기지 않는다.",
+      "freeYn은 소개 글의 수강료와 어긋난다(어린이 미술 freeYn=Y, 소개 10,000/1개월). 비용은 소개 글로만 판단하고 이용료로 거르지 않는다.",
+      "소개가 이미지뿐인 직접 등록 자원(등촌2동 자치회관 등)은 원문이 없어 후보에서 뺀다.",
+      "자원분류목록 API는 이 키로 401 잘못된권한이다(승인 안 됨). 쓰지 않는다."
     ],
     "manual_check": [
-      "python3 -m benefit_monitor.source_registry probe eshare",
-      "2026-11-05 접근 실사 기록: docs/ai/phase01/source-audit-2026-11-05.json"
+      "ESHARE_API_KEY가 있는 환경에서 python3 -m benefit_monitor.source_registry probe eshare",
+      "2026-12-08 승인 기록: docs/ai/policy-map.md"
     ],
     "on_failure": [
-      "검색 응답 구조가 바뀌면 후보 0건으로 실패한다."
+      "키가 없으면 호출 없이 실패한다. 401 INVALID AUTHORIZED는 키나 서비스 승인을 확인한다.",
+      "허용 목록 호스트의 후보가 0건이면 실패한다."
     ],
     "code": [
-      "benefit_monitor/collectors/public.py"
+      "benefit_monitor/eshare_api.py",
+      "benefit_monitor/collectors/public.py",
+      "benefit_monitor/official_reader.py"
     ]
   }
 }

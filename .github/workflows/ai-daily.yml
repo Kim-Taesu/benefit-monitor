@@ -75,6 +75,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BENEFIT_AI_STATE_IDENTITY: ${{ secrets.BENEFIT_AI_STATE_IDENTITY }}
+          # 공유누리 OPEN API detail as the official body of 공유누리 resources (approved 2026-12-08).
+          ESHARE_API_KEY: ${{ secrets.ESHARE_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           BENEFIT_AI_CLOUD: '1'
           CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only && 'true' || 'false' }}

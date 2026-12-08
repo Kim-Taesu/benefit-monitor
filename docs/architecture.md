@@ -198,8 +198,8 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- |
 | `health-notices.yml` | Health notices | Cloudflare · schedule · dispatch | `benefit-pages` | `python -m benefit_monitor.health_notices` | — |
 | `subscriptions.yml` | Subscriptions | Cloudflare · schedule · dispatch | `benefit-pages` | `python -m benefit_monitor.subscriptions` | `REAL_ESTATE_TRANSACTION` |
-| `briefing-pages.yml` | Daily benefit briefing | Cloudflare · schedule · dispatch · push | `benefit-pages` | `mirror --restore` → `cli --online` → `publish` → Pages 배포 | — |
-| `ai-daily.yml` | AI daily trial | `workflow_run` · schedule · dispatch | `benefit-ai-daily` | `python scripts/run_ai_cloud.py` | `ANTHROPIC_API_KEY`, `BENEFIT_AI_STATE_IDENTITY` |
+| `briefing-pages.yml` | Daily benefit briefing | Cloudflare · schedule · dispatch · push | `benefit-pages` | `mirror --restore` → `cli --online` → `publish` → Pages 배포 | `ESHARE_API_KEY` |
+| `ai-daily.yml` | AI daily trial | `workflow_run` · schedule · dispatch | `benefit-ai-daily` | `python scripts/run_ai_cloud.py` | `ANTHROPIC_API_KEY`, `BENEFIT_AI_STATE_IDENTITY`, `ESHARE_API_KEY` |
 | `source-health.yml` | Source health | `workflow_run` · dispatch | — | `python -m benefit_monitor.source_check` | — |
 | `grocery-baselines.yml` | Grocery baselines | 주간 schedule · dispatch | `benefit-pages` | `python -m benefit_monitor.grocery_baselines` | — |
 | `frontend-checks.yml` | Frontend P0 checks | pull_request · dispatch | `frontend-p0-<ref>` | Python 회귀 · `plan.test.js` · `npm test/build` · E2E | — |

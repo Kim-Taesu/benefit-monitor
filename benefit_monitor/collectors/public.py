@@ -1,24 +1,22 @@
-"""Official public list pages without keys: SH notices, Sharenuri facilities, heritage events.
+"""Official public lists: SH notices, heritage events (no key) and 공유누리 courses (keyed OpenAPI).
 
 Every result is a review candidate (needs_recheck=True). List metadata such as a
 title-based status or a "free" filter is never treated as a verified benefit.
 Parsing follows the public page structures documented by the MIT-licensed
-NomaDamas/k-skill project (sh-notice-search, sharenuri-facility-search,
+NomaDamas/k-skill project (sh-notice-search,
 korean-heritage-search), reimplemented with the standard library.
 """
 import html as htmlmod
 import re
 import sys
-import urllib.request
 import xml.etree.ElementTree as ET
-from http.cookiejar import CookieJar
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urlsplit, quote
+from urllib.parse import urlsplit
 
-from .rss import AGENT, LIMIT, Redirect, fetch
+from .rss import AGENT, fetch
 from ..robots import allowed
 from ..validation import official
-from .. import cost_policy
+from .. import cost_policy, eshare_api
 
 CANDIDATE = "공식 목록에서 발견한 후보. 상세 조건 검증 필요."
 
@@ -104,80 +102,18 @@ def collect_sh(source):
     return result
 
 
-# --- 공유누리 (eshare.go.kr) public resources ---------------------------------------------
-ESHARE_BASE = "https://www.eshare.go.kr"
-ESHARE_BOOTSTRAP = ESHARE_BASE + "/UserPortal/adv/unifdSearch/UnifiedSearchMainView.do"
-ESHARE_SEARCH = ESHARE_BASE + "/UserPortal/adv/unifdSearch/ConditionsSearch.do"
-ESHARE_DETAIL_PATHS = {
-    "001": "Upv/UprResrcGym", "002": "Upv/UprResrcFacl", "098": "Upv/UprResrcFacl",
-    "003": "Upv/UprResrcCamp", "004": "Upv/UprResrcEqp", "005": "Upv/UprResrcGds",
-    "006": "Upv/UprResrcEdu", "007": "Upv/UprResrcExpr", "008": "Upv/UprResrcPfm",
-    "009": "Upv/UprResrcEvnt",
-}
-
-
-def eshare_detail_url(rsrc_dcd, rsrc_no):
-    path = ESHARE_DETAIL_PATHS.get(rsrc_dcd[7:10])
-    if not path:
-        return None
-    return f"{ESHARE_BASE}/UserPortal/{path}/index.do?rsrc_no={quote(rsrc_no)}&rsrc_dcd={quote(rsrc_dcd)}"
-
-
-def parse_eshare(fragment):
-    fragment = fragment.replace("<!HS>", "").replace("<!HE>", "")
-    items = []
-    for block in re.split(r"<li>\s*<!--\s*이미지영역", fragment)[1:]:
-        block = re.sub(r'<span class="sr-only">.*?</span>', "", block, flags=re.S)
-        ident = re.search(r"fnNewPageResourceDetail\('([^']+)',\s*'([^']+)'\)", block)
-        title = re.search(r'<a class="sbj_txt"[^>]*>(.*?)</a>', block, re.S)
-        if not ident or not title:
-            continue
-        text = _text(block)
-        fee = re.search(r"이용 요금\s+(.*?)(?:자원 분류|위치 정보|지도 보기|예약·문의하기|$)", text)
-        place = re.search(r"위치 정보\s+(.*?)(?:자원 분류|이용 요금|지도 보기|예약·문의하기|$)", text)
-        items.append(dict(rsrc_dcd=ident.group(1), rsrc_no=ident.group(2), title=_text(title.group(1)),
-                          fee=fee.group(1).strip() if fee else "", place=place.group(1).strip() if place else ""))
-    return items
-
-
-def _post(opener, url, data, domains, referer):
-    if not official(url, domains):
-        raise ValueError("Unapproved URL")
-    cost_policy.budget.consume()
-    request = urllib.request.Request(url, data=urlencode(data).encode(), headers={
-        "User-Agent": AGENT, "Referer": referer, "X-Requested-With": "XMLHttpRequest"})
-    with opener.open(request, timeout=15) as response:
-        body = response.read(LIMIT + 1)
-    if len(body) > LIMIT:
-        raise ValueError("Response too large")
-    return body.decode("utf-8", "replace")
-
-
-def collect_eshare(source):
-    robot = _robots(ESHARE_BASE + "/", source["domains"])
-    for url in (ESHARE_BOOTSTRAP, ESHARE_SEARCH):
-        _require_allowed(robot, url)
-    # The search endpoint requires the session cookie set by the public search page.
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()), Redirect(source["domains"]))
-    cost_policy.budget.consume()
-    with opener.open(urllib.request.Request(ESHARE_BOOTSTRAP, headers={"User-Agent": AGENT}), timeout=15) as response:
-        response.read(LIMIT)
-    result = []
-    for query in source.get("queries", []):
-        payload = dict(searchWrd=query["keyword"], sort="RANK", order="DESC", pageIndex="1",
-                       collection="resource_cate1", viewType="UnitPage", ctrd=query.get("ctrd", "11"))
-        # Infrastructure is free; resource participation fees do not restrict discovery.
-        if query.get("reservable"):
-            payload["intnet_rsrv_psbl_yn"] = "Y"
-        for row in parse_eshare(_post(opener, ESHARE_SEARCH, payload, source["domains"], ESHARE_BOOTSTRAP)):
-            url = eshare_detail_url(row["rsrc_dcd"], row["rsrc_no"])
-            if url and official(url, source["domains"]) and allowed(robot, url, AGENT):
-                title = row["title"] + (" · " + row["place"] if row["place"] else "")
-                result.append(dict(source=source["id"], url=url, title=f"[공유누리] {title}"[:240],
-                                   summary=CANDIDATE, needs_recheck=True))
-    if not result:
-        raise ValueError("No Sharenuri resources found; manual review required")
-    return result
+# --- 공유누리 (eshare.go.kr) 교육·강좌 via the keyed OpenAPI (user-approved 2026-12-08) ------------
+def collect_eshare(source, now):
+    """robots.txt disallows every 공유누리 page (2026-12-08), so the search page is no longer read; the
+    issued OpenAPI lists Seoul courses and each candidate links its own official page (see eshare_api)."""
+    budget = eshare_api.Budget(eshare_api.COLLECT_LIMIT)
+    picked, counts = eshare_api.education_candidates(eshare_api.key(), now, source["domains"], budget)
+    print("eshare api: " + " ".join(f"{k}={v}" for k, v in counts.items()) + f" requests={budget.used}", file=sys.stderr)
+    if not picked:
+        raise ValueError("No usable Sharenuri courses; manual review required")
+    # Infrastructure is free; course fees do not restrict discovery and freeYn is not a verified fee status.
+    return [dict(source=source["id"], url=row["instUrlAddr"], title=eshare_api.title(row),
+                 summary=CANDIDATE, needs_recheck=True) for row in picked]
 
 
 # --- 국가유산청 monthly heritage events ---------------------------------------------------
@@ -226,7 +162,7 @@ def collect(source, now):
     if kind == "sh_notice":
         return collect_sh(source)
     if kind == "eshare":
-        return collect_eshare(source)
+        return collect_eshare(source, now)
     if kind == "heritage_events":
         return collect_heritage(source, now)
     raise ValueError("Unknown collector")

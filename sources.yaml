@@ -376,26 +376,15 @@
       "name": "공유누리 공공시설",
       "tier": "B",
       "domains": [
-        "www.eshare.go.kr"
+        "www.eshare.go.kr",
+        "www.gwanak.go.kr"
       ],
       "routes": [
         "https://www.eshare.go.kr/UserPortal/adv/unifdSearch/UnifiedSearchMainView.do"
       ],
       "feed_url": null,
       "collector": "eshare",
-      "queries": [
-        {
-          "keyword": "체험",
-          "ctrd": "11",
-          "reservable": true
-        },
-        {
-          "keyword": "강좌",
-          "ctrd": "11",
-          "reservable": true
-        }
-      ],
-      "collection_scope": "공유누리 서울 인터넷 예약 자원 검색 첫 페이지 · 이용료 제한 없음 · 실시간 예약 가능 여부 미확인"
+      "collection_scope": "공유누리 OPEN API(인증키 ESHARE_API_KEY, 2026-12-08 승인) 서울 교육·강좌 중 최근 30일 수정·이용 가능 · 기관당 5건·최대 20건 · 공유누리 직접 등록 자원은 API 상세를 원문으로, 연계 자원은 허용 목록 기관 페이지(관악구)만 · 이용료 제한 없음(freeYn은 비용 근거로 쓰지 않음)"
     },
     {
       "id": "heritage",
