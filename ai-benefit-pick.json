@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T03:48:16.057962+09:00",
-  "day": "2026-12-08",
+  "generated_at": "2026-12-09T03:46:55.059815+09:00",
+  "day": "2026-12-09",
   "source": "rule",
   "summary": null,
   "picks": [
@@ -18,11 +18,11 @@
       "line": null
     },
     {
-      "id": "6813d1115007",
+      "id": "11764e42a0ab",
       "line": null
     },
     {
-      "id": "d168246ca604",
+      "id": "6813d1115007",
       "line": null
     }
   ]
