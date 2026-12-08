@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import unicodedata
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 KST = ZoneInfo('Asia/Seoul')
@@ -139,10 +140,21 @@ FRESH_HOURS = 30
 POSTING_WINDOW_DAYS = 120
 # Approved 2026-11-12: official reservation listings whose own detail page is the live record.
 # Site-wide notices printed on every page are not an ending of the listed program.
+# Approved 2026-11-12 for 공유누리 resource pages only. Since 2026-12-08 eshare candidates may link an
+# institution's own page (관악구 courses); those keep the two-document rule.
+LIVE_LISTING_HOSTS = {'eshare': 'www.eshare.go.kr'}
 LIVE_LISTINGS = {
     'eshare': ('※야영데크는 성수기(7월~8월)에만 9시~익일9시까지 이용이 가능하며, 비성수기에는 9시~당일18시까지만 이용이 가능합니다.',
                '※ 평상데크는 5/1 ~ 10/31까지, 9시~당일19시까지만 이용 가능합니다.'),
 }
+
+
+def _on_listing_host(candidate, docs):
+    own = docs.get(candidate['document_ids'][0]) if candidate.get('document_ids') else None
+    url = (own or {}).get('final_url') or (own or {}).get('requested_url') or ''
+    return urlsplit(url).hostname == LIVE_LISTING_HOSTS[candidate['source_id']]
+
+
 BRACKETS = re.compile(r'[()\[\]{}<>（）［］｛｝〈〉《》「」『』【】〔〕]')
 YEAR = re.compile(r'(?<!\d)(?:19|20)\d{2}(?!\d)\s*년?')
 
@@ -449,7 +461,7 @@ def decide(draft, host, now, takedowns):
                         start = CONTINUES_FROM.search(d['body'][max(0, match.start() - 16):match.start()])
                         spans.append((stated_end, moment, int(start['d']) if start else None))
                 body_ends += _continued(spans)
-    elif candidate['source_id'] in LIVE_LISTINGS:
+    elif candidate['source_id'] in LIVE_LISTINGS and _on_listing_host(candidate, docs):
         # Approved 2026-11-12: the listing's own official page, fetched within FRESH_HOURS, is the live
         # record. Every cited fact must come from that page (the bundle holds other listings too), and
         # any ending date left on it after the site-wide notices holds as before.

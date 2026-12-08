@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from urllib.parse import quote, urljoin, urlsplit, urldefrag
 from urllib.request import Request, build_opener
 
-from . import cost_policy
+from . import cost_policy, eshare_api
 from .collectors.body import extract_body, stable_text
 from .collectors.rss import AGENT, LIMIT
 from .research_probe import NoRedirect
@@ -111,6 +111,7 @@ class OfficialReader:
         self.sources={s['id']:s for s in config['sources']}
         self.path=project_path(root,'cache/ai_review/http.json')
         self.state=load(self.path,{'hosts':{},'pages':{}})
+        self.eshare_rows={}  # 공유누리 detail rows prefetched in this run; None = missing from a good answer
 
     def _fetch(self,url,domains,host_state):
         """One retry for transient network errors; page-level errors are not retried."""
@@ -141,6 +142,59 @@ class OfficialReader:
         finally:
             save(self.path,self.state)
 
+    def _store(self,source,url,key,stamp,hs,text,published,scope,links):
+        if len(text)<80:raise ValueError('insufficient official body')
+        digest=hashlib.sha256(text.encode()).hexdigest()
+        doc=dict(id='doc-'+digest[:24],requested_url=url,final_url=url,source_id=source['id'],
+                 document_role='notice',publisher_type='unknown',retrieved_at=self.now.isoformat(),published_at=published,
+                 body_hash=digest,hash_algorithm='sha256-utf8-exact',extraction_scope=scope,
+                 fetch_status='ok',body=text,links=links)
+        relative='cache/ai_review/documents/'+key+'-'+digest+'.json'
+        save(project_path(self.root,relative),doc)
+        self.state['pages'][key]={'at':stamp,'file':relative}
+        hs.pop('failure_until',None);hs.pop('transient_failures',None)
+        save(self.path,self.state)
+        return doc
+
+    def _eshare_details(self,numbers):
+        """One detail call, counted per Seoul day in this state (READ_DAILY; approved 2026-12-08)."""
+        day=self.now.astimezone(eshare_api.SEOUL).date().isoformat()
+        usage=self.state.get('eshare_api')
+        if not isinstance(usage,dict) or usage.get('date')!=day:usage=self.state['eshare_api']={'date':day,'used':0}
+        budget=eshare_api.Budget(eshare_api.READ_DAILY,usage['used'])
+        try:rows=eshare_api.call(eshare_api.DETAIL,{'rsrcNoList':numbers},eshare_api.key(),budget)
+        finally:
+            usage['used']=budget.used
+            save(self.path,self.state)
+        found={r.get('rsrcNo'):r for r in rows}
+        for number in numbers:self.eshare_rows[number]=found.get(number)
+
+    def prefetch_eshare(self,urls):
+        """Ask for every 공유누리 resource about to be read, DETAIL_BATCH per call, skipping pages read in the
+        last six hours. A failure is left to each read, which retries alone and reports its own error."""
+        stamp=self.now.timestamp()
+        wanted=[]
+        for url in urls:
+            number=eshare_api.resource_no(url) if urlsplit(url).netloc==eshare_api.HOST else ''
+            cached=self.state['pages'].get(hashlib.sha256(url.encode()).hexdigest())
+            if (not number or number in wanted or number in self.eshare_rows
+                    or (cached and 0<=stamp-cached['at']<21600)):continue
+            wanted.append(number)
+        for start in range(0,len(wanted),eshare_api.DETAIL_BATCH):
+            try:self._eshare_details(wanted[start:start+eshare_api.DETAIL_BATCH])
+            except Exception:return
+
+    def _eshare(self,source,url,key,stamp,hs):
+        """Approved 2026-12-08: robots.txt disallows every 공유누리 page, so the keyed OpenAPI detail of the
+        resource the URL names stands in for that page. No other page on the host is read."""
+        number=eshare_api.resource_no(url)
+        if not number:raise ValueError('robots denies URL')
+        if number not in self.eshare_rows:self._eshare_details([number])
+        row=self.eshare_rows[number]
+        # Deleted, withdrawn or closed: the same signal as a removed page, so approved items come down.
+        if row is None or not eshare_api.usable(row):raise HTTPError(url,404,'Sharenuri resource unavailable',None,None)
+        return self._store(source,url,key,stamp,hs,eshare_api.document_text(row),None,'eshare_openapi:detail',[])
+
     @obs.timed('read','official_read')
     def read(self,candidate,cooldown_on_failure=True):
         source=self.sources[candidate['source']]
@@ -155,6 +209,7 @@ class OfficialReader:
         if cached and 0<=stamp-cached['at']<21600:
             return load(project_path(self.root,cached['file']),None)
         try:
+            if host==eshare_api.HOST:return self._eshare(source,url,key,stamp,hs)
             if stamp>=hs.get('robots_until',0):
                 try:
                     robot,_=self._fetch('https://'+host+'/robots.txt',source['domains'],hs)
@@ -172,18 +227,7 @@ class OfficialReader:
             text,mode=extract_body(html,url)
             # Visit counters are not page content: with them every reread looked like an edited page.
             text=stable_text(text)
-            if len(text)<80:raise ValueError('insufficient official body')
-            digest=hashlib.sha256(text.encode()).hexdigest()
-            doc=dict(id='doc-'+digest[:24],requested_url=url,final_url=url,source_id=source['id'],
-                     document_role='notice',publisher_type='unknown',retrieved_at=self.now.isoformat(),published_at=page_published(html,url),
-                     body_hash=digest,hash_algorithm='sha256-utf8-exact',extraction_scope='collectors.body:'+mode,
-                     fetch_status='ok',body=text,links=extract_links(html,url))
-            relative='cache/ai_review/documents/'+key+'-'+digest+'.json'
-            save(project_path(self.root,relative),doc)
-            self.state['pages'][key]={'at':stamp,'file':relative}
-            hs.pop('failure_until',None);hs.pop('transient_failures',None)
-            save(self.path,self.state)
-            return doc
+            return self._store(source,url,key,stamp,hs,text,page_published(html,url),'collectors.body:'+mode,extract_links(html,url))
         except Exception as error:
             # Only repeated host-level failures cool the whole host down; a single timeout or a
             # page-specific problem (404, short body, PDF) must not block other candidates.

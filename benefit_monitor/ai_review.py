@@ -326,6 +326,8 @@ def review_candidates(root,candidates,now,max_candidates=2,execute=False,investi
                                                        pair[1].get('summary')!=DISCOVERED))
         # Only model requests count toward max_candidates; unchanged skips and fetch failures do not
         # (2026-11-10). The run's public HTTP budget still ends the loop.
+        # 공유누리 candidates: one OpenAPI detail call per 50 before the loop reads them (approved 2026-12-08).
+        reader.prefetch_eshare([c.get('url','') for _,c in ordered])
         attempted=0
         today=now.date().isoformat()
         for cid,candidate in ordered:

@@ -128,6 +128,9 @@ def check_auto(approved,takedowns,sources,now,reader):
     for cid,reason in rule_withdrawals(approved,now).items():
         errors.append(dict(source=approved[cid].get('source'),item_id=cid,error_type='RuleWithdrawal',category='rule_'+reason))
     targets=recheck_targets(approved,takedowns,sources,now)
+    # 공유누리 resources come from one OpenAPI detail call per 50 (approved 2026-12-08), not one each.
+    prefetch=getattr(reader,'prefetch_eshare',None)
+    if prefetch:prefetch([approved[c].get('url','') for c in targets])
     for n,cid in enumerate(targets):
         record=approved[cid]
         # One page request each; robots.txt is fetched once per host and cached by the reader.
