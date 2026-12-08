@@ -369,8 +369,9 @@ def run(root, now=None, failure=False):
     data = payload(root, now=now, failure=failure)
     now = aware_time(data['generated_at'])
     if (root/'public/topic-publication.json').exists():
-        from .topic_publication import cards
+        from .topic_publication import cards, carried
         approved_cards = cards(root,now)
+        if approved_cards is None and not failure:approved_cards = carried(root,data,now)
         if approved_cards is not None:data['topic_cards'] = approved_cards
     if not failure and data['status'] != 'collection_failed':
         from .festivals import sanitize

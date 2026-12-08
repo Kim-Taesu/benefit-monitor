@@ -1,5 +1,12 @@
 # 개선 진행 기록
 
+## 2026-12-08 — 수집 재실행 뒤 주제 카드가 사라지던 문제
+
+- 작업 단위와 범위: 브랜치 `fix/carry-topic-cards`(main `90dee62` 기준). 12-08 16:46 정기 품질 리포트 실패 대응, 사용자가 선택지 2를 골랐다([정책 대응표](policy-map.md) 2026-12-08 항목).
+- 변경: `mirror.py`(`restore_topic_cards`), `topic_publication.py`(`CARRIED`·`carried`), `publish.py`(카드가 없을 때 이어받기), `public/topic-publication.json`(`policy_sha256` 재기록), 테스트 `test_topic_publication.py`·`test_mirror.py`.
+- 실제 실행한 검사·결과: 전체 단위 테스트 통과. 12-08 03:48 공개본의 카드 4개를 11:12 공개본 사실로 `carried`에 넣으면 4개(주거 지원·문화·체험·저녁에 이용하기·배움·강좌)가 모두 이어진다. 사실을 그대로 대조하면 재확인 시각 차이로 전부 거절되는 것도 확인했다.
+- 미검증: 실제 수집 실행에서의 이어받기는 다음 수동·정기 수집 실행에서 본다.
+
 ## 2026-12-01 — 발굴 흐름 첫 확인, 발굴 후보를 미확인 후보 중 먼저 조사
 
 - 작업 단위와 범위: 브랜치 `claude/nice-franklin-x7ta5l`(main `e47ce9d` 기준, 이후 `9f8f3ef` 병합). [정책 대응표](policy-map.md) 2026-12-01 항목.

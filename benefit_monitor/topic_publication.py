@@ -59,6 +59,27 @@ def cards(root,now):
         return None
 
 
+# The last published cards, restored by the collection run (2026-12-08): that checkout has no AI draft, so a
+# collection run after the day's AI run dropped the cards until the next morning. Rechecked like a snapshot.
+CARRIED='cache/topic_cards_public.json'
+
+
+def carried(root,public_data,now):
+    """Only each card's topic, title and linked items come from the old bundle. The embedded facts are replaced
+    with today's approved ones (their recheck time changes every run), as cards() does with the last published
+    draft; from_bundle then runs every check again."""
+    try:
+        bundle=deepcopy(load(project_path(root,CARRIED),None))
+        host=approved_snapshot(root,now,[],public_data=public_data)
+        facts={(c['value']['source'],c['value']['url']):c['value'] for c in host['approved_claims']}
+        for topic in bundle['topics']:
+            for ref in topic['items']:
+                ref['facts']=deepcopy(facts.get((ref['source'],ref['url']),ref['facts']))
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        return None
+    return from_bundle(root,bundle,public_data,now)
+
+
 def from_bundle(root,bundle,public_data,now):
     """Recheck a public-only bundle in a clean deployment checkout, without keys."""
     try:

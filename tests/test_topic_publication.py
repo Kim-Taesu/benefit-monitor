@@ -62,6 +62,25 @@ class TopicPublicationTests(unittest.TestCase):
         save(self.root/'public/topic-basis.json',basis)
         self.assertIsNone(cards(self.root,NOW))
 
+    def test_collection_run_carries_previous_public_cards_without_the_ai_draft(self):
+        """2026-12-08: a collection run after the day's AI run published no topic cards (no encrypted draft
+        in its checkout), and the AI run then stopped at already_completed_today."""
+        import shutil
+        from benefit_monitor import publish
+        from benefit_monitor.topic_publication import CARRIED,policy_hash
+        self.prepare_draft()
+        save(self.root/'public/topic-publication.json',dict(approved=True,mode='reviewed_policy',policy_sha256=policy_hash(self.root),expires_at=(NOW+timedelta(days=4)).isoformat()))
+        previous=publish.run(self.root,now=NOW)['topic_cards']
+        shutil.rmtree(self.root/'cache/ai_topics')
+        self.assertNotIn('topic_cards',publish.run(self.root,now=NOW))
+        stale=json.loads(json.dumps(previous));stale['topics'][0]['items'][0]['facts']['verified_at']='2026-01-01T00:00:00+09:00'
+        save(self.root/CARRIED,stale)  # each collection run rechecks items, so the embedded facts differ
+        self.assertEqual(publish.run(self.root,now=NOW)['topic_cards'],previous)
+        self.assertNotIn('topic_cards',publish.run(self.root,now=NOW,failure=True))
+        tampered=json.loads(json.dumps(previous));tampered['topics'][0]['title']='누구나 무료 보장'
+        save(self.root/CARRIED,tampered)
+        self.assertNotIn('topic_cards',publish.run(self.root,now=NOW))
+
     def test_malformed_topic_approval_does_not_break_verified_briefing_export(self):
         from benefit_monitor import publish
         for text in ['not-json','[]']:
