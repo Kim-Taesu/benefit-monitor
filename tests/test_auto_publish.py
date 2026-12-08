@@ -993,6 +993,15 @@ class DateReadingTests(unittest.TestCase):
         self.assertIsNotNone(item)
         self.assertTrue(display_until(record, item, NOW))
 
+    def test_eshare_course_on_an_institution_page_needs_two_documents(self):
+        # 2026-12-08: 공유누리 OpenAPI candidates may link the institution's own page (관악구). The 2026-11-12
+        # single-page exception covers 공유누리 resource pages only; other hosts keep the two-document rule.
+        base = eshare_host(E1, E_OTHER)
+        for d in base['documents']:
+            d['requested_url'] = d['final_url'] = 'https://www.gwanak.go.kr/site/edu/lecture/Lecture_View.do?clIdx=L1'
+        result = self.decide(base, eshare_facts())
+        self.assertFalse(result['publish'])
+
     def test_eshare_listing_with_course_period_holds(self):
         body = E1 + '\n수강 기간 2026. 9. 1. ~ 2026. 11. 30.'
         self.assertIn('no_current_evidence', self.decide(eshare_host(body), eshare_facts())['reasons'])

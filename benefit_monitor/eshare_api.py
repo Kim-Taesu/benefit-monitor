@@ -9,8 +9,10 @@ The key comes only from the ESHARE_API_KEY environment variable (GitHub Actions 
 request path, so an HTTP error is re-raised as a ValueError with its context suppressed, and no request
 URL is logged, cached or published.
 
-Budget: at most COLLECT_LIMIT calls per collection run and READ_DAILY official-body reads a day (counted in
-the AI review state), together within the approved 100 a day; separate from the shared public budget.
+Budget (approved 100 a day, separate from the shared public budget): COLLECT_LIMIT calls per collection
+run, and READ_DAILY detail calls per reader state and Seoul day. The AI run keeps its state across runs; a
+collection run starts a fresh one. Readers prefetch 50 resources per call. Two collection runs and the AI
+run: 2 x (10 + 25) + 25 = 95.
 """
 from datetime import timedelta
 import html
@@ -24,7 +26,7 @@ from urllib.request import Request, build_opener
 from zoneinfo import ZoneInfo
 
 from .collectors.rss import AGENT, LIMIT
-from .research_probe import NoRedirect
+from .research_probe import NoRedirect, RedirectBlocked
 from .validation import official
 
 ENV = "ESHARE_API_KEY"
@@ -42,7 +44,7 @@ MAX_CANDIDATES = 20  # the AI review has a daily research budget; 973 Seoul cour
 PER_INSTITUTION = 5  # one district's catalogue must not take every slot
 MIN_TEXT = 20        # 공유누리-registered resources whose intro is only an image cannot be checked
 COLLECT_LIMIT = 10
-READ_DAILY = 80
+READ_DAILY = 25
 
 
 class Budget:
@@ -80,6 +82,9 @@ def call(path, body, api_key, budget):
         # Not an HTTPError: callers read 401/403/404 as a removed page and withdraw items, but here it means
         # a key or approval problem. Only a resource missing from a good answer is "gone" (official_reader).
         raise ValueError(f"Sharenuri API http_{code}") from None
+    except RedirectBlocked:
+        # check_auto withdraws items on RedirectBlocked, and its target may repeat the key-bearing path.
+        raise ValueError("Sharenuri API redirect not followed") from None
     if len(raw) > LIMIT:
         raise ValueError("Sharenuri API response too large")
     data = json.loads(raw.decode("utf-8", "strict"))
@@ -122,8 +127,6 @@ def title(row):
 def education_candidates(api_key, now, domains, budget):
     """Seoul courses changed in RECENT_DAYS, usable, whose own page is on an allowlisted host: newest first,
     PER_INSTITUTION each, MAX_CANDIDATES in all. Returns (details, counts of what was left out)."""
-    if not api_key:
-        raise ValueError(ENV + " missing; 공유누리 OpenAPI not called")
     today = now.astimezone(SEOUL).date()
     query = dict(numOfRows=ROWS, ctpvCd=SEOUL_CODE, updBgngYmd=(today - timedelta(days=RECENT_DAYS)).strftime("%Y%m%d"),
                  updEndYmd=today.strftime("%Y%m%d"))

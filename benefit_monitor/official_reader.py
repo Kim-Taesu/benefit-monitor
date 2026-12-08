@@ -111,6 +111,7 @@ class OfficialReader:
         self.sources={s['id']:s for s in config['sources']}
         self.path=project_path(root,'cache/ai_review/http.json')
         self.state=load(self.path,{'hosts':{},'pages':{}})
+        self.eshare_rows={}  # 공유누리 detail rows prefetched in this run; None = missing from a good answer
 
     def _fetch(self,url,domains,host_state):
         """One retry for transient network errors; page-level errors are not retried."""
@@ -155,20 +156,41 @@ class OfficialReader:
         save(self.path,self.state)
         return doc
 
+    def _eshare_details(self,numbers):
+        """One detail call, counted per Seoul day in this state (READ_DAILY; approved 2026-12-08)."""
+        day=self.now.astimezone(eshare_api.SEOUL).date().isoformat()
+        usage=self.state.get('eshare_api')
+        if not isinstance(usage,dict) or usage.get('date')!=day:usage=self.state['eshare_api']={'date':day,'used':0}
+        budget=eshare_api.Budget(eshare_api.READ_DAILY,usage['used'])
+        try:rows=eshare_api.call(eshare_api.DETAIL,{'rsrcNoList':numbers},eshare_api.key(),budget)
+        finally:
+            usage['used']=budget.used
+            save(self.path,self.state)
+        found={r.get('rsrcNo'):r for r in rows}
+        for number in numbers:self.eshare_rows[number]=found.get(number)
+
+    def prefetch_eshare(self,urls):
+        """Ask for every 공유누리 resource about to be read, DETAIL_BATCH per call, skipping pages read in the
+        last six hours. A failure is left to each read, which retries alone and reports its own error."""
+        stamp=self.now.timestamp()
+        wanted=[]
+        for url in urls:
+            number=eshare_api.resource_no(url) if urlsplit(url).netloc==eshare_api.HOST else ''
+            cached=self.state['pages'].get(hashlib.sha256(url.encode()).hexdigest())
+            if (not number or number in wanted or number in self.eshare_rows
+                    or (cached and 0<=stamp-cached['at']<21600)):continue
+            wanted.append(number)
+        for start in range(0,len(wanted),eshare_api.DETAIL_BATCH):
+            try:self._eshare_details(wanted[start:start+eshare_api.DETAIL_BATCH])
+            except Exception:return
+
     def _eshare(self,source,url,key,stamp,hs):
         """Approved 2026-12-08: robots.txt disallows every 공유누리 page, so the keyed OpenAPI detail of the
         resource the URL names stands in for that page. No other page on the host is read."""
         number=eshare_api.resource_no(url)
         if not number:raise ValueError('robots denies URL')
-        day=self.now.astimezone(eshare_api.SEOUL).date().isoformat()
-        usage=self.state.get('eshare_api')
-        if not isinstance(usage,dict) or usage.get('date')!=day:usage=self.state['eshare_api']={'date':day,'used':0}
-        budget=eshare_api.Budget(eshare_api.READ_DAILY,usage['used'])
-        try:rows=eshare_api.call(eshare_api.DETAIL,{'rsrcNoList':[number]},eshare_api.key(),budget)
-        finally:
-            usage['used']=budget.used
-            save(self.path,self.state)
-        row=next((r for r in rows if r.get('rsrcNo')==number),None)
+        if number not in self.eshare_rows:self._eshare_details([number])
+        row=self.eshare_rows[number]
         # Deleted, withdrawn or closed: the same signal as a removed page, so approved items come down.
         if row is None or not eshare_api.usable(row):raise HTTPError(url,404,'Sharenuri resource unavailable',None,None)
         return self._store(source,url,key,stamp,hs,eshare_api.document_text(row),None,'eshare_openapi:detail',[])

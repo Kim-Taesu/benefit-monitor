@@ -132,6 +132,17 @@ class CollectorTests(unittest.TestCase):
         self.assertTrue(error.__suppress_context__)
         self.assertNotIn(KEY, ''.join(traceback.format_exception(error)))
 
+    def test_redirect_is_not_a_moved_page_and_drops_its_target(self):
+        from benefit_monitor.research_probe import RedirectBlocked
+        def moved(request):
+            raise RedirectBlocked(302, request.full_url + '/maintenance')
+        with patch('benefit_monitor.eshare_api.network_open', side_effect=moved), self.assertRaises(ValueError) as caught:
+            public.collect(ESHARE, NOW)
+        # check_auto withdraws approved items on RedirectBlocked; an API redirect is a service problem.
+        self.assertNotIsInstance(caught.exception, RedirectBlocked)
+        self.assertIn('redirect', str(caught.exception))
+        self.assertNotIn(KEY, ''.join(traceback.format_exception(caught.exception)))
+
     def test_result_code_failure_is_reported_without_the_key(self):
         def denied(request):
             return Response(json.dumps(dict(resultCode='INVALID AUTHORIZED', resultMsg='잘못된권한')).encode())
@@ -152,7 +163,8 @@ class CollectorTests(unittest.TestCase):
         lists = eshare_api.MAX_LIST_PAGES
         details = -(-lists * eshare_api.ROWS // eshare_api.DETAIL_BATCH)
         self.assertLessEqual(lists + details, eshare_api.COLLECT_LIMIT)
-        self.assertLessEqual(eshare_api.COLLECT_LIMIT + eshare_api.READ_DAILY, 100)  # approved 100 a day
+        # Approved 100 a day: two collection runs (listing + a fresh reader each) and the AI run's daily reads.
+        self.assertLessEqual(2 * (eshare_api.COLLECT_LIMIT + eshare_api.READ_DAILY) + eshare_api.READ_DAILY, 100)
 
 
 class ReaderTests(unittest.TestCase):
@@ -215,6 +227,47 @@ class ReaderTests(unittest.TestCase):
     def test_other_eshare_pages_stay_unread(self):
         with self.assertRaisesRegex(ValueError, 'robots denies URL'):
             self.read('https://www.eshare.go.kr/UserPortal/adv/unifdSearch/UnifiedSearchMainView.do', Api([], []))
+
+    def test_prefetch_reads_fifty_resources_in_one_call(self):
+        urls = [NATIVE_URL.format(f'N{n}') for n in range(60)]
+        api = Api([], [detail(f'N{n}', NATIVE_URL.format(f'N{n}'), intro=YOGA_INTRO) for n in range(59)])  # N59 removed
+        with patch('benefit_monitor.eshare_api.network_open', side_effect=api), \
+                patch('benefit_monitor.official_reader.network_open', side_effect=AssertionError('page fetched')):
+            reader = OfficialReader(self.root, NOW)
+            reader.prefetch_eshare(urls + urls[:3] + ['https://www.gwanak.go.kr/site/edu/lecture/Lecture_View.do?clIdx=1'])
+            self.assertEqual([len(c[2]['rsrcNoList']) for c in api.calls], [50, 10])
+            docs = [reader.read({'source': 'eshare', 'url': u, 'title': ''}) for u in urls[:59]]
+            with self.assertRaises(HTTPError) as caught:
+                reader.read({'source': 'eshare', 'url': urls[59], 'title': ''})
+            caught.exception.close()
+            reader.prefetch_eshare(urls[:5])  # read within six hours: nothing to ask
+        self.assertEqual(caught.exception.code, 404)  # missing from a good answer: removed
+        self.assertEqual(len(api.calls), 2)
+        self.assertIn('수강료', docs[0]['body'])
+
+    def test_failed_prefetch_leaves_each_read_to_try_alone(self):
+        def down(request):
+            raise HTTPError(request.full_url, 503, 'Unavailable', {}, io.BytesIO(b''))
+        url = NATIVE_URL.format('N1')
+        with patch('benefit_monitor.eshare_api.network_open', side_effect=down):
+            OfficialReader(self.root, NOW).prefetch_eshare([url])  # never raises
+        doc = self.read(url, Api([], [detail('N1', url, intro=YOGA_INTRO)]))
+        self.assertIn('수강료', doc['body'])
+
+    def test_approved_records_are_prefetched_before_the_recheck(self):
+        from benefit_monitor import operations
+        url = NATIVE_URL.format('N1')
+
+        class Reader:
+            root, state, urls = self.root, {'hosts': {}}, []
+            def prefetch_eshare(self, urls): self.urls += urls
+            def read(self, candidate, cooldown_on_failure=True): raise ValueError('stop')
+        reader = Reader()
+        approved = {'c' * 24: {'source': 'eshare', 'url': url}}
+        with patch('benefit_monitor.auto_release.recheck_targets', return_value=['c' * 24]), \
+                patch('benefit_monitor.auto_release.rule_withdrawals', return_value={}):
+            operations.check_auto(approved, {}, {}, NOW, reader)
+        self.assertEqual(reader.urls, [url])
 
     def test_daily_read_cap_is_counted_per_seoul_day(self):
         rows = [detail(f'N{n}', NATIVE_URL.format(f'N{n}'), intro=YOGA_INTRO) for n in range(eshare_api.READ_DAILY + 1)]
