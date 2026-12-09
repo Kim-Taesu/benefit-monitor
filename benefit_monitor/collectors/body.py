@@ -75,6 +75,11 @@ def stable_text(text):
     return VOLATILE.sub(lambda match: match.group(1).rstrip(), text)
 
 
+# 2026-12-09: a 정책브리핑 press release view ends its own content at the 공공누리 notice; what follows
+# (previous/next release titles, comments, the "실시간 인기뉴스" ranking with its time) changes all day.
+KOREA_PRESS_END = '이 자료는 텍스트에 한하여 공공누리'
+
+
 def extract_body(page, target=''):
     seoul_scope = bool(target and official(target, ['mediahub.seoul.go.kr'])
                        and re.fullmatch(r'/archives/[0-9]+', urlsplit(target).path))
@@ -82,4 +87,9 @@ def extract_body(page, target=''):
     parser = BodyText(seoul_scope, newsroom_scope)
     parser.feed(page)
     parser.close()
-    return parser.result()
+    text, mode = parser.result()
+    if target and official(target, ['www.korea.kr']) and urlsplit(target).path == '/briefing/pressReleaseView.do':
+        end = text.find(KOREA_PRESS_END)
+        if end > 0:
+            return text[:end].rstrip(), mode
+    return text, mode
