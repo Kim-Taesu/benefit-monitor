@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-09T03:31:01.168838+09:00",
+  "fetched_at": "2026-12-10T03:31:03.481207+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
@@ -20,7 +20,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-07T03:31:01.273340+09:00",
+      "checked_at": "2026-12-10T03:31:03.481207+09:00",
       "district": "성남시 수정구",
       "units": 142,
       "area_min": 84.73,
@@ -99,7 +99,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-07T03:31:01.273340+09:00",
+      "checked_at": "2026-12-10T03:31:03.481207+09:00",
       "district": "성동구",
       "units": 17,
       "area_min": 32.84,
@@ -327,6 +327,53 @@
       "trade_status": "checked"
     },
     {
+      "id": "2026940273",
+      "name": "서울대벤처타운역 푸르지오",
+      "area": "서울",
+      "kind": "remain",
+      "supply": "임의공급",
+      "steps": [
+        {
+          "label": "임의공급 접수",
+          "start": "2026-12-14",
+          "end": "2026-12-14"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-10T03:31:03.481207+09:00",
+      "district": "관악구",
+      "units": 1,
+      "area_min": 84.98,
+      "area_max": 84.98,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2027-02",
+      "regulation": [],
+      "announce": "2026-12-17",
+      "contract_start": "2027-01-28",
+      "contract_end": "2027-01-28",
+      "notice_date": "2026-12-10",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.98,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": {
+            "amount": 118000,
+            "month": "2026-09",
+            "kind": "매매"
+          }
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026940273&pblancNo=2026940273&atchmnflSeqNo=2050426&atchmnflSn=3",
+      "trade_status": "checked"
+    },
+    {
       "id": "2026000547",
       "name": "서초 롯데캐슬 아트팰리스",
       "area": "서울",
@@ -351,7 +398,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000547&pblancNo=2026000547",
       "detail": "checked",
-      "checked_at": "2026-12-07T03:31:01.273340+09:00",
+      "checked_at": "2026-12-10T03:31:03.481207+09:00",
       "district": "서초구",
       "units": 146,
       "area_min": 35.32,
@@ -473,7 +520,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000619&pblancNo=2026000619",
       "detail": "checked",
-      "checked_at": "2026-12-07T03:31:01.273340+09:00",
+      "checked_at": "2026-12-10T03:31:03.481207+09:00",
       "district": "용인시 처인구",
       "units": 5,
       "area_min": 59.97,
@@ -853,6 +900,66 @@
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910320&pblancNo=2026910320&atchmnflSeqNo=2049992&atchmnflSn=5",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026910314",
+      "name": "천왕역 모아엘가 트레뷰(12차)",
+      "area": "서울",
+      "kind": "remain",
+      "supply": "무순위(사후접수)",
+      "steps": [
+        {
+          "label": "무순위 접수",
+          "start": "2026-12-15",
+          "end": "2026-12-15"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-10T03:31:03.481207+09:00",
+      "district": "구로구",
+      "units": 18,
+      "area_min": 84.54,
+      "area_max": 84.89,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2027-03",
+      "regulation": [],
+      "announce": "2026-12-18",
+      "contract_start": "2026-12-21",
+      "contract_end": "2026-12-21",
+      "notice_date": "2026-12-10",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.54,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": {
+            "amount": 102000,
+            "month": "2026-03",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "84B",
+          "area": 84.89,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": {
+            "amount": 102000,
+            "month": "2026-03",
+            "kind": "분양권"
+          }
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910314&pblancNo=2026910314&atchmnflSeqNo=2050198&atchmnflSn=2",
       "trade_status": "checked"
     }
   ]
