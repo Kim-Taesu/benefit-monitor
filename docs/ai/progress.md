@@ -1,5 +1,13 @@
 # 개선 진행 기록
 
+## 2026-12-09 — 보도자료 첨부 HWPX 읽기, 온누리 특별할인 사람 승인 초안
+
+- 작업 단위와 범위: 브랜치 `claude/sweet-hawking-agfv3e`(main `0d7ea30` 기준). [정책 대응표](policy-map.md) 2026-12-09(같은 날 두 번째) 항목.
+- 확인된 것: 수동 수집(실행 48236103286)으로 후보 `921a9a5a2f8d4d78eebb1540`이 들어왔고 추가 AI 실행(48251375991) 뒤 공개본에도 없었다. 보도자료 상세 화면 글은 제목·부제·첨부 파일명뿐이고 본문은 첨부 HWPX에 있다.
+- 변경: `official_reader.py`(`press_view`·`press_attachment`·`hwpx_text`, 보도자료 게시일), `collectors/body.py`(보도자료 화면 글을 공공누리 안내 앞까지), `operations.py`(재확인 요청 수), `public/verified.json`(사람 승인 초안 1건), 테스트 `test_korea_press_reader.py`(실제 화면 일부 `tests/fixtures/korea_press/view.html`, 실제 첨부의 본문 XML만 담은 `release.hwpx`).
+- 실제 실행한 검사·결과: 실제 첨부에서 읽은 글로 승인 항목 인용 7개가 모두 그대로 있음을 확인. `publish.releases` 통과(승인 97건). 재확인 요청 수 테스트가 변경 전 코드에서 실패함을 확인. 전체 단위 테스트 1341 통과(건너뜀 1), `source_registry check` ok. 실제 보도자료(newsId 156792846)를 새 리더로 읽기: 요청 3회(robots·화면·첨부), 글 3,850자, 게시일 2026-12-09, "실시간 인기뉴스" 없음. 프런트는 바꾸지 않아 실행하지 않았다.
+- 미검증: 실제 AI 실행에서 첨부 글로 자동 공개 게이트를 통과하는지. 사람 승인 항목은 병합 뒤 수집 실행이 있어야 화면에 나온다. 14일 공개 기한 때문에 12/23 무렵 재확인이 필요하다.
+
 ## 2026-12-09 — 중기부 보도자료 수집(디지털 온누리상품권 특별할인 누락)
 
 - 작업 단위와 범위: 브랜치 `claude/sweet-hawking-agfv3e`(main `b5431aa` 기준). [정책 대응표](policy-map.md) 2026-12-09 항목.

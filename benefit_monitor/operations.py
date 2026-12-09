@@ -121,6 +121,7 @@ def check_auto(approved,takedowns,sources,now,reader):
     from urllib.error import HTTPError
     from urllib.parse import urlsplit
     from .auto_release import mark_checked,recheck_targets,rule_withdrawals
+    from .official_reader import press_view
     from .research_probe import RedirectBlocked
     from . import cost_policy
     errors=[]
@@ -135,7 +136,8 @@ def check_auto(approved,takedowns,sources,now,reader):
         record=approved[cid]
         # One page request each; robots.txt is fetched once per host and cached by the reader.
         host=reader.state['hosts'].get(urlsplit(record['url']).netloc,{})
-        need=1+(now.timestamp()>=host.get('robots_until',0))
+        # A 정책브리핑 press release view also reads its HWPX attachment (2026-12-09).
+        need=1+(now.timestamp()>=host.get('robots_until',0))+press_view(record['url'])
         if cost_policy.budget.limit-cost_policy.budget.used<need:
             errors+=[dict(source=approved[c].get('source'),item_id=c,error_type='BudgetExhausted',category='budget_exhausted')
                      for c in targets[n:]]

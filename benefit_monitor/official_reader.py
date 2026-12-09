@@ -1,10 +1,13 @@
 """Official bodies for AI review, sharing the existing public HTTP budget."""
 from datetime import date, timedelta
 import hashlib
+import io
 import json
 import re
 from pathlib import Path
 import time
+import zipfile
+import xml.etree.ElementTree as ET
 from urllib.error import HTTPError, URLError
 from html.parser import HTMLParser
 from urllib.parse import quote, urljoin, urlsplit, urldefrag
@@ -78,13 +81,86 @@ PAGE_DATES={'mediahub.seoul.go.kr':re.compile(r'<p class="date">\s*발행일\s*<
             'www.shinsegaegroupnewsroom.com':re.compile(r'<ul class="post-info">\s*<li>\s*<span class="date">(\d{4})\.(\d{1,2})\.(\d{1,2})</span>')}
 
 
+# 2026-12-09: a 정책브리핑 press release view keeps its posting time only in JSON-LD ("2026-12-09T08:06:33+09:00").
+# Limited to that view; other www.korea.kr pages are left as they were.
+KOREA_HOST='www.korea.kr'
+KOREA_PRESS_VIEW='/briefing/pressReleaseView.do'
+KOREA_PRESS_DATE=re.compile(r'"datePublished"\s*:\s*"(\d{4})-(\d{2})-(\d{2})T')
+
+
 def page_published(html,url):
     """ISO date of the official page header posting date, or None for other hosts or unreadable dates."""
-    pattern=PAGE_DATES.get(urlsplit(url).hostname or '')
+    pattern=KOREA_PRESS_DATE if press_view(url) else PAGE_DATES.get(urlsplit(url).hostname or '')
     found=pattern.search(html) if pattern else None
     if not found:return None
     try:return date(*map(int,found.groups())).isoformat()
     except ValueError:return None
+
+
+class _Attachments(HTMLParser):
+    """(href, link text) of every anchor, for the press release attachment list."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True);self.rows=[];self._open=None
+    def handle_starttag(self,tag,attrs):
+        if tag=='a':self._open=[dict(attrs).get('href') or '',[]]
+    def handle_data(self,data):
+        if self._open is not None:self._open[1].append(data)
+    def handle_endtag(self,tag):
+        if tag=='a' and self._open is not None:
+            self.rows.append((self._open[0],' '.join(''.join(self._open[1]).split())));self._open=None
+
+
+def press_view(url):
+    parts=urlsplit(url)
+    return (parts.scheme,parts.hostname,parts.path)==('https',KOREA_HOST,KOREA_PRESS_VIEW)
+
+
+def press_attachment(html,url):
+    """(URL, file name) of the first HWPX attachment of a 정책브리핑 press release view, else None.
+    Approved 2026-12-09: the view shows the release only in a script viewer, so its body is the
+    ministry's own attached file, downloaded from the same host's /common/download.do."""
+    if not press_view(url):return None
+    parser=_Attachments();parser.feed(html)
+    for href,text in parser.rows:
+        target=urlsplit(urljoin(url,href))
+        if (target.scheme,target.hostname,target.path)==('https',KOREA_HOST,'/common/download.do') and text.lower().endswith('.hwpx'):
+            return target.geturl(),text
+    return None
+
+
+HWPX_SECTION=re.compile(r'Contents/section(\d+)\.xml')
+HWPX_XML_LIMIT=8*1024*1024
+HWPX_TEXT_LIMIT=6000
+
+
+def _paragraph(p):
+    parts=[]
+    def walk(element):
+        for child in element:
+            if child.tag.endswith('}p'):continue  # nested paragraphs (table cells) are read on their own
+            if child.tag.endswith('}t'):parts.append(''.join(child.itertext()))
+            else:walk(child)
+    walk(p)
+    return ' '.join(''.join(parts).split())
+
+
+def hwpx_text(raw):
+    """Paragraph text of an HWPX (zipped OWPML) document, one paragraph per line, in section order."""
+    try:archive=zipfile.ZipFile(io.BytesIO(raw))
+    except zipfile.BadZipFile:raise ValueError('attachment is not HWPX')
+    with archive:
+        if archive.read('mimetype').strip()!=b'application/hwp+zip':raise ValueError('attachment is not HWPX')
+        sections=sorted(((int(m[1]),i) for i in archive.infolist() if (m:=HWPX_SECTION.fullmatch(i.filename))),key=lambda r:r[0])
+        if not sections or sum(i.file_size for _,i in sections)>HWPX_XML_LIMIT:raise ValueError('unsupported HWPX attachment')
+        lines=[]
+        for _,info in sections:
+            for element in ET.fromstring(archive.read(info)).iter():
+                if element.tag.endswith('}p') and (line:=_paragraph(element)):lines.append(line)
+    text,size=[],0
+    for line in lines:
+        if size+len(line)>HWPX_TEXT_LIMIT:break
+        text.append(line);size+=len(line)+1
+    return '\n'.join(text)
 
 
 def extract_links(html,base,limit=50):
@@ -227,7 +303,16 @@ class OfficialReader:
             text,mode=extract_body(html,url)
             # Visit counters are not page content: with them every reread looked like an edited page.
             text=stable_text(text)
-            return self._store(source,url,key,stamp,hs,text,page_published(html,url),'collectors.body:'+mode,extract_links(html,url))
+            scope='collectors.body:'+mode
+            attachment=press_attachment(html,url)
+            if attachment and allowed(hs['robots'],attachment[0],AGENT):
+                # One more request on the same host; without it the release text is only a list of file names.
+                # A missing attachment is not a removed page: a 404 here must never read as "source gone".
+                try:raw,_=self._fetch(attachment[0],source['domains'],hs)
+                except HTTPError as error:raise ValueError(f'press attachment HTTP {error.code}') from None
+                text=text+'\n첨부 보도자료 '+attachment[1]+'\n'+hwpx_text(raw)
+                scope+='+korea_press_hwpx'
+            return self._store(source,url,key,stamp,hs,text,page_published(html,url),scope,extract_links(html,url))
         except Exception as error:
             # Only repeated host-level failures cool the whole host down; a single timeout or a
             # page-specific problem (404, short body, PDF) must not block other candidates.

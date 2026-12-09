@@ -322,3 +322,11 @@
 - 보도자료 상세 주소는 `newsId`만 남긴다(목록이 붙이는 검색 상태 `pageIndex`·`startDate` 등 때문에 같은 보도자료가 날마다 다른 후보가 되지 않게). 정책뉴스 주소 처리는 그대로다.
 - 바꾸지 않은 것: 공개 게이트·조사 프롬프트·조사 지문, `publish.py`·`public_snapshot.py`·주제 카드 게이트 파일(`policy_sha256` 그대로), 유료 호출 종류·하루 상한, 장보기 할인 연결 출처(`grocery_discounts.GOVERNMENT_SOURCES`), 수집 시각.
 - 미검증: 기본 95회 안의 실제 남은 예산은 `report.json`이 공개되지 않아 이 환경에서 보지 못했다. 12-09 공개본은 장보기 육류 26개·누락 0개였다. 늘어난 1회가 맨 뒤 장보기·2페이지 읽기를 줄이는 날이 있는지는 머지 뒤 `report.json`의 `html_extra_pages`와 장보기 `missing`으로 본다.
+
+2026-12-09(같은 날 두 번째) 사용자가 "둘 다 진행해줘"로 두 가지를 승인했다. 원인: 그날 수동 수집으로 온누리 특별할인 보도자료가 후보가 되었고 추가 AI 실행(`refresh_completed_day`)도 했지만 공개되지 않았다. 정책브리핑 보도자료 상세 화면(`/briefing/pressReleaseView.do`)은 본문을 스크립트 문서 뷰어(iframe)로만 보여 주어, 화면에서 읽히는 글은 제목·부제·첨부 파일명뿐이었다. 그래서 조사 단계가 요약·조건·비용·대상 근거를 얻을 수 없다(암호화된 게이트 사유는 직접 보지 못했고, 코드와 화면 글로 판단했다).
+- 사람 승인 항목: `public/verified.json`에 「디지털 온누리상품권 10% 특별 할인」(`mss_press`, newsId 156792846)을 넣는다. 사실은 첨부 HWPX 본문에서 그대로 인용했고 이 항목을 담은 PR의 병합이 사람 승인이다. 공개 기한은 `verified_at`부터 14일(`max_age_days`)이다.
+- 원문 읽기(`official_reader.OfficialReader.read`): 정책브리핑 보도자료 상세 화면이면 같은 호스트의 첫 `.hwpx` 첨부(`/common/download.do`)를 한 번 더 받아 표준 라이브러리 `zipfile`·`xml.etree`로 문단 글을 읽고 화면 글 뒤에 붙인다(`extraction_scope` `…+korea_press_hwpx`). `mimetype`이 `application/hwp+zip`이 아니면 거절하고, 본문 XML 합계 8 MiB·글 6,000자(문단 단위로 자름)로 제한한다. robots가 첨부 경로를 막으면 화면 글만 쓴다. 첨부의 HTTP 오류는 `ValueError`로 바꿔 "원문 사라짐"(404/410 → 철회)으로 읽히지 않게 했다.
+- 요청 수: 보도자료 상세 하나를 읽을 때 1회가 는다. AI 실행의 기존 요청 예산(`cost_policy.budget`, 실행 상한 100)과 조사 횟수 상한 안에서 쓰며, 매일 재확인(`operations.check_auto`)은 보도자료 상세에 필요한 요청을 1회 더 세어 예산이 모자라면 읽지 않는다. 유료 호출·하루 상한은 바꾸지 않았다.
+- 게시일: 보도자료 상세 화면의 JSON-LD `datePublished` 날짜를 코드가 읽어 `published_at`으로 쓴다(연도 없는 "12월 31일까지"의 연도를 게시일로 정하는 기존 규칙에 쓰임). 다른 `www.korea.kr` 화면에는 적용하지 않는다.
+- 본문 해시 안정: 보도자료 상세 화면 글은 "이 자료는 텍스트에 한하여 공공누리" 앞까지만 쓴다(`collectors.body.extract_body`). 그 뒤의 이전·다음 보도자료 제목, 댓글, "실시간 인기뉴스"(시각 포함)는 수시로 바뀌어 날마다 본문 변경으로 철회·보류될 수 있었다. 정책뉴스 등 다른 화면은 그대로다.
+- 바꾸지 않은 것: 공개 게이트·조사 프롬프트·조사 지문, `publish.py`·`public_snapshot.py`·주제 카드 게이트 파일(`policy_sha256` 그대로), 수집 출처 정의·수집 요청 수.
