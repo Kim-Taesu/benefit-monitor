@@ -1,5 +1,13 @@
 # 개선 진행 기록
 
+## 2026-12-09 — 중기부 보도자료 수집(디지털 온누리상품권 특별할인 누락)
+
+- 작업 단위와 범위: 브랜치 `claude/sweet-hawking-agfv3e`(main `b5431aa` 기준). [정책 대응표](policy-map.md) 2026-12-09 항목.
+- 확인된 것: 12-09 공개본은 03:46 KST 생성(수집 03:21~03:45). 중기부 온누리 특별할인 보도자료는 정책브리핑 보도자료 목록(newsId 156792846, 12-09자)에만 있었고 정책뉴스 1페이지(09시대)에는 없었다. 부처를 거르지 않은 보도자료 목록은 09시대에 그날 104건이었다.
+- 변경: `sources/mss_press.json`(새 출처), `sources/_config.json`(`mof_press` 앞), 생성물 `sources.yaml`·`frontend/src/source-policy.json`, `collectors/html.py`(보도자료 상세 주소 `newsId`만, 같은 실행 같은 호스트 robots 재사용), 테스트 `test_mss_press.py`(실제 목록 고정 자료 `tests/fixtures/mss_press/list.html`), `test_html_pages.py`(robots 보관 기대값에 호스트 키).
+- 실제 실행한 검사·결과: 새 테스트가 출처 정의 전·robots 재사용 구현 전에 실패함을 확인. 전체 단위 테스트 1330 통과(건너뜀 1). `source_registry check` ok. 실제 수집 `source_registry probe mss_press`(요청 2회: robots·목록) 후보 2건 — 온누리 특별할인, 소상공인 AI 도우미 무료. 프런트 `npm test` 142 통과, `typecheck`·`build` 통과, E2E 97 통과(이 환경의 Chromium, 시스템 Chrome 아님).
+- 미검증: 정규 실행에서 후보가 조사·자동 공개 게이트를 통과하는지(행사 시작 12/10 00:30, 다음 정규 수집 12/10 03:20 KST 이후). 기본 95회 안의 남은 예산. 정책브리핑이 짧은 간격 연속 요청을 연결 재설정으로 끊은 것을 두 번 봤다(조사 중 수동 요청).
+
 ## 2026-12-08 — 수집 재실행 뒤 주제 카드가 사라지던 문제
 
 - 작업 단위와 범위: 브랜치 `fix/carry-topic-cards`(main `90dee62` 기준). 12-08 16:46 정기 품질 리포트 실패 대응, 사용자가 선택지 2를 골랐다([정책 대응표](policy-map.md) 2026-12-08 항목).

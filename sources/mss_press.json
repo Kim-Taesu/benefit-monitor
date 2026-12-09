@@ -1,0 +1,78 @@
+{
+  "$schema": "../schema/source.schema.json",
+  "schema_version": 1,
+  "id": "mss_press",
+  "name": "중소벤처기업부 보도자료",
+  "status": "active",
+  "collect": {
+    "tier": "A",
+    "domains": [
+      "www.korea.kr"
+    ],
+    "routes": [
+      "https://www.korea.kr/"
+    ],
+    "feed_url": null,
+    "html_url": "https://www.korea.kr/briefing/pressReleaseList.do?repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98&repCode=A00032",
+    "article_path_pattern": "/briefing/pressReleaseView.do",
+    "keywords": [
+      "할인",
+      "상품권",
+      "온누리",
+      "페이백",
+      "환급",
+      "동행축제",
+      "세일",
+      "반값",
+      "적립",
+      "쿠폰",
+      "무료"
+    ],
+    "exclude_any": [
+      "세일즈"
+    ],
+    "allow_empty": true
+  },
+  "monitoring": {
+    "expect": "working"
+  },
+  "runbook": {
+    "checked_at": "2026-12-09",
+    "entry_urls": [
+      "https://www.korea.kr/briefing/pressReleaseList.do?repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98&repCode=A00032"
+    ],
+    "access": {
+      "robots": "allowed",
+      "rendering": "server_html",
+      "detail_access": "get",
+      "conditions_in": "unknown"
+    },
+    "extraction": [
+      "정책브리핑 보도자료 목록을 중소벤처기업부(repCode A00032)로 거른 1페이지의 /briefing/pressReleaseView.do 링크에서 <strong> 제목만 읽어 키워드로 거른다.",
+      "목록 링크에는 검색 상태(pageIndex·repCodeType·repCode·startDate·endDate·srchWord·period)가 붙어 있다. html.py가 보도자료 상세 주소를 newsId만 남겨 같은 보도자료가 날마다 다른 후보가 되지 않게 한다.",
+      "1페이지 20건이 2026-11-26~12-09(약 2주) 분량이었다(2026-12-09 실측). 하루 한 번 1페이지만 읽어도 중기부 보도자료를 빠뜨리지 않는다."
+    ],
+    "pitfalls": [
+      "부처를 거르지 않은 보도자료 목록은 2026-12-09 09시대에 이미 그날 104건이었다. 1페이지 20건만으로는 다음 날 새벽 수집 때 전날 아침 보도자료가 밀려나므로 쓰지 않는다.",
+      "정부 출처(government)가 읽는 정책뉴스 목록은 편집된 기사 10~13건/평일뿐이라 보도자료를 모두 싣지 않는다. 2026-12-09 디지털 온누리상품권 10% 특별할인(12/10~12/31)은 보도자료에만 있었다.",
+      "같은 날 짧은 간격의 연속 요청이 두 번 연결 재설정(connection reset)으로 끊겼다. 수집은 하루 robots 1 + 목록 1회만 쓰며, fetch가 재설정을 한 번만 다시 시도한다. 그 이상 우회하지 않는다.",
+      "2026-12-09 목록에는 투자·포상·예산 보도자료가 대부분이라 키워드에 '지원'·'모집'·'신청'을 넣지 않았다(거의 모든 보도자료가 걸린다)."
+    ],
+    "manual_check": [
+      "python3 -m benefit_monitor.source_registry probe mss_press"
+    ],
+    "on_failure": [
+      "robots 403·서버 오류·TLS 오류는 실패로 기록하고 우회하지 않는다(robots 404만 허용).",
+      "\"No matching official articles\"는 allow_empty라 링크가 하나도 없을 때만 난다. 목록 구조나 repCode 값이 바뀐 것이므로 목록 HTML을 저장해 링크·부처 코드(deptCode 체크박스의 중소벤처기업부 값)를 다시 확인한다."
+    ],
+    "code": [
+      "benefit_monitor/collectors/html.py"
+    ],
+    "history": [
+      {
+        "date": "2026-12-09",
+        "note": "추가. 사용자 승인(\"1\"): 디지털 온누리상품권 10% 특별할인 보도자료를 놓친 원인 조사 뒤, 정책브리핑 보도자료 목록(중기부로 거름)을 하루 한 번 읽는다."
+      }
+    ]
+  }
+}

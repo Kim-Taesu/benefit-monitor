@@ -35,7 +35,8 @@ class CollectMoreTests(unittest.TestCase):
         robots = {}
         with patch("benefit_monitor.collectors.html.fetch", side_effect=[ROBOTS, PAGE1.encode()]):
             items = html.collect(SOURCE, robots)
-        self.assertEqual(robots, {"government": ROBOTS.decode()})
+        # Per source for collect_more, and per host so a later source on www.korea.kr reuses it (2026-12-09).
+        self.assertEqual(robots, {"government": ROBOTS.decode(), "//www.korea.kr": ROBOTS.decode()})
         return items, robots
 
     def test_page_two_reuses_robots_and_drops_page_one_urls(self):
