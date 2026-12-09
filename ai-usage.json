@@ -2360,6 +2360,197 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-10",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002927,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000988,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000513,
+          "web_searches": 0
+        },
+        "health": {
+          "requests": 5,
+          "failed": 0,
+          "usd": 0.002482,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000309,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001686,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068398,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 8,
+          "failed": 0,
+          "usd": 0.020415,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000801,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001855,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 37,
+          "failed": 0,
+          "usd": 0.033607,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.133981,
+      "total_requests": 60,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 6,
+        "dropped": 0,
+        "records": 312,
+        "recorded_published": 46,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-10",
+        "unchanged": 312,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:0",
+            "field": "conditions",
+            "issue": "misleading_text",
+            "quote": "판매는 12월 10일 00시 30분부터 12월 31일 23시 30분까지"
+          },
+          {
+            "ref": "item:9",
+            "field": "conditions",
+            "issue": "contradiction",
+            "quote": "도슨트 프로그램은 무료입니다."
+          }
+        ],
+        "total": 4,
+        "screened": {
+          "date_not_past": 2
+        }
+      },
+      "runtime": {
+        "packed": 6223980,
+        "files": 3759,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1862,
+            "bytes": 13907058,
+            "packed": 1943171
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 552,
+            "bytes": 8229928,
+            "packed": 1926631
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1279,
+            "bytes": 5716945,
+            "packed": 1329121
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1460314,
+            "packed": 138402
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1055895,
+            "packed": 109291
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 35,
+            "bytes": 946325,
+            "packed": 83173
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 314415,
+            "packed": 78844
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 547193,
+            "packed": 56148
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 354,
+            "referenced": 226
+          },
+          "inputs": {
+            "stored": 552,
+            "referenced": 278
+          },
+          "documents": {
+            "stored": 499,
+            "referenced": 484
+          }
+        },
+        "retention": {
+          "runs": 50,
+          "inputs": 8,
+          "documents": 35,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 3,
+            "pages": 12,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
