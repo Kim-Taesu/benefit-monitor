@@ -167,6 +167,12 @@
         "korean.visitkorea.or.kr"
       ]
     },
+    "mss_press": {
+      "name": "중소벤처기업부 보도자료",
+      "domains": [
+        "www.korea.kr"
+      ]
+    },
     "mof_press": {
       "name": "해양수산부 보도자료",
       "domains": [

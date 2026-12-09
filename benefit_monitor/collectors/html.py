@@ -12,7 +12,8 @@ SEVEN_VIEW = re.compile(r"javascript:\s*fncGoView\('(\d+)',\s*'\d+'\);?")
 MOF_HOST, MOF_LIST = "www.mof.go.kr", "/doc/ko/selectDocList.do"
 MOF_VIEW = re.compile(r"fn_selectDoc\('(\d+)'\)\s*;?")
 MOF_TITLE_PREFIX = "[게시글 바로가기] "
-PERIOD_FIRST = re.compile(r"(\d{4}-\d\d-\d\d ~ \d{4}-\d\d-\d\d)\s+(.+)")
+KOREA_PRESS_VIEW = "/briefing/pressReleaseView.do"
+PERIOD_FIRST =re.compile(r"(\d{4}-\d\d-\d\d ~ \d{4}-\d\d-\d\d)\s+(.+)")
 
 class ArticleLinks(HTMLParser):
     def __init__(self, route, domains, pattern, keywords, require_any=None, exclude_any=None):
@@ -78,6 +79,10 @@ class ArticleLinks(HTMLParser):
         if parts.hostname == "www.korea.kr":
             query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
                      if k not in ("pWise", "pWiseSub")]
+            # Press-release links repeat the list's search state (pageIndex, repCode, dates...); keep only
+            # newsId so one release keeps one URL as the date window moves (mss_press, 2026-12-09).
+            if parts.path == KOREA_PRESS_VIEW:
+                query = [(k, v) for k, v in query if k == "newsId"]
             url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
         if parts.hostname == "yeyak.seoul.go.kr" and parts.path == "/web/reservation/selectReservView.do":
             query = [(k, v) for k, v in parse_qsl(parts.query) if k != "reSvc"]
@@ -105,13 +110,21 @@ def collect(source, robots=None):
     """Page 1 of the source's listing. `robots`, when given, keeps the robots text for collect_more()."""
     route = source["html_url"]
     u = urlsplit(route)
-    try:
-        robot = fetch(f"{u.scheme}://{u.netloc}/robots.txt", source["domains"]).decode("utf-8")
-    except HTTPError as error:
-        # A missing robots file is distinct from an access denial or outage.
-        if error.code != 404:
-            raise
-        robot = ""
+    # Within one run, a host's robots text is read once: 정책브리핑 serves both government and mss_press
+    # (2026-12-09). The "//host" key never collides with a source id, which collect_more() looks up.
+    host_key = f"//{u.netloc}"
+    if robots is not None and host_key in robots:
+        robot = robots[host_key]
+    else:
+        try:
+            robot = fetch(f"{u.scheme}://{u.netloc}/robots.txt", source["domains"]).decode("utf-8")
+        except HTTPError as error:
+            # A missing robots file is distinct from an access denial or outage.
+            if error.code != 404:
+                raise
+            robot = ""
+        if robots is not None:
+            robots[host_key] = robot
     if not allowed(robot, route, AGENT):
         raise ValueError("robots disallows HTML collection")
     if robots is not None:

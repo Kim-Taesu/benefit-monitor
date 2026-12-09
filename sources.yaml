@@ -978,6 +978,37 @@
       "collection_scope": "대한민국 구석구석 전국축제 목록의 개최중·개최예정 전체(필터별 최대 5페이지) 중 90일 안 시작 · 별도 축제 섹션 · 사람 검증 전"
     },
     {
+      "id": "mss_press",
+      "name": "중소벤처기업부 보도자료",
+      "tier": "A",
+      "domains": [
+        "www.korea.kr"
+      ],
+      "routes": [
+        "https://www.korea.kr/"
+      ],
+      "feed_url": null,
+      "html_url": "https://www.korea.kr/briefing/pressReleaseList.do?repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98&repCode=A00032",
+      "article_path_pattern": "/briefing/pressReleaseView.do",
+      "keywords": [
+        "할인",
+        "상품권",
+        "온누리",
+        "페이백",
+        "환급",
+        "동행축제",
+        "세일",
+        "반값",
+        "적립",
+        "쿠폰",
+        "무료"
+      ],
+      "exclude_any": [
+        "세일즈"
+      ],
+      "allow_empty": true
+    },
+    {
       "id": "mof_press",
       "name": "해양수산부 보도자료",
       "tier": "A",
