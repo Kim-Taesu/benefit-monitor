@@ -173,6 +173,12 @@
         "www.korea.kr"
       ]
     },
+    "mafra_press": {
+      "name": "농림축산식품부 보도자료",
+      "domains": [
+        "www.korea.kr"
+      ]
+    },
     "mof_press": {
       "name": "해양수산부 보도자료",
       "domains": [

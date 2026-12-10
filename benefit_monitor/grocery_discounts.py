@@ -37,7 +37,7 @@ GROUP_WORDS = (
 )
 # Broad wording (농축산물, 전 품목, 농산물) is deliberately absent: it is never a target, so an event
 # that names only that links to nothing.
-GOVERNMENT_SOURCES = frozenset({"government", "mof_press"})
+GOVERNMENT_SOURCES = frozenset({"government", "mof_press", "mafra_press"})  # mafra_press: 2026-12-10
 ORIGIN_ONLY_WORDS = frozenset({"미국산", "수입", "수입산", "국산", "국내산", "호주산"})  # never match directly
 IMPORT_IDS = frozenset({"us_short_rib", "banana"})
 MAX_LINKS = 100
