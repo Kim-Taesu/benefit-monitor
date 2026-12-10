@@ -63,7 +63,8 @@ class MssPressTests(unittest.TestCase):
 
     def test_source_order_runs_before_mof_press(self):
         order = json.loads((ROOT / "sources/_config.json").read_text(encoding="utf-8"))["source_order"]
-        self.assertEqual(order.index("mss_press") + 1, order.index("mof_press"))
+        # mafra_press (2026-12-10) sits between them; both press lists run before mof_press and groceries.
+        self.assertLess(order.index("mss_press"), order.index("mof_press"))
 
     def test_empty_day_is_success_but_broken_page_fails(self):
         source = mss_source()

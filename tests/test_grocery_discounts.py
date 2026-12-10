@@ -123,6 +123,9 @@ class FixRoundTests(unittest.TestCase):
         self.assertEqual(gd.link([event(base, labels={"region": "서울"})], basket(), TODAY), [])
         self.assertEqual(ids(gd.link([event(base, labels={"region": "전국"}, districts=[])], basket(), TODAY)), ["onion"])
         self.assertEqual(ids(gd.link([event(base, source="government")], basket(), TODAY)), ["onion"])
+        # 농식품부 보도자료 (2026-12-10 approval) links like the other ministry sources; 중기부 (온누리) does not.
+        self.assertEqual(ids(gd.link([event(base, source="mafra_press")], basket(), TODAY)), ["onion"])
+        self.assertEqual(gd.link([event(base, source="mss_press")], basket(), TODAY), [])
         # Human-approved items carry free-text regions such as '전국 참여 유통업체'.
         self.assertEqual(ids(gd.link([event(base, labels={"region": "전국 참여 유통업체"})], basket(), TODAY)), ["onion"])
         self.assertEqual(gd.link([event(base, labels={"region": "서울 전국구 시장"})], basket(), TODAY), [])

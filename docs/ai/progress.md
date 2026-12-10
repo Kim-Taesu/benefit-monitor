@@ -1,5 +1,13 @@
 # 개선 진행 기록
 
+## 2026-12-10 — 농식품부 보도자료 수집(농축산물 할인행사)
+
+- 작업 단위와 범위: 브랜치 `claude/serene-keller-7vh6wt`(main `1559d35` 기준). [정책 대응표](policy-map.md) 2026-12-10 항목, [설계](../superpowers/specs/2026-12-10-mafra-press-design.md), [계획](../superpowers/plans/2026-12-10-mafra-press.md).
+- 확인된 것: `sale.foodnuri.go.kr` HTTPS는 웹 방화벽 차단(406·연결 끊김), 링크는 http만. 정책브리핑 보도자료 농식품부 1페이지 20건 = 12-05~12-09. 지난 1년 "할인지원" 검색 결과 제목으로 키워드를 대조했다.
+- 변경: `sources/mafra_press.json`(새 출처), `sources/_config.json`(`mss_press`·`mof_press` 사이), 생성물 `sources.yaml`·`frontend/src/source-policy.json`, `grocery_discounts.GOVERNMENT_SOURCES`, 테스트 `test_mafra_press.py`(실제 목록·검색 고정 자료 `tests/fixtures/mafra_press/`), `test_grocery_discounts.py`, `test_mss_press.py`(순서 기대값).
+- 실제 실행한 검사·결과: 새 테스트가 출처 정의 전에 실패함을 확인. 전체 단위 테스트 1349 통과(건너뜀 1). `source_registry check` ok. 실제 수집 `source_registry probe mafra_press`(요청 2회: robots·목록) 후보 0건(12-10 1페이지에 할인 제목 없음). 프런트 `npm test`·`typecheck`·`build` 통과. E2E는 화면 변경이 없어 돌리지 않았다.
+- 미검증: 정규 실행에서 할인 보도자료가 후보→조사→공개 게이트와 장보기 연결까지 가는지(다음 농식품부 할인 발표 때 확인).
+
 ## 2026-12-10 — 온누리 특별할인 사람 승인 문구 수정
 
 - 확인된 것: 12-10 03:48 공개본에 사람 승인 항목이 그대로 있고(표시 기한 12-23 17:14), 원문 재확인 첫 기준 저장(`body_status: checked`, `baseline`). 같은 날 공개 화면 점검(`ops_review`)이 조건의 "판매는 12월 10일 00시 30분부터 12월 31일 23시 30분까지"를 오해 소지로 지적했다.

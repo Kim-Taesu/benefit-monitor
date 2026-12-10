@@ -1,0 +1,79 @@
+{
+  "$schema": "../schema/source.schema.json",
+  "schema_version": 1,
+  "id": "mafra_press",
+  "name": "농림축산식품부 보도자료",
+  "status": "active",
+  "collect": {
+    "tier": "A",
+    "domains": [
+      "www.korea.kr"
+    ],
+    "routes": [
+      "https://www.korea.kr/"
+    ],
+    "feed_url": null,
+    "html_url": "https://www.korea.kr/briefing/pressReleaseList.do?repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98&repCode=A00008",
+    "article_path_pattern": "/briefing/pressReleaseView.do",
+    "keywords": [
+      "할인",
+      "농할",
+      "반값",
+      "세일",
+      "특별판매",
+      "상품권",
+      "쿠폰",
+      "환급",
+      "페이백",
+      "김장",
+      "성수품"
+    ],
+    "exclude_any": [
+      "세일즈"
+    ],
+    "allow_empty": true
+  },
+  "monitoring": {
+    "expect": "working"
+  },
+  "runbook": {
+    "checked_at": "2026-12-10",
+    "entry_urls": [
+      "https://www.korea.kr/briefing/pressReleaseList.do?repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98&repCode=A00008"
+    ],
+    "access": {
+      "robots": "allowed",
+      "rendering": "server_html",
+      "detail_access": "get",
+      "conditions_in": "unknown"
+    },
+    "extraction": [
+      "정책브리핑 보도자료 목록을 농림축산식품부(repCode A00008)로 거른 1페이지의 /briefing/pressReleaseView.do 링크에서 <strong> 제목만 읽어 키워드로 거른다.",
+      "목록 링크의 검색 상태(pageIndex·repCodeType·repCode·startDate·endDate·srchWord·period)는 html.py가 지우고 newsId만 남긴다.",
+      "1페이지 20건이 2026-12-05~12-09(5일) 분량이었다(2026-12-10 실측). 하루 한 번 1페이지만 읽어도 농식품부 보도자료를 빠뜨리지 않는다.",
+      "본문은 보도자료 상세의 첫 .hwpx 첨부에서 읽는다(#118, collectors/body.py)."
+    ],
+    "pitfalls": [
+      "농축산물 할인지원 사이트(sale.foodnuri.go.kr)는 HTTPS 요청을 웹 방화벽이 막고(브라우저 UA 406, 프로젝트 UA 연결 끊김) 농식품정보누리의 링크도 http://뿐이다(2026-12-10). TLS 필수·우회 금지라 쓰지 않는다.",
+      "농식품정보누리(www.foodnuri.go.kr) 알뜰장보기·공지사항 게시판에는 할인지원 공고가 없다(2026-12-10). robots.txt는 HTTP 홈으로 307을 준다.",
+      "할인 발표 제목에 '할인'이 없는 경우가 있다. 2026 김장 할인(640억)은 '김장대책(640억원) 시행', 추석 할인은 '추석 성수품 공급 안정'이었다. 그래서 김장·성수품을 키워드에 넣었다.",
+      "지원·모집·신청·무료는 거의 모든 농식품부 보도자료에 걸려 넣지 않았다."
+    ],
+    "manual_check": [
+      "python3 -m benefit_monitor.source_registry probe mafra_press"
+    ],
+    "on_failure": [
+      "robots 403·서버 오류·TLS 오류는 실패로 기록하고 우회하지 않는다(robots 404만 허용).",
+      "\"No matching official articles\"는 allow_empty라 링크가 하나도 없을 때만 난다. 목록 구조나 repCode 값이 바뀐 것이므로 목록 HTML을 저장해 링크·부처 코드(농림축산식품부 값)를 다시 확인한다."
+    ],
+    "code": [
+      "benefit_monitor/collectors/html.py"
+    ],
+    "history": [
+      {
+        "date": "2026-12-10",
+        "note": "추가. 사용자 승인(\"1번으로 진행해줘\"): 정부 농축산물 할인행사를 놓치지 않도록 정책브리핑 보도자료 목록(농식품부로 거름)을 하루 한 번 읽고 장보기 할인 연결 출처에 더한다."
+      }
+    ]
+  }
+}

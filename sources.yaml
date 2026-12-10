@@ -1009,6 +1009,37 @@
       "allow_empty": true
     },
     {
+      "id": "mafra_press",
+      "name": "농림축산식품부 보도자료",
+      "tier": "A",
+      "domains": [
+        "www.korea.kr"
+      ],
+      "routes": [
+        "https://www.korea.kr/"
+      ],
+      "feed_url": null,
+      "html_url": "https://www.korea.kr/briefing/pressReleaseList.do?repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98&repCode=A00008",
+      "article_path_pattern": "/briefing/pressReleaseView.do",
+      "keywords": [
+        "할인",
+        "농할",
+        "반값",
+        "세일",
+        "특별판매",
+        "상품권",
+        "쿠폰",
+        "환급",
+        "페이백",
+        "김장",
+        "성수품"
+      ],
+      "exclude_any": [
+        "세일즈"
+      ],
+      "allow_empty": true
+    },
+    {
       "id": "mof_press",
       "name": "해양수산부 보도자료",
       "tier": "A",
