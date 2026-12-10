@@ -1,89 +1,10 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-10T03:31:03.481207+09:00",
+  "fetched_at": "2026-12-11T03:31:05.802239+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
-    {
-      "id": "2026950101",
-      "name": "에르노 플레이스 위례",
-      "area": "경기",
-      "kind": "officetel",
-      "supply": "오피스텔·도시형 등",
-      "steps": [
-        {
-          "label": "청약 접수",
-          "start": "2026-12-09",
-          "end": "2026-12-10"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-10T03:31:03.481207+09:00",
-      "district": "성남시 수정구",
-      "units": 142,
-      "area_min": 84.73,
-      "area_max": 84.97,
-      "price_min": 132200,
-      "price_max": 139100,
-      "move_in": "2030-01",
-      "regulation": [],
-      "announce": "2026-12-15",
-      "contract_start": "2026-12-16",
-      "contract_end": "2026-12-17",
-      "notice_date": "2026-12-03",
-      "types": [
-        {
-          "label": "84OA",
-          "area": 84.73,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 132200,
-          "trade": null
-        },
-        {
-          "label": "84",
-          "area": 84.73,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "84OB",
-          "area": 84.97,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 132500,
-          "trade": null
-        },
-        {
-          "label": "84OPA",
-          "area": 84.95,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 139100,
-          "trade": null
-        },
-        {
-          "label": "84OPB",
-          "area": 84.93,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 139100,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950101&pblancNo=2026950101&atchmnflSeqNo=2042235&atchmnflSn=3",
-      "trade_status": "checked"
-    },
     {
       "id": "2026950102",
       "name": "왕십리역 어반홈스 A동",
@@ -170,117 +91,6 @@
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950102&pblancNo=2026950102&atchmnflSeqNo=2036010&atchmnflSn=3",
-      "trade_status": "checked"
-    },
-    {
-      "id": "2026000612",
-      "name": "용인반도체클러스터 동일하이빌 파크밸리 2단지(D1-2블록)",
-      "area": "경기",
-      "kind": "apt",
-      "supply": "아파트 분양",
-      "steps": [
-        {
-          "label": "특별공급",
-          "start": "2026-12-07",
-          "end": "2026-12-08"
-        },
-        {
-          "label": "1순위",
-          "start": "2026-12-09",
-          "end": "2026-12-09"
-        },
-        {
-          "label": "2순위",
-          "start": "2026-12-10",
-          "end": "2026-12-10"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000612&pblancNo=2026000612",
-      "detail": "checked",
-      "checked_at": "2026-12-09T03:31:01.168838+09:00",
-      "district": "용인시 처인구",
-      "units": 661,
-      "area_min": 59.9,
-      "area_max": 84.76,
-      "price_min": 43200,
-      "price_max": 56800,
-      "move_in": "2029-05",
-      "regulation": [
-        "분양가상한제"
-      ],
-      "announce": "2026-12-16",
-      "contract_start": "2026-12-28",
-      "contract_end": "2026-12-30",
-      "notice_date": "2026-11-27",
-      "types": [
-        {
-          "label": "59A",
-          "area": 59.94,
-          "pyeong": 24,
-          "general": 36,
-          "special": 214,
-          "price": 44300,
-          "trade": null
-        },
-        {
-          "label": "59B",
-          "area": 59.9,
-          "pyeong": 24,
-          "general": 16,
-          "special": 103,
-          "price": 43200,
-          "trade": null
-        },
-        {
-          "label": "71B",
-          "area": 71.82,
-          "pyeong": 28,
-          "general": 14,
-          "special": 102,
-          "price": 49500,
-          "trade": null
-        },
-        {
-          "label": "84A",
-          "area": 84.76,
-          "pyeong": 34,
-          "general": 23,
-          "special": 153,
-          "price": 56800,
-          "trade": null
-        }
-      ],
-      "special_kinds": [
-        {
-          "name": "이전기관",
-          "count": 134
-        },
-        {
-          "name": "생애최초",
-          "count": 114
-        },
-        {
-          "name": "신혼부부",
-          "count": 101
-        },
-        {
-          "name": "다자녀가구",
-          "count": 67
-        },
-        {
-          "name": "신생아",
-          "count": 67
-        },
-        {
-          "name": "기관추천",
-          "count": 67
-        },
-        {
-          "name": "노부모부양",
-          "count": 22
-        }
-      ],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000612&pblancNo=2026000612&atchmnflSeqNo=2037190&atchmnflSn=3",
       "trade_status": "checked"
     },
     {
@@ -874,7 +684,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-08T03:31:00.949158+09:00",
+      "checked_at": "2026-12-11T03:31:05.802239+09:00",
       "district": "평택시",
       "units": 5,
       "area_min": 111.59,
@@ -960,6 +770,215 @@
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910314&pblancNo=2026910314&atchmnflSeqNo=2050198&atchmnflSn=2",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026000610",
+      "name": "남한산성입구역 한신더휴 아르크엘",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "label": "1순위",
+          "start": "2026-12-22",
+          "end": "2026-12-23"
+        },
+        {
+          "label": "2순위",
+          "start": "2026-12-24",
+          "end": "2026-12-24"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000610&pblancNo=2026000610",
+      "detail": "checked",
+      "checked_at": "2026-12-11T03:31:05.802239+09:00",
+      "district": "성남시 중원구",
+      "units": 140,
+      "area_min": 15.99,
+      "area_max": 104.99,
+      "price_min": 19540,
+      "price_max": 149330,
+      "move_in": "2030-05",
+      "regulation": [
+        "투기과열지구",
+        "청약과열지역"
+      ],
+      "announce": "2026-12-31",
+      "contract_start": "2027-01-12",
+      "contract_end": "2027-01-14",
+      "notice_date": "2026-12-11",
+      "types": [
+        {
+          "label": "15",
+          "area": 15.99,
+          "pyeong": 6,
+          "general": 1,
+          "special": 0,
+          "price": 19540,
+          "trade": null
+        },
+        {
+          "label": "59",
+          "area": 59.99,
+          "pyeong": 24,
+          "general": 11,
+          "special": 10,
+          "price": 116310,
+          "trade": null
+        },
+        {
+          "label": "75A",
+          "area": 75.99,
+          "pyeong": 31,
+          "general": 8,
+          "special": 9,
+          "price": 129270,
+          "trade": null
+        },
+        {
+          "label": "75B",
+          "area": 75.99,
+          "pyeong": 30,
+          "general": 18,
+          "special": 22,
+          "price": 126700,
+          "trade": null
+        },
+        {
+          "label": "84A",
+          "area": 84.99,
+          "pyeong": 34,
+          "general": 2,
+          "special": 5,
+          "price": 138360,
+          "trade": null
+        },
+        {
+          "label": "84B",
+          "area": 84.99,
+          "pyeong": 34,
+          "general": 18,
+          "special": 20,
+          "price": 140380,
+          "trade": null
+        },
+        {
+          "label": "104",
+          "area": 104.99,
+          "pyeong": 42,
+          "general": 14,
+          "special": 2,
+          "price": 149330,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "신혼부부",
+          "count": 18
+        },
+        {
+          "name": "다자녀가구",
+          "count": 14
+        },
+        {
+          "name": "신생아",
+          "count": 12
+        },
+        {
+          "name": "기관추천",
+          "count": 12
+        },
+        {
+          "name": "생애최초",
+          "count": 8
+        },
+        {
+          "name": "노부모부양",
+          "count": 4
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000610&pblancNo=2026000610&atchmnflSeqNo=2039029&atchmnflSn=3",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026000635",
+      "name": "시흥 은계 에피트(조합원 취소분)(2회차)",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "1순위",
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "label": "2순위",
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000635&pblancNo=2026000635",
+      "detail": "checked",
+      "checked_at": "2026-12-11T03:31:05.802239+09:00",
+      "district": "시흥시",
+      "units": 3,
+      "area_min": 39.16,
+      "area_max": 59.01,
+      "price_min": 30977,
+      "price_max": 44600,
+      "move_in": "2027-01",
+      "regulation": [],
+      "announce": "2026-12-29",
+      "contract_start": "2027-01-09",
+      "contract_end": "2027-01-11",
+      "notice_date": "2026-12-11",
+      "types": [
+        {
+          "label": "39",
+          "area": 39.16,
+          "pyeong": 16,
+          "general": 1,
+          "special": 0,
+          "price": 30977,
+          "trade": {
+            "amount": 28000,
+            "month": "2026-11",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "48",
+          "area": 48.82,
+          "pyeong": 20,
+          "general": 1,
+          "special": 0,
+          "price": 36500,
+          "trade": null
+        },
+        {
+          "label": "59B",
+          "area": 59.01,
+          "pyeong": 25,
+          "general": 1,
+          "special": 0,
+          "price": 44600,
+          "trade": {
+            "amount": 41000,
+            "month": "2026-11",
+            "kind": "입주권"
+          }
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000635&pblancNo=2026000635&atchmnflSeqNo=2048067&atchmnflSn=5",
       "trade_status": "checked"
     }
   ]
