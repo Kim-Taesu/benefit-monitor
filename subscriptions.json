@@ -1,141 +1,10 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-11T03:31:05.802239+09:00",
+  "fetched_at": "2026-12-12T03:31:01.358996+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
-    {
-      "id": "2026950102",
-      "name": "왕십리역 어반홈스 A동",
-      "area": "서울",
-      "kind": "officetel",
-      "supply": "오피스텔·도시형 등",
-      "steps": [
-        {
-          "label": "청약 접수",
-          "start": "2026-12-09",
-          "end": "2026-12-15"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-10T03:31:03.481207+09:00",
-      "district": "성동구",
-      "units": 17,
-      "area_min": 32.84,
-      "area_max": 38.04,
-      "price_min": 57018,
-      "price_max": 59520,
-      "move_in": "2026-12",
-      "regulation": [],
-      "announce": "2026-12-18",
-      "contract_start": "2026-12-19",
-      "contract_end": "2026-12-24",
-      "notice_date": "2026-12-04",
-      "types": [
-        {
-          "label": "32E",
-          "area": 32.84,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 57018,
-          "trade": null
-        },
-        {
-          "label": "35A",
-          "area": 35.83,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 59520,
-          "trade": null
-        },
-        {
-          "label": "36C",
-          "area": 36.25,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 59312,
-          "trade": null
-        },
-        {
-          "label": "37B",
-          "area": 37.05,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 59520,
-          "trade": null
-        },
-        {
-          "label": "37F",
-          "area": 37.26,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 58478,
-          "trade": null
-        },
-        {
-          "label": "38D",
-          "area": 38.04,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": 58999,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950102&pblancNo=2026950102&atchmnflSeqNo=2036010&atchmnflSn=3",
-      "trade_status": "checked"
-    },
-    {
-      "id": "2026940269",
-      "name": "풍무역세권 수자인 그라센트 2차(6차)",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "임의공급",
-      "steps": [
-        {
-          "label": "임의공급 접수",
-          "start": "2026-12-11",
-          "end": "2026-12-15"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-09T03:31:01.168838+09:00",
-      "district": "김포시",
-      "units": 6,
-      "area_min": 105.21,
-      "area_max": 105.21,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2029-01",
-      "regulation": [],
-      "announce": "2026-12-18",
-      "contract_start": "2026-12-19",
-      "contract_end": "2026-12-19",
-      "notice_date": "2026-12-09",
-      "types": [
-        {
-          "label": "105",
-          "area": 105.21,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026940269&pblancNo=2026940269&atchmnflSeqNo=2039992&atchmnflSn=4",
-      "trade_status": "checked"
-    },
     {
       "id": "2026940273",
       "name": "서울대벤처타운역 푸르지오",
@@ -311,6 +180,94 @@
       "trade_status": "checked"
     },
     {
+      "id": "2026950102",
+      "name": "왕십리역 어반홈스 A동",
+      "area": "서울",
+      "kind": "officetel",
+      "supply": "오피스텔·도시형 등",
+      "steps": [
+        {
+          "label": "청약 접수",
+          "start": "2026-12-09",
+          "end": "2026-12-15"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-10T03:31:03.481207+09:00",
+      "district": "성동구",
+      "units": 17,
+      "area_min": 32.84,
+      "area_max": 38.04,
+      "price_min": 57018,
+      "price_max": 59520,
+      "move_in": "2026-12",
+      "regulation": [],
+      "announce": "2026-12-18",
+      "contract_start": "2026-12-19",
+      "contract_end": "2026-12-24",
+      "notice_date": "2026-12-04",
+      "types": [
+        {
+          "label": "32E",
+          "area": 32.84,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 57018,
+          "trade": null
+        },
+        {
+          "label": "35A",
+          "area": 35.83,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 59520,
+          "trade": null
+        },
+        {
+          "label": "36C",
+          "area": 36.25,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 59312,
+          "trade": null
+        },
+        {
+          "label": "37B",
+          "area": 37.05,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 59520,
+          "trade": null
+        },
+        {
+          "label": "37F",
+          "area": 37.26,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 58478,
+          "trade": null
+        },
+        {
+          "label": "38D",
+          "area": 38.04,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": 58999,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950102&pblancNo=2026950102&atchmnflSeqNo=2036010&atchmnflSn=3",
+      "trade_status": "checked"
+    },
+    {
       "id": "2026000619",
       "name": "용인 양지 서희스타힐스 하이뷰(조합원취소분)(2회차)",
       "area": "경기",
@@ -352,8 +309,8 @@
           "special": 0,
           "price": 43100,
           "trade": {
-            "amount": 37896,
-            "month": "2026-08",
+            "amount": 44050,
+            "month": "2026-11",
             "kind": "분양권"
           }
         },
@@ -414,7 +371,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000595&pblancNo=2026000595",
       "detail": "checked",
-      "checked_at": "2026-12-09T03:31:01.168838+09:00",
+      "checked_at": "2026-12-12T03:31:01.358996+09:00",
       "district": "용인시 처인구",
       "units": 564,
       "area_min": 59.98,
@@ -516,7 +473,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000618&pblancNo=2026000618",
       "detail": "checked",
-      "checked_at": "2026-12-09T03:31:01.168838+09:00",
+      "checked_at": "2026-12-12T03:31:01.358996+09:00",
       "district": "의왕시",
       "units": 16,
       "area_min": 49.99,
@@ -614,7 +571,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-09T03:31:01.168838+09:00",
+      "checked_at": "2026-12-12T03:31:01.358996+09:00",
       "district": "용인시 기흥구",
       "units": 21,
       "area_min": 59.97,
@@ -710,6 +667,49 @@
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910320&pblancNo=2026910320&atchmnflSeqNo=2049992&atchmnflSn=5",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026940269",
+      "name": "풍무역세권 수자인 그라센트 2차(6차)",
+      "area": "경기",
+      "kind": "remain",
+      "supply": "임의공급",
+      "steps": [
+        {
+          "label": "임의공급 접수",
+          "start": "2026-12-11",
+          "end": "2026-12-15"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-12T03:31:01.358996+09:00",
+      "district": "김포시",
+      "units": 6,
+      "area_min": 105.21,
+      "area_max": 105.21,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2029-01",
+      "regulation": [],
+      "announce": "2026-12-18",
+      "contract_start": "2026-12-19",
+      "contract_end": "2026-12-19",
+      "notice_date": "2026-12-09",
+      "types": [
+        {
+          "label": "105",
+          "area": 105.21,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026940269&pblancNo=2026940269&atchmnflSeqNo=2039992&atchmnflSn=4",
       "trade_status": "checked"
     },
     {
