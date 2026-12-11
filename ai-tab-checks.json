@@ -2,6 +2,11 @@
   "schema_version": 1,
   "notices": [
     {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586355&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "건강주치의사업 기간제근로자 1차 서류전형 합격자 발표 및 2차 면접심사 안내 공고",
+      "reason": "result"
+    },
+    {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586087&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "2027년 성북구보건소 농식품바우처사업 기간제 영양사 채용 공고",
       "reason": "recruitment"
@@ -44,11 +49,6 @@
     {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585776&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "청년마음건강센터 기간제근로자 1차 서류전형 합격자 발표 및 2차 면접심사 안내 공고",
-      "reason": "result"
-    },
-    {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585763&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "성북구보건소 AI IoT기반 어르신 건강관리사업 기간제 근로자 채용 서류전형 합격자발표 및 면접시험 안내",
       "reason": "result"
     },
     {
@@ -112,6 +112,11 @@
       "reason": "recruitment"
     },
     {
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413196",
+      "title": "2027년 건강돌봄센터 기간제근로자 채용공고",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413178",
       "title": "서초구보건소 모자보건팀 기간제근로자 채용 최종합격자 공고",
       "reason": "result"
@@ -144,16 +149,6 @@
     {
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413034",
       "title": "2027년 건강서비스팀 기간제근로자 채용공고(영양사,치위생사,운동사,사회복지사)",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=412933",
-      "title": "서초구보건소 만성질환관리팀 기간제근로자 채용 최종 합격자 공고",
-      "reason": "result"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=412890",
-      "title": "2027년 서초보건지소 기간제근로자(운동사) 채용 공고",
       "reason": "recruitment"
     },
     {
