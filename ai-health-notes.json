@@ -1,254 +1,254 @@
 [
   {
-    "district": "광진구",
     "sentence": "만 20세~69세 광진구민이면 혈압·혈당·콜레스테롤·허리둘레 등 대사증후군 검진을 본인부담금 없이 받을 수 있어요. 평일 09:00~17:00에 사전예약 후 받아보세요.",
     "url": "https://www.gwangjin.go.kr/health/main/contents.do?menuNo=300047",
     "text_sha": "8d33888bd57616f5a0e665b98dc841718dca3b156534e8c1d3c2af133b921e00",
-    "generated_at": "2026-11-26T03:47:12.684931+09:00"
+    "generated_at": "2026-11-26T03:47:12.684931+09:00",
+    "district": "광진구"
   },
   {
-    "district": "광진구",
     "sentence": "광진구민 또는 직장인 중 흡연자라면 평일 09:00~17:00에 금연 클리닉에서 맞춤 상담과 니코틴 패치 등 보조제 지원을 받을 수 있어요. 등록 후 금연서약과 니코틴 의존도 평가부터 시작해 보세요.",
     "url": "https://www.gwangjin.go.kr/health/main/contents.do?menuNo=300071",
     "text_sha": "c526eccabff89ac7b0d3cc647aa3c472d47507de465c93304ee4f0069499245a",
-    "generated_at": "2026-11-26T03:47:12.684931+09:00"
+    "generated_at": "2026-11-26T03:47:12.684931+09:00",
+    "district": "광진구"
   },
   {
-    "district": "광진구",
     "sentence": "광진구민 중 임신을 준비하는 20~49세 남녀는 가임력 검사비를 여성 최대 13만원, 남성 최대 5만원까지 지원받을 수 있어요. 예산 소진 시 조기 마감될 수 있으니 모자건강센터(02-450-1583)에 전화로 확인하세요.",
     "url": "https://www.gwangjin.go.kr/health/main/contents.do?menuNo=300339",
     "text_sha": "bec652b8307cb7728718df135ef122b451dd72ccc7c3de79063a0210d56b1b18",
-    "generated_at": "2026-12-10T03:48:28.639797+09:00"
+    "generated_at": "2026-12-10T03:48:28.639797+09:00",
+    "district": "광진구"
   },
   {
-    "district": "동대문구",
     "sentence": "2주 이상 기침, 객담, 혈담이나 객혈 증상이 있으시면 보건소에 방문해 흉부엑스선 검사와 객담검사를 무료로 받아보세요. 문의는 감염병진료실 02-2127-5453, 5272로 해 보세요.",
     "url": "https://www.ddm.go.kr/health/contents.do?key=1208",
     "text_sha": "93da7188cfbb82f5e50a707804081ab3f97cc385be8cf05d6511113c0d0744fe",
-    "generated_at": "2026-12-05T03:47:26.762725+09:00"
+    "generated_at": "2026-12-05T03:47:26.762725+09:00",
+    "district": "동대문구"
   },
   {
-    "district": "동대문구",
-    "sentence": "동대문구에 주민등록된 19~39세 1인 가구 청년이면 기초검사, 흉부촬영, 혈액·소변검사 등을 무료(연 1회)로 받을 수 있어요. 평일 09:00~11:00에 예약 없이 검사 전일 22시부터 금식하고 방문해서 받아보세요.",
+    "sentence": "동대문구에 주민등록된 19~39세 1인 가구 청년이면 기초검사, 흉부촬영, 혈액·소변검사 등을 연 1회 무료로 받을 수 있어요. 평일 09:00~11:00에 예약 없이 검사 전일 22시부터 금식하고 방문해 보세요.",
     "url": "https://www.ddm.go.kr/health/contents.do?key=3842",
     "text_sha": "1ee94e9a264f18d2d75452d4ee9737977f4d47d5f17eec06812a905a9dbc314b",
-    "generated_at": "2026-11-27T03:47:41.782746+09:00"
+    "generated_at": "2026-12-12T03:47:06.895485+09:00",
+    "district": "동대문구"
   },
   {
-    "district": "동대문구",
     "sentence": "20~69세 지역주민이면 혈압, 혈당, 중성지방, 허리둘레 등 대사증후군 검진과 상담을 무료로 받을 수 있어요. 평일 09:00~18:00에 사전예약 후 검사 전 최소 10시간 이상 금식하고 받아보세요.",
     "url": "https://www.ddm.go.kr/health/contents.do?key=1249",
     "text_sha": "e5ba2347dcb3e69a26d26bdd7922df5601a0987c62075bd01eb1a9d23a1f64a5",
-    "generated_at": "2026-12-04T02:33:36.895988+09:00"
+    "generated_at": "2026-12-04T02:33:36.895988+09:00",
+    "district": "동대문구"
   },
   {
-    "district": "성북구",
     "sentence": "만 20~69세 성인이면 혈압·혈당·중성지방 등을 검진료 무료로 받을 수 있어요. 월~금 09:00~18:00에 사전예약 후 검사 전 10시간 금식하고 오전 중에 방문해 보세요.",
     "url": "https://www.sb.go.kr/bogunso/contents.do?key=223",
     "text_sha": "d8d2402cfdc8928a4373610e36f51f3b94ddacb00ef6e58eb2a5a2479da3342b",
-    "generated_at": "2026-12-10T03:48:28.639797+09:00"
+    "generated_at": "2026-12-10T03:48:28.639797+09:00",
+    "district": "성북구"
   },
   {
-    "district": "성북구",
     "sentence": "20~49세 남녀는 난소기능검사·부인과 초음파 또는 정액검사를 받고 여성 최대 13만원, 남성 최대 5만원까지 지원받을 수 있어요. 신청일로부터 3개월 이내 검사를 받아야 하니 e보건소나 보건소에서 일정을 먼저 확인하세요.",
     "url": "https://www.sb.go.kr/bogunso/contents.do?key=6742",
     "text_sha": "23b7922e54e56bc3f42e07b8e68a26812ea60c367f79d8c0b2edca2728ee446a",
-    "generated_at": "2026-11-27T03:47:41.782746+09:00"
+    "generated_at": "2026-11-27T03:47:41.782746+09:00",
+    "district": "성북구"
   },
   {
-    "district": "성북구",
-    "sentence": "결혼 예정이거나 둘째·셋째를 준비하는 성북구민 부부라면 신혼부부 건강검진을 받아보세요. 금요일 오후와 공휴일은 검사가 없으니 전화로 확인하세요.",
+    "sentence": "성북구에 주소를 둔 임신을 준비하는 부부라면 풍진항체, B형간염, 일반혈액검사 등 임신 전 건강검진을 받을 수 있어요. 검진 전 8시간 이상 금식하고 평일 오전 9시~11시 또는 오후 1~4시에 보건소 1층 모자보건실을 방문해 보세요.",
     "url": "https://www.sb.go.kr/bogunso/contents.do?key=230",
     "text_sha": "add3307ceb9c19e95d0d4743b9f38e014357484ca3ea969422e5d943c212ee06",
-    "generated_at": "2026-11-12T07:16:58.367100+09:00"
+    "generated_at": "2026-12-12T03:47:06.895485+09:00",
+    "district": "성북구"
   },
   {
-    "district": "노원구",
     "sentence": "허리둘레, 혈압, 공복혈당, 중성지방, HDL 콜레스테롤을 검사하고 상담받을 수 있어요. 노원구 보건소 건강관리센터에서 검사받아 보세요.",
     "url": "https://www.nowon.kr/health/healthIncrz/healthIncrz3/healthIncrz3_02.jsp",
     "text_sha": "59315a2e18428c06644ee6df600efe59e56c61678a96bd8f90e20fb777b746c0",
-    "generated_at": "2026-11-12T07:16:58.367100+09:00"
+    "generated_at": "2026-11-12T07:16:58.367100+09:00",
+    "district": "노원구"
   },
   {
-    "district": "노원구",
-    "sentence": "노원구에 거주하는 만 19~39세 1인 가구 청년이면 무료로 건강검진을 받을 수 있어요. 평일 오전 9시부터 11시까지 진단검사실을 방문하고, 1인 가구를 증명할 수 있는 등본을 챙겨 받아보세요.",
+    "sentence": "노원구에 거주하는 만 19~39세 1인 가구 청년이면 혈액검사, 흉부방사선, 소변검사 등을 무료로 받을 수 있어요. 평일 오전 9시~11시에 방문하며 검사 전날 10시 이후 금식하고, 1인 가구 증명 서류를 챙겨 받아보세요.",
     "url": "https://www.nowon.kr/health/clnic/clnic3/clnic3_05.jsp",
     "text_sha": "46de95fc6243d40862200030e56e4cb02dd1184833bc21728c6ccce8c8561c92",
-    "generated_at": "2026-11-27T03:47:41.782746+09:00"
+    "generated_at": "2026-12-12T03:47:06.895485+09:00",
+    "district": "노원구"
   },
   {
-    "district": "서대문구",
-    "sentence": "서대문구 주민으로 2025년 1월 1일 이후 생식세포를 동결·보존한 영구 불임 예상자는 본인부담금의 50%를 여성 최대 200만원, 남성 최대 30만원까지 지원받을 수 있어요. 신청은 채취일로부터 6개월 이내이니 전화로 확인하세요.",
+    "sentence": "의학적 사유로 영구 불임이 예상되는 서대문구 주민은 난자·정자 동결 비용의 본인부담금 50%를 여성 최대 200만원, 남성 최대 30만원까지 지원받을 수 있어요. 생식세포 채취일로부터 6개월 이내에 신청해야 하니 02-330-1473로 확인하세요.",
     "url": "https://www.sdm.go.kr/health/contents/healthbiz/maternal/prebabysup",
     "text_sha": "dbed0a779994ea39c47d164fe920ede438a3a01cd40ecc11c859c13bee0e04d5",
-    "generated_at": "2026-11-27T03:47:41.782746+09:00"
+    "generated_at": "2026-12-12T03:47:06.895485+09:00",
+    "district": "서대문구"
   },
   {
-    "district": "강서구",
     "sentence": "만 20~69세 관내 구민과 근로자라면 혈압·허리둘레·공복혈당·콜레스테롤 등을 무료로 검진받을 수 있어요. 평일 09:00~11:30에 사전예약 후 10시간 공복으로 방문해 보세요.",
     "url": "https://www.gangseo.seoul.kr/health/ht020103",
     "text_sha": "253bdcc89a33d60adeac6fa63b622f1534bff34cc15ab1e9cd05794eaa65666c",
-    "generated_at": "2026-11-28T03:47:52.431390+09:00"
+    "generated_at": "2026-11-28T03:47:52.431390+09:00",
+    "district": "강서구"
   },
   {
-    "district": "강서구",
     "sentence": "20~49세 서울시 거주 남녀라면 난소기능검사와 부인과 초음파(여성 13만원), 정액검사(남성 5만원) 등 임신 사전건강검사비를 지원받을 수 있어요. e보건소에서 온라인으로 신청하고 검사의뢰서를 받아 검사해 보세요.",
     "url": "https://www.gangseo.seoul.kr/health/ht020231",
     "text_sha": "ecdd95905c913fba66be60fac971c5f2c6ad9a611d8190c8a199c5c6d8b4eac3",
-    "generated_at": "2026-12-03T04:27:05.586662+09:00"
+    "generated_at": "2026-12-03T04:27:05.586662+09:00",
+    "district": "강서구"
   },
   {
-    "district": "구로구",
     "sentence": "호흡기 증상이 2주 이상 이어진 분은 구로구보건소 1층 결핵실에서 흉부X선검사와 객담검사를 연중 받아보세요.",
     "url": "https://www.guro.go.kr/health/contents.do?key=1319",
     "text_sha": "d72a0e42e1a1c2c67e900453e39e97442cff3aaa9c43f1f5bf1db94ff4a41317",
-    "generated_at": "2026-11-13T06:59:41.852286+09:00"
+    "generated_at": "2026-11-13T06:59:41.852286+09:00",
+    "district": "구로구"
   },
   {
-    "district": "구로구",
     "sentence": "만 20~69세 구로구민이나 구로직장인이면 공복혈당, 중성지방, 혈압, 허리둘레 등 대사증후군 검사를 무료로 받을 수 있어요. 평일 09:00~18:00에 사전예약 후 전날 저녁 10시부터 금식하고 받아보세요.",
     "url": "https://www.guro.go.kr/health/contents.do?key=1392",
     "text_sha": "9a8e3c9adf40f15bb2d15f288cad1d7508af7a25e208841a45cc20e9aa6c4b53",
-    "generated_at": "2026-11-28T03:47:52.431390+09:00"
+    "generated_at": "2026-11-28T03:47:52.431390+09:00",
+    "district": "구로구"
   },
   {
-    "district": "구로구",
     "sentence": "관내 만 20~49세 남녀는 난소기능검사나 정액검사 등을 지원받을 수 있어요. 여성은 최대 13만원, 남성은 최대 5만원이며 검진 전 e보건소에서 사전신청하고 참여의료기관에서 받아보세요.",
     "url": "https://www.guro.go.kr/health/contents.do?key=1320",
     "text_sha": "01e4eea538b264eb6556399e1f85523a54d1271fee9545efde52db0024b79bc5",
-    "generated_at": "2026-11-28T03:47:52.431390+09:00"
+    "generated_at": "2026-11-28T03:47:52.431390+09:00",
+    "district": "구로구"
   },
   {
-    "district": "금천구",
     "sentence": "호흡기 증상이 2주 이상 있거나 결핵환자와 가까이 지냈다면 무료로 X-ray 결핵검진을 받을 수 있어요. 평일 9:00~18:00(점심 12:00~13:00 제외)에 2층 금천감염병예방관리센터에서 접수하고 신분증을 챙겨 받아보세요.",
     "url": "https://www.geumcheon.go.kr/health/contents.do?key=1455",
     "text_sha": "836bba62ed03c35ece93e7ba6ec9b9ee0dc628c8dcd0e803f584f67c5b355bb4",
-    "generated_at": "2026-11-28T03:47:52.431390+09:00"
+    "generated_at": "2026-11-28T03:47:52.431390+09:00",
+    "district": "금천구"
   },
   {
-    "district": "금천구",
     "sentence": "만 20세~69세 금천구민과 관내 직장인이면 허리둘레·혈압·혈액검사로 대사증후군 검사를 무료로 받을 수 있어요. 월~금 09:00~17:00에 운영하니 검사 전날 밤 10시 이후 금식하고 예약해 보세요.",
     "url": "https://www.geumcheon.go.kr/health/contents.do?key=1481",
     "text_sha": "5f02bebc013dc5dcc6b8512325aee3d3fc5726e5462c2e495a4b9a28e2bb16ef",
-    "generated_at": "2026-11-29T03:46:54.151136+09:00"
+    "generated_at": "2026-11-29T03:46:54.151136+09:00",
+    "district": "금천구"
   },
   {
-    "district": "금천구",
     "sentence": "금천구민 예비부부나 임신 준비 중인 부부라면 혈액검사 등 예비부부 건강검진을 무료로 받을 수 있어요. 8시간 이상 금식하고 평일 오전 9시~11시에 금천구보건소 금천아이맘건강센터로 방문해 받아보세요.",
     "url": "https://www.geumcheon.go.kr/health/contents.do?key=4620",
     "text_sha": "bb9076be48bca0c62e3a862aaec339186d587eff1fd7563b7b1abd02391bcc59",
-    "generated_at": "2026-11-29T03:46:54.151136+09:00"
+    "generated_at": "2026-11-29T03:46:54.151136+09:00",
+    "district": "금천구"
   },
   {
-    "district": "금천구",
     "sentence": "서울시민 만 19세 이상이면 마음건강검진과 상담 비용을 총 3회까지 지원받을 수 있어요. 정신건강의학과 치료 중이거나 1년 이내 참여한 분은 제외되니 건강증진과(02-2627-2663)에 문의해 보세요.",
     "url": "https://www.geumcheon.go.kr/health/contents.do?key=4713",
     "text_sha": "1c0a5a978210442550f091d663a03b1b2312978c37ebd5f13846b445a7c056e6",
-    "generated_at": "2026-11-29T03:46:54.151136+09:00"
+    "generated_at": "2026-11-29T03:46:54.151136+09:00",
+    "district": "금천구"
   },
   {
-    "district": "영등포구",
     "sentence": "영등포구에 주민등록이 된 19~39세 1인가구 청년이면 연 1회 무료로 기본 건강검진을 받을 수 있어요. 평일 09:00~18:00(점심 12:00~13:00 제외)에 10시간 이상 공복 상태로 건강검진센터에 접수하고 신분증과 주민등록등본을 준비해 받아보세요.",
     "url": "https://www.ydp.go.kr/health/contents.do?key=6088",
     "text_sha": "223a75223cf55919e3da864a0b800a9ef878d7747cd7b18cea7a9816f0ce5718",
-    "generated_at": "2026-11-29T03:46:54.151136+09:00"
+    "generated_at": "2026-11-29T03:46:54.151136+09:00",
+    "district": "영등포구"
   },
   {
-    "district": "영등포구",
     "sentence": "영등포구민과 관내 직장인·학생이면 체성분 검사와 개인 맞춤 운동 상담을 무료로 받을 수 있어요. 평일 9:00~17:00에 전화나 카카오톡으로 예약한 뒤 신분증(직장인은 명함, 학생은 학생증)을 챙겨 방문해 보세요.",
     "url": "https://www.ydp.go.kr/health/contents.do?key=3474",
     "text_sha": "994afde14a9e0e8da908a46be1ef48ae29106393d04b10e440494fee477a3d7a",
-    "generated_at": "2026-11-29T03:46:54.151136+09:00"
+    "generated_at": "2026-11-29T03:46:54.151136+09:00",
+    "district": "영등포구"
   },
   {
-    "district": "영등포구",
     "sentence": "20~49세 남녀라면 결혼 여부와 상관없이 임신 사전건강관리 검사비를 지원받을 수 있어요. 여성은 최대 13만원, 남성은 최대 5만원이며, 사업 참여 의료기관 여부를 먼저 확인하고 공공보건포털 e보건소에서 신청해 보세요.",
     "url": "https://www.ydp.go.kr/health/contents.do?key=6073",
     "text_sha": "5c31a225522512fb8e59eefe6180c641ca1875c7ab2c9fa9fb6c33f6ebbb5efc",
-    "generated_at": "2026-11-29T03:46:54.151136+09:00"
+    "generated_at": "2026-11-29T03:46:54.151136+09:00",
+    "district": "영등포구"
   },
   {
-    "district": "관악구",
     "sentence": "만 20세~69세 관악구민과 관내 직장인이면 허리둘레·혈압·혈당·중성지방 등 대사증후군 검진을 무료로 받을 수 있어요. 평일 09:00~18:00에 2층 건강관리센터에서 사전예약 후 검사 전날 밤 10시 이후 금식하고 받아보세요.",
     "url": "https://www.gwanak.go.kr/site/health/04/10401070000002016051301.jsp",
     "text_sha": "6f9644b3f5969db95ad1a5915b8cda60a4f816142773a4cb7c21bde5c1b8e07b",
-    "generated_at": "2026-11-29T12:12:57.856675+09:00"
+    "generated_at": "2026-11-29T12:12:57.856675+09:00",
+    "district": "관악구"
   },
   {
-    "district": "관악구",
     "sentence": "20~49세 남녀 중 검사를 희망하면 여성은 난소기능검사와 부인과 초음파, 남성은 정액검사를 최대 13만원(여성), 5만원(남성) 한도로 지원받을 수 있어요. 관악구보건소 5층 모성실로 방문하거나 e보건소에서 신청해 보세요.",
     "url": "https://www.gwanak.go.kr/site/health/05/10502010600002024101710.jsp",
     "text_sha": "96e120b8292fd1a038105c84a78fc3e6af86238d11e58ae694acf174e5599c8f",
-    "generated_at": "2026-11-29T12:12:57.856675+09:00"
+    "generated_at": "2026-11-29T12:12:57.856675+09:00",
+    "district": "관악구"
   },
   {
-    "district": "강남구",
     "sentence": "만 20세∼만 69세 강남구민이면 혈압, 공복혈당, 중성지방, HDL-콜레스테롤, 허리둘레 검사를 무료로 받을 수 있어요. 사전예약이 필수이니 전화(02-3423-7233~5, 7283~7)로 예약해 보세요.",
     "url": "https://health.gangnam.go.kr/web/business/promotion/sub02.do",
     "text_sha": "9a753f51b99baa71d3b3d4d9990125aca3d80757a998eadbb2fa86aac9a16848",
-    "generated_at": "2026-11-29T12:12:57.856675+09:00"
+    "generated_at": "2026-11-29T12:12:57.856675+09:00",
+    "district": "강남구"
   },
   {
-    "district": "강남구",
     "sentence": "강남구 19세 이상 성인이면서 고혈압·당뇨·고지혈증 약을 처방받지 않았다면 모바일 헬스케어를 무료로 이용할 수 있어요. 강남구 보건소 3층 대사증후군센터로 02-3423-7284 또는 8735번에 전화해 예약해 보세요.",
     "url": "https://health.gangnam.go.kr/web/business/promotion/sub03.do",
     "text_sha": "e39c991dedc640d9bddc7248099dadf178ab4a6e9be645cf72661f62d9dd96cd",
-    "generated_at": "2026-11-29T12:12:57.856675+09:00"
+    "generated_at": "2026-11-29T12:12:57.856675+09:00",
+    "district": "강남구"
   },
   {
-    "district": "강남구",
     "sentence": "강남구민, 청소년, 강남구 내 직장인이면 강남구보건소 2층 금연클리닉에서 상담과 금연보조제 지원을 받을 수 있어요. 월~금 09:00~18:00(점심 12:00~13:00 제외)에 방문 또는 전화로 초회방문을 미리 예약해 보세요.",
     "url": "https://health.gangnam.go.kr/web/business/promotion/clinic/sub01.do",
     "text_sha": "1c90d3d461b8884a7f3b157d3bb5aab46572fd0892273a2d9d37218805a41251",
-    "generated_at": "2026-11-29T12:12:57.856675+09:00"
+    "generated_at": "2026-11-29T12:12:57.856675+09:00",
+    "district": "강남구"
   },
   {
-    "district": "강남구",
     "sentence": "강남구 관내 20-49세 남녀라면 난소기능검사·초음파 또는 정액검사를 지원금액 한도 내에서 받을 수 있어요. 여성은 최대 13만원, 남성은 최대 5만원까지 지원되니 e-보건소나 보건소 방문으로 신청해 보세요.",
     "url": "https://health.gangnam.go.kr/web/business/moja/sub01.do",
     "text_sha": "4add88896c07e8f4ed5b9f9c297aa2cb20bc4d832420a0682b475f425d2cdd2e",
-    "generated_at": "2026-11-29T12:12:57.856675+09:00"
+    "generated_at": "2026-11-29T12:12:57.856675+09:00",
+    "district": "강남구"
   },
   {
-    "district": "강서구",
     "sentence": "만 19세 이상으로 마음건강검진과 상담이 필요한 주민은 정신의료기관에서 최대 3회까지 지원을 받을 수 있어요. 방문 전 예약하고 신분증을 챙겨 받아보세요.",
     "url": "https://www.gangseo.seoul.kr/health/ht020303",
     "text_sha": "97e23caa88bd447cf8ed13df718580409f4d9a5774f424b80b85d7a798e038fe",
-    "generated_at": "2026-11-29T12:12:57.856675+09:00"
+    "generated_at": "2026-11-29T12:12:57.856675+09:00",
+    "district": "강서구"
   },
   {
-    "district": "송파구",
     "sentence": "만 20세~69세 구민이면 허리둘레·혈압·혈당·중성지방·HDL콜레스테롤 검진을 무료로 받을 수 있어요. 월~금 09:00~11:30에 송파구 보건소 1층 대사증후군관리센터에서 검사 전날 밤 10시부터 금식하고 받아보세요.",
     "url": "https://www.songpa.go.kr/ehealth/contents.do?key=4558",
     "text_sha": "34e2e6695c4ec71d3dbf0fbc97ca52d7ddfdab2b7ebd1793b7dfe1f9e947d17a",
-    "generated_at": "2026-11-30T03:47:07.332320+09:00"
+    "generated_at": "2026-11-30T03:47:07.332320+09:00",
+    "district": "송파구"
   },
   {
-    "district": "송파구",
     "sentence": "관내 금연을 희망하는 흡연자라면 송파구보건소 2층 금연클리닉에서 1:1 개별 상담과 니코틴 의존도 평가, 일산화탄소 측정 등을 받을 수 있어요. 사전 전화 예약 후 방문해 보세요.",
     "url": "https://www.songpa.go.kr/ehealth/contents.do?key=4549",
     "text_sha": "3666407e186ed451ab2c42c84623a5fa345e670a4bc2fa877df72afe626c55a0",
-    "generated_at": "2026-11-30T03:47:07.332320+09:00"
+    "generated_at": "2026-11-30T03:47:07.332320+09:00",
+    "district": "송파구"
   },
   {
-    "district": "송파구",
     "sentence": "만 19세 이상 서울시민이면 정신건강 상담과 선별검사를 총 8만원까지 지원받을 수 있어요. 참여 의료기관 중 원하는 곳에 전화로 예약한 뒤 방문해 보세요.",
     "url": "https://www.songpa.go.kr/ehealth/contents.do?key=6082",
     "text_sha": "d9aa1aa6d4dbd87136229ec0edb8c3133641afb70c0c8ace79b09fa187000671",
-    "generated_at": "2026-11-30T03:47:07.332320+09:00"
+    "generated_at": "2026-11-30T03:47:07.332320+09:00",
+    "district": "송파구"
   },
   {
-    "district": "강동구",
     "sentence": "만 19세 이상 강동구민이면 지정 정신의료기관에서 마음건강검진과 무료상담을 받을 수 있어요. 예산 소진 시까지만 지원되니 전화로 확인하고 \"마음건강검진 상담\"으로 예약해 보세요.",
     "url": "https://health.gangdong.go.kr/health/site/main/content/GD20060200",
     "text_sha": "5211a8d410352b80582c3322c9a8328925da3c6d740c41ae9967bf5e69e43286",
-    "generated_at": "2026-12-01T03:46:29.377125+09:00"
+    "generated_at": "2026-12-01T03:46:29.377125+09:00",
+    "district": "강동구"
   },
   {
-    "district": "강서구",
-    "sentence": "20세 이상 강서구민이나 관내 직장인이면 체력측정과 운동상담을 무료로 받을 수 있어요. 평일 오전 9시~11시 30분, 오후 1시~5시에 전화 예약 후 신분증이나 사원증을 챙겨 방문해 보세요.",
+    "sentence": "20세 이상 강서구민이나 관내 직장인이면 체력측정과 운동상담을 무료로 받을 수 있어요. 평일 오전 9시~11시 30분, 오후 1시~5시에 전화(02-2600-5912)로 사전 예약하고 받아보세요.",
     "url": "https://www.gangseo.seoul.kr/health/ht020101",
     "text_sha": "bf11d6fb59a5d07860c1229f6ec7a0d5ad0c31f6706026207d83876411ed9e39",
-    "generated_at": "2026-11-27T03:47:41.782746+09:00"
+    "generated_at": "2026-12-12T03:47:06.895485+09:00",
+    "district": "강서구"
   }
 ]
