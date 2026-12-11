@@ -1,12 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T03:47:24.439752+09:00",
-  "day": "2026-12-11",
+  "generated_at": "2026-12-12T03:47:06.895485+09:00",
+  "day": "2026-12-12",
   "source": "rule",
   "summary": null,
   "picks": [
     {
       "id": "272753dee037",
+      "line": null
+    },
+    {
+      "id": "f81c73dc4d0f",
       "line": null
     },
     {
@@ -19,10 +23,6 @@
     },
     {
       "id": "c104b710d27b",
-      "line": null
-    },
-    {
-      "id": "11764e42a0ab",
       "line": null
     }
   ]
