@@ -142,5 +142,37 @@ class CommandTests(unittest.TestCase):
         self.assertLess(text.index('| ❌ 오류 | b | e |'), text.index('| ⚠️ 경고 | a | w |'))
 
 
+class SourceFactsTests(unittest.TestCase):
+    def test_counts_urls_and_age_without_candidate_details(self):
+        data = dict(items=[dict(source='a', url='same')]*2,
+                    source_health={'a': {'consecutive_failures': 120}, 'b': {'consecutive_failures': 4}},
+                    review_queue=[dict(source='a', first_seen_at='2026-11-21T16:00:00Z', id='private'),
+                                  dict(source='a', first_seen_at='invalid')])
+        facts = qr.source_facts(data, NOW)
+        self.assertIn('공개 URL 1건 · 검토 큐 2건 · 최초 관측 후 최장 2일 · 연속 실패 120회', facts[0])
+        self.assertIn('b · 공개 URL 0건', facts[1])
+        self.assertNotIn('private', str(facts))
+
+class PriceCoverageTests(unittest.TestCase):
+    def test_rights_are_separate_from_sales_and_unknown_prices(self):
+        now = datetime.fromisoformat(RAW['fetched_at'])
+        data = sanitize(RAW, now)
+        data['items'] = data['items'][:2]
+        for row, kind in zip(data['items'][1]['types'], ('분양권', '매매', '입주권')):
+            row['trade'] = dict(kind=kind, month='2026-11', amount=100000)
+        facts = qr.subscription_facts({'subscriptions': data}, now)
+        self.assertIn('매매 1개 / 분양권 1개 / 입주권 1개', facts[1])
+        self.assertIn(data['items'][0]['id'], facts[2])
+        data['items'][1]['trade_status'] = 'unavailable'
+        facts = qr.subscription_facts({'subscriptions': data}, now)
+        self.assertIn('조회 미확인 1곳', facts[0])
+        self.assertIn('매매 0개', facts[1])
+
+    def test_stale_is_not_an_empty_result(self):
+        self.assertIn('보류', qr.subscription_facts({'subscriptions': RAW}, NOW)[0])
+        current = dict(RAW, items=[], fetched_at=NOW.isoformat())
+        self.assertIn('청약 0곳', qr.subscription_facts({'subscriptions': current}, NOW)[0])
+
+
 if __name__ == '__main__':
     unittest.main()

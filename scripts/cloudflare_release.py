@@ -13,23 +13,17 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from scripts.assemble_pages import assemble
+from scripts.growth_pages import write_brand, write_entries, write_unavailable
 
 SITE = 'https://ktslab.xyz/benefit-monitor/'
 DELIVERY = Path('delivery/cloudflare')
-PUBLIC_FILES = ('briefing.json', 'briefing.md')
+PUBLIC_FILES = ('briefing.json', 'briefing.md', 'screen.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'preview.png')
 HTML_MARKER = 'benefit-monitor-release'
 ASSET_PREFIX = '/benefit-monitor/assets/'
 VERIFY_WAIT_SECONDS = 120
 VERIFY_POLL_SECONDS = 5
-HEADERS = """/benefit-monitor/
-  Cache-Control: no-store
-/benefit-monitor/briefing.json
-  Cache-Control: no-store
-/benefit-monitor/briefing.md
-  Cache-Control: no-store
-/benefit-monitor/release.json
-  Cache-Control: no-store
-"""
+HEADERS = ''.join(f'/benefit-monitor/{name}\n  Cache-Control: no-store\n'
+                  for name in ('', 'benefits/*', 'subscriptions/*', 'release.json', *PUBLIC_FILES))
 
 
 class ReleaseNotReady(ValueError):
@@ -77,6 +71,14 @@ def capture_takedowns(repository):
     return blob_sha(repository, 'ai-takedowns.json', missing_ok=True)
 
 
+def screen_bytes(briefing):
+    """공개 원본은 그대로 유지하고 화면에서 쓰지 않는 운영 이력만 제외한다."""
+    data = json.loads(briefing)
+    for key in ('operational_state', 'review_queue'):
+        data.pop(key, None)
+    return json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
+
+
 def prepare(root, repository, code, run_number, takedowns, snapshot=None):
     briefing = root / 'delivery/public/briefing.json'
     if snapshot:
@@ -91,8 +93,14 @@ def prepare(root, repository, code, run_number, takedowns, snapshot=None):
     assets = assemble(root, cloudflare=True)
     (assets / '_headers').write_text(HEADERS)
     page = assets / 'benefit-monitor'
+    (page / 'screen.json').write_bytes(screen_bytes((page / 'briefing.json').read_bytes()))
+    write_brand(page)
+    write_unavailable(page)
+    write_entries(page, json.loads((page / 'screen.json').read_bytes()))
     index = page / 'index.html'
     body = index.read_text(encoding='utf-8')
+    body = body.replace('</head>', '<link rel="manifest" href="/benefit-monitor/manifest.webmanifest">\n'
+                        '<link rel="apple-touch-icon" href="/benefit-monitor/icon-192.png">\n</head>', 1)
     parsed = PublicPage(body)
     if parsed.markers or not parsed.app or not parsed.assets or '</head>' not in body:
         raise ValueError('Invalid public app HTML')

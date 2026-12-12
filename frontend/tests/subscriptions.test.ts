@@ -130,3 +130,51 @@ test('subscription pick: known complexes only; a dropped line also drops the sum
  assert.equal(parseSubscriptionPick(pick({summary:'<b>x</b>'}),bundle),null);
  assert.equal(parseSubscriptionPick({},bundle),null);
 });
+
+import {calendar,upcoming,snapshot,changed,readWatches,writeWatches,spotlight} from '../src/subscriptionTools.ts';
+test('관심 청약은 재확인·거래 변화와 실제 일정·공급 변경을 구별한다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0],saved=snapshot(i);
+ assert.equal(changed({...i,checkedAt:null,types:i.types.map(t=>({...t,trade:null}))},saved),'');
+ assert.equal(changed({...i,announce:'2026-12-01'},saved),'일정');
+ assert.equal(changed({...i,units:2},saved),'공급 정보');
+ assert.equal(changed({...i,units:null,detail:'failed'},saved),'');
+ assert.equal(writeWatches(null,{}),false);
+ const store={getItem:()=>JSON.stringify({[i.id]:saved,invalid:saved,123456:{dates:1}}),setItem(){throw Error();}} as unknown as Storage;
+ assert.deepEqual(readWatches(store),{[i.id]:saved});
+ assert.equal(writeWatches(store,{[i.id]:saved}),false);
+});
+test('캘린더는 지난 접수와 잘못된 날짜를 제외하고 종일 종료 다음 날과 한글 줄 길이를 지킨다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0];
+ const events=upcoming({...i,steps:[...i.steps,step('오류','2027-02-30')]},'2026-11-17');
+ assert.deepEqual(events.map(s=>s.label),['1순위','2순위','당첨 발표','계약']);
+ const text=calendar({...i,name:'서울'.repeat(35)+'\nBEGIN:VEVENT,;'},events[0],'https://ktslab.xyz/benefit-monitor/#subscriptions/'+i.id,NOW);
+ assert.match(text,/DTEND;VALUE=DATE:20261119/);
+ assert.equal(text.split('\r\n').filter(s=>s==='BEGIN:VEVENT').length,1);
+ assert.ok(text.split('\r\n').every(s=>Buffer.byteLength(s)<=75));
+ assert.match(text.replaceAll('\r\n ',''),/\\nBEGIN:VEVENT\\,\\;/);
+});
+test('주목할 청약은 7일 안의 내 지역을 우선하고 기간 밖 공고를 제외한다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0];
+ const local={...i,id:'2026000000',district:'관악구',steps:[step('특별공급','2026-11-23')]};
+ assert.equal(spotlight([i,local],'2026-11-17','관악구').item.id,local.id);
+ assert.equal(spotlight([i,local],'2026-11-17','').item.id,i.id);
+ assert.equal(spotlight([local],'2026-11-16',''),undefined);
+});
+
+import {priceEvidence} from '../src/subscriptionTools.ts';
+test('거래 부재·조회 실패·권리 거래와 참고 매매를 서로 구분한다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0];
+ assert.match(priceEvidence(i),/매매 한 건/);
+ assert.match(priceEvidence({...i,tradeStatus:'unavailable'}),/조회 미확인/);
+ assert.match(priceEvidence({...i,types:[]}),/함께 확인된 주택형이 없/);
+ assert.match(priceEvidence({...i,types:[],priceMin:null,priceMax:null}),/분양가 미확인/);
+ assert.match(priceEvidence({...i,types:[{...i.types[0],trade:{amount:25000,kind:'입주권',month:'2026-10'}}]}),/분양권·입주권/);
+});
+
+import {dateChanges} from '../src/subscriptionTools.ts';
+test('관심 단지는 이전·새 날짜를 보여주며 공고 원문과 이름은 저장하지 않는다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0],s=snapshot(i);
+ assert.deepEqual(dateChanges({...i,announce:'2026-11-27'},s),['당첨 발표 2026-11-25 → 2026-11-27']);
+ assert.deepEqual(dateChanges({...i,steps:[...i.steps].reverse()},s),[]);
+ assert.ok(!JSON.stringify(s).includes(i.name)&&!JSON.stringify(s).includes('http'));
+});

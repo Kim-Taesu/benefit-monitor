@@ -144,7 +144,12 @@ export function adapt(value:unknown,now=Date.now()):Briefing {
  if(state!=='partial')return result;
  const seen=new Set<string>();
  for(const raw of d.items) {
-  const i=object(raw);const source=text(i.source);const verified=timestamp(i.verified_at),display=timestamp(i.display_until);
+  const row=object(raw);
+  // 청약 외 혜택의 마감은 분 단위 ISO 값도 온다. 시간대가 명시된 값만 초를 보완한다.
+  const i:Record<string,unknown>=typeof row.deadline_at==='string'
+   ?{...row,deadline_at:row.deadline_at.replace(/^(\d{4}-\d\d-\d\dT\d\d:\d\d)(Z|[+-]\d\d:\d\d)$/, '$1:00$2')}
+   :row;
+  const source=text(i.source);const verified=timestamp(i.verified_at),display=timestamp(i.display_until);
   let benefitValue:BenefitValue|null;
   try{benefitValue=parseBenefitValue(i.benefit_value,source,text(object(i.payment_terms).evidence_url)||text(i.url));}
   catch{result.withheldCount++;continue;}
@@ -216,4 +221,18 @@ export function updatedLabel(v:string|null|undefined,now:number):string {
  const n=timestamp(v);if(!Number.isFinite(n))return '';
  const local=new Date(n+9*3600000).toISOString(),clock=local.slice(11,16);
  return kstDay(n)===kstDay(now)?`오늘 ${clock} 갱신`:`${monthDay(n)} ${clock} 갱신`;
+}
+
+/** 모든 조건이 일치하는 공개 항목만 한 카드로 묶는다. 원문·승인 자료는 각 항목에 남긴다. */
+export function groupBenefits(items:Benefit[]){
+ const groups=new Map<string,Benefit[]>();
+ for(const item of items){
+  const key=JSON.stringify([item.source,item.title.trim(),item.summary.trim(),item.conditions.trim(),
+   item.valid_from,item.valid_until,item.validity_kind,item.deadline_at,item.fee_status,
+   item.regions,item.districts,item.category,item.labels,item.payment_terms,item.benefitValue,item.review.kind]);
+  const group=groups.get(key);
+  if(group)group.push(item);
+  else groups.set(key,[item]);
+ }
+ return [...groups.values()];
 }

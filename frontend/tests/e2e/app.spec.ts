@@ -127,7 +127,7 @@ test('my district is remembered automatically, shared URLs win, and stored value
  await expect(page).toHaveURL(/region=/);
  await page.goto('./?q=생활지원');await expect(page.getByLabel('내 지역',{exact:true})).toHaveValue('');await expect(page.locator('article')).toHaveCount(1);
  await page.getByRole('button',{name:'저장한 것 모두 지우기'}).click();
- await expect(page.getByText('이 브라우저에 저장한 즐겨찾기·내 지역·방문 기록을 지웠습니다.',{exact:true})).toBeVisible();
+ await expect(page.getByText('이 브라우저에 저장한 즐겨찾기·관심 청약·내 지역·방문 기록을 지웠습니다.',{exact:true})).toBeVisible();
  await page.goto('./');await expect(page.getByLabel('내 지역',{exact:true})).toHaveValue('');await expect(page.locator('article')).toHaveCount(6);
 });
 test('blocked localStorage preserves discovery and announces delete failure',async({page})=>{
@@ -224,4 +224,20 @@ test('AI 자동 공개 항목은 배지와 대조 원문 목록을 보이고 사
  const links=card.getByRole('dialog').locator('.ai-review a');
  await expect(links).toHaveCount(2);
  await expect(links.first()).toHaveAttribute('href','https://mediahub.seoul.go.kr/archives/20');
+});
+
+test('공유 주소에 검색어·지역은 없고 새로 열면 해당 혜택 상세만 보인다',async({page})=>{
+ await setup(page);
+ await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:async({url}:{url:string})=>{document.body.dataset.shared=url;}}));
+ await page.goto('./?region=강서구');
+ await page.locator('.card-open').first().click();
+ const title=await page.locator('dialog[open] h2').innerText();
+ await page.getByRole('button',{name:/^공유/}).click();
+ const url=await page.locator('body').getAttribute('data-shared');
+ expect(url).toMatch(/\/benefit-monitor\/#benefits\/[a-f0-9]{16}$/);
+ await page.goto(url!);
+ await page.reload();
+ await expect(page.locator('dialog[open] h2')).toHaveText(title);
+ await page.goto('./#benefits/0000000000000000');
+ await expect(page.getByText(/공유받은 혜택의 유효성/)).toBeVisible();
 });

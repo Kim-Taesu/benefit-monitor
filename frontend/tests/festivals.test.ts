@@ -44,3 +44,9 @@ test('stale, future or foreign bundles are ignored',()=>{
  assert.equal(parseFestivals(raw([festival()],{source:'other'}),NOW),null);
  assert.equal(parseFestivals({},NOW),null);
 });
+
+import {weekendWindow} from '../src/festivals.ts';
+test('주말은 한국시간 일요일 당일과 월요일 다음 주말을 구분한다',()=>{
+ assert.deepEqual(weekendWindow(Date.parse('2026-12-13T14:59Z')),{start:'2026-12-13',end:'2026-12-13'});
+ assert.deepEqual(weekendWindow(Date.parse('2026-12-13T15:00Z')),{start:'2026-12-19',end:'2026-12-20'});
+});

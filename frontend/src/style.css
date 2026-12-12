@@ -255,3 +255,12 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
   margin-inline-start: .35rem;
   font-weight: 650;
 }
+.money-lead{font-size:1.35rem;font-weight:800;color:#087f5b;overflow-wrap:anywhere}.money-lead small{font-size:.8rem;color:var(--muted)}
+.subs-card{scroll-margin-top:9rem}.subs-card:focus{outline:3px solid #3659c9}.watch-summary{display:grid;justify-items:start;gap:6px;margin:10px 0}
+.spotlight{margin:12px 0;padding:16px;border-radius:16px;background:#eef3ff;color:#172c39;overflow-wrap:anywhere}.spotlight h3{font-size:.9rem;color:#25469f}.spotlight .link-button{font-size:1.15rem;font-weight:750;text-align:left;min-height:44px}.spotlight p{margin-top:4px}
+.weekly-drops{padding:12px;margin:12px 0;background:#e8f6f3;border-radius:12px}.weekly-drops summary{font-weight:700;padding:6px 0}.weekly-drops button{display:block;width:100%;text-align:left;margin-top:6px}.weekly-drops b{color:#087f5b}
+.home-sub{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;margin:12px 0;padding:12px 16px;border-radius:12px;background:#eef3ff;color:#25469f;text-decoration:none;font-size:.95rem;overflow-wrap:anywhere}
+.home-sub span{font-weight:650;color:var(--ink)}
+.pick-target{color:var(--ink);text-decoration:none}
+.pick-target:hover,.home-sub:hover{text-decoration:underline}
+.price-guide summary{padding:10px 0;font-weight:650;color:var(--accent)}.price-guide ul{list-style:none;padding:0}.price-guide li{margin:6px 0;padding:10px;background:#f7f9fa;border-radius:8px;font-size:.9rem}

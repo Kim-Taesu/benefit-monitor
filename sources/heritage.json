@@ -30,7 +30,7 @@
     "reason": "GitHub 러너에서 연결 실패로 5회 연속 실패, 클라우드 성공 기록 없음."
   },
   "runbook": {
-    "checked_at": "2026-11-05",
+    "checked_at": "2026-12-13",
     "entry_urls": [
       "https://www.khs.go.kr/cha/openapi/selectEventListOpenapi.do"
     ],
@@ -54,6 +54,8 @@
       "2026-11-05 접근 실사 기록: docs/ai/phase01/source-audit-2026-11-05.json"
     ],
     "on_failure": [
+      "2026-12-13 로컬 확인 결과 12월 134행 중 서울 5행의 상세 링크는 전부 허용 목록 밖이었고 다음 달 2행에는 서울 행사가 없었다.",
+      "no_eligible_link는 허용된 지역·상세 링크가 없는 경우다. 수집 실패로 유지하며 허용 목록을 자동으로 넓히지 않는다.",
       "XML 구조가 바뀌면 파싱 실패로 기록된다."
     ],
     "code": [

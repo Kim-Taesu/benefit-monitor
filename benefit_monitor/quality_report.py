@@ -18,7 +18,7 @@ import os
 import re
 import subprocess
 import sys
-from collections import namedtuple
+from collections import Counter, namedtuple
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from importlib import import_module
@@ -287,6 +287,64 @@ def _ai_dependent(finding):
     return finding.section in AI_SECTIONS or (finding.section == '공개' and '_pick' in finding.message)
 
 
+def subscription_facts(data, now):
+    """조회 성공·가격 누락·거래 유형을 분리해 추가 확인할 공고를 찾는다."""
+    from .subscriptions import sanitize
+    bundle = sanitize(data.get('subscriptions'), now)
+    if bundle is None:
+        return ['청약 가격 집계 보류 · 유효한 최신 청약 목록을 확인할 수 없습니다']
+    items = bundle['items']
+    detailed = [i for i in items if i['detail'] == 'checked']
+    units = [t for i in detailed for t in i['types']]
+    priced = sum(t['price'] is not None for t in units)
+    paired = Counter(t['trade']['kind'] for i in detailed if i['trade_status'] == 'checked'
+                     for t in i['types'] if t['price'] is not None and t['trade'])
+    unpriced = [i for i in detailed if any(t['price'] is None for t in i['types'])]
+    missing = sum(i['trade_status'] != 'checked' for i in detailed)
+    facts = [
+        f'청약 {len(items)}곳 · 상세 조회 실패 {len(items)-len(detailed)}곳 · 상세 확인분 중 실거래 조회 미확인 {missing}곳',
+        f'청약 주택형 {len(units)}개 중 공급금액 확인 {priced}개 · 같은 면적 구간에서 금액과 거래가 모두 있는 주택형 '
+        f'매매 {paired["매매"]}개 / 분양권 {paired["분양권"]}개 / 입주권 {paired["입주권"]}개',
+    ]
+    if unpriced:
+        ids = ', '.join(i['id'] for i in unpriced[:10])
+        facts.append(f'주택형별 공급금액 누락 {len(unpriced)}곳 · 확인할 공고 번호(최대 10곳) {ids}')
+    return facts
+
+
+def source_facts(data, now):
+    """공개 URL·대기 후보의 경과일만 집계한다. 후보 본문과 식별자는 출력하지 않는다."""
+    today = now.astimezone(KST).date()
+    visible = Counter({source: 0 for source in (data.get('source_health') or {})})
+    for source, _ in {(i.get('source'), i.get('url')) for i in data.get('items', []) if i.get('url')}:
+        visible[source] += 1
+    waiting = Counter()
+    oldest = {}
+    for row in data.get('review_queue') or []:
+        source = row.get('source')
+        waiting[source] += 1
+        try:
+            age = (today - _kst_day(row.get('first_seen_at'))).days
+        except (ValueError, TypeError):
+            continue
+        if age >= 0:
+            oldest[source] = max(oldest.get(source, 0), age)
+    facts = []
+    for source in sorted(k for k in set(visible) | set(waiting) if isinstance(k, str) and re.fullmatch('[a-z0-9_-]+', k)):
+        health = (data.get('source_health') or {}).get(source, {})
+        failures = health.get('consecutive_failures', 0)
+        if not (failures or waiting[source] or visible[source]):
+            continue
+        try:
+            success = _kst_day(health.get('last_success_at')).isoformat()
+        except (ValueError, TypeError):
+            success = '미확인'
+        age = f'{oldest[source]}일' if source in oldest else '미확인'
+        facts.append(f'{source} · 공개 URL {visible[source]}건 · 검토 큐 {waiting[source]}건'
+                     f' · 최초 관측 후 최장 {age} · 연속 실패 {failures}회 · 마지막 성공 {success}')
+    return facts
+
+
 def report(data, now=None, previous=None, usage=None, sizes=None, stage='final'):
     """(findings, facts) for a public briefing; findings are Finding(level, section, message).
     stage='collection' leaves out what only the AI run fills in (picks, topic cards)."""
@@ -300,7 +358,11 @@ def report(data, now=None, previous=None, usage=None, sizes=None, stage='final')
             found += part(data, now)
         except Exception as error:
             found.append(Finding('error', '리포트', f'{part.__name__} 검사 실패: {type(error).__name__}'))
-    facts = list(base.facts)
+    facts = list(base.facts) + subscription_facts(data, now)
+    try:
+        facts += source_facts(data, now)
+    except (TypeError, AttributeError, ValueError) as error:
+        found.append(Finding('warn', '리포트', f'출처 기여 집계 실패: {type(error).__name__}'))
     try:
         more, ai_facts = _ai_value(data, usage)
         found += more

@@ -87,6 +87,28 @@ class DetailTests(unittest.TestCase):
         self.assertEqual((d['price_min'], d['price_max'], d['move_in']), (17800, 54800, '2029-02'))
         self.assertEqual(d['announce'], '2026-12-02')
 
+    def test_supply_price_uses_only_type_column_and_handles_display_variants(self):
+        before, after = text('detail_resupply.html').split('공급금액(최고가 기준)')
+        after = after.replace('043.7300', '43.73').replace('110,548', '110,548 만원')
+        d = s.parse_detail(before + '공급금액 (최고가 기준)' + after)
+        self.assertEqual([t['price'] for t in d['types']], [110548, 157939, 185607])
+        # 금액이나 입주예정월 칸에 주택형이 등장해도 다른 행의 금액과 연결하지 않는다.
+        unrelated = after.replace('43.73', '999.99').replace('2027.01', '043.7300')
+        d = s.parse_detail(before + '공급금액(최고가 기준)' + unrelated.replace(' 만원', ''))
+        self.assertIsNone(d['types'][0]['price'])
+        self.assertEqual(d['price_min'], 157939)
+
+    def test_conflicting_or_non_manwon_supply_prices_are_withheld(self):
+        body = text('detail_resupply.html')
+        conflict = '<tr><td>043.7300</td><td>115,548</td></tr>'
+        pos = body.index('</tr>', body.index('110,548')) + len('</tr>')
+        d = s.parse_detail(body[:pos] + conflict + body[pos:])
+        self.assertIsNone(d['types'][0]['price'])
+        self.assertEqual(d['price_min'], 157939)
+        won = s.parse_detail(body.replace('공급금액(최고가 기준)', '공급금액(단위 원)'))
+        self.assertIsNone(won['price_min'])
+        self.assertTrue(all(t['price'] is None for t in won['types']))
+
     def test_resupply_detail_keeps_general_step_and_per_type_rows(self):
         d = s.parse_detail(text('detail_resupply.html'))
         # 이미지(잠실 래미안아이파크)와 같은 값: 43·59 일반, 84 특공, 20·26·34평, 11.1·15.8·18.6억

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import SubscriptionActions from './SubscriptionActions.vue';
+import {priceEvidence,spotlight,snapshot,writeWatches,changed,type Watches} from './subscriptionTools';
+import { computed, ref, watch, nextTick } from 'vue';
 import { CALENDAR_PAGE, KIND_LABELS, badge, filterSubs, formatArea, formatPrice, groupByDay, isMine, kakaoMapUrl, kstDate, naverMapUrl, placeLabel, priceOne, specialSummary, timeline, tradeText, typeSplit } from './subscriptions';
 import type { SubscriptionPick } from './picks';
 import PickCard from './PickCard.vue';
@@ -7,15 +9,42 @@ import type { KindFilter, Subscription, SubscriptionBundle } from './subscriptio
 import { formatDate } from './benefits';
 import { DISTRICTS } from './topics';
 // 청약 탭(2026-11-17). 내 지역은 혜택 탭과 함께 쓰고(App이 기억한다), 검색어는 이 탭 것만.
-const props=defineProps<{bundle:SubscriptionBundle;now:number;pick?:SubscriptionPick|null}>();
+const props=defineProps<{target?:string;store:Storage|null;bundle:SubscriptionBundle;now:number;pick?:SubscriptionPick|null}>();
 const region=defineModel<string>('region',{default:''});
 const area=ref<''|'서울'|'경기'>(''),kind=ref<KindFilter>(''),query=ref('');
 const today=computed(()=>kstDate(props.now));
-const byQuery=computed(()=>filterSubs(props.bundle.items,{area:'',kind:'',q:query.value}));
+const watches=defineModel<Watches>('watches',{required:true});
+const supply=ref('');
+const watching=ref(false),message=ref('');
+const watched=computed(()=>props.bundle.items.filter(i=>watches.value[i.id]));
+function updateWatch(i:Subscription,save:boolean){
+ const next={...watches.value};
+ if(save)next[i.id]=snapshot(i);else delete next[i.id];
+ if(!writeWatches(props.store,next)){message.value='저장하지 못했어요. 저장소 설정과 200개 한도를 확인하세요.';return;}
+ watches.value=next;
+ message.value=save?'이 브라우저에 관심 청약을 저장했어요.':'관심 청약에서 해제했어요.';
+ if(!Object.keys(next).length)watching.value=false;
+}
+function clearUnavailable(){
+ const next=Object.fromEntries(watched.value.map(i=>[i.id,watches.value[i.id]]));
+ if(writeWatches(props.store,next)){watches.value=next;message.value='확인할 수 없는 공고를 관심 목록에서 지웠어요.';}
+ else message.value='관심 목록을 수정하지 못했어요.';
+}
+function jump(id:string){
+ area.value='';kind.value='';supply.value='';query.value='';watching.value=false;
+ nextTick(()=>document.getElementById('sub-'+id)?.focus());
+}
+watch(()=>Object.keys(watches.value).length,n=>{if(!n)watching.value=false;});
+watch(()=>props.target,id=>{if(id)jump(id);},{immediate:true});
+const byQuery=computed(()=>filterSubs(watching.value?watched.value:props.bundle.items,{area:'',kind:'',q:query.value}));
 const areaCount=(a:'서울'|'경기')=>filterSubs(byQuery.value,{area:a,kind:kind.value,q:''}).length;
 const kindCount=(k:KindFilter)=>filterSubs(byQuery.value,{area:area.value,kind:k,q:''}).length;
-const filtered=computed(()=>filterSubs(byQuery.value,{area:area.value,kind:kind.value,q:''}));
+const byKind=computed(()=>filterSubs(byQuery.value,{area:area.value,kind:kind.value,q:''}));
+const supplies=computed(()=>[...new Set(byKind.value.filter(i=>i.kind==='remain').map(i=>i.supply))]);
+watch(supplies,values=>{if(kind.value!=='remain'||values.length<2||!values.includes(supply.value))supply.value='';});
+const filtered=computed(()=>byKind.value.filter(i=>!supply.value||i.supply===supply.value));
 // 카드마다 배지·단계를 한 번만 계산한다.
+const featured=computed(()=>spotlight(filtered.value,today.value,region.value));
 const groups=computed(()=>groupByDay(filtered.value,today.value,region.value)
  .map(g=>({...g,cards:g.items.map(i=>({i,badge:badge(i,today.value),steps:timeline(i,today.value),mine:isMine(i,region.value)}))})));
 const KINDS=Object.entries(KIND_LABELS) as [Exclude<KindFilter,''>,string][];
@@ -36,11 +65,24 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
 </script>
 <template>
   <section class="subs" aria-labelledby="subs-title">
-    <PickCard v-if="pick" id="subs-pick" class="subs-pick" title="이번 주 청약 한눈에" :source="pick.source" :summary="pick.summary" :count="pick.picks.length" :first="3" unit="곳" v-slot="{limit}"
+    <p v-if="target&&!bundle.items.some(i=>i.id===target)" role="status">공유받은 공고를 현재 목록에서 확인할 수 없어요.</p>
+    <div v-if="Object.keys(watches).length" class="watch-summary">
+      <button type="button" class="chip" :aria-pressed="watching" @click="watching=!watching">관심 청약만 보기 {{ watched.length }}</button>
+      <p v-if="watched.length<Object.keys(watches).length" class="fine-print">현재 확인할 수 없는 관심 공고 {{ Object.keys(watches).length-watched.length }}건 · 종료 여부 미확인 <button type="button" class="link-button" @click="clearUnavailable">미확인 공고만 관심 해제</button></p>
+      <template v-for="i in watched" :key="i.id"><button v-if="changed(i,watches[i.id])" class="link-button" @click="jump(i.id)">{{ i.name }} · {{ changed(i,watches[i.id]) }} 변경 확인</button></template>
+    </div>
+    <p v-if="message" role="status" class="fine-print">{{ message }}</p>
+    <article v-if="featured&&!watching&&!query&&!kind&&!area" class="spotlight">
+      <h3>이번 주 주목할 청약</h3>
+      <button type="button" class="link-button" @click="jump(featured.item.id)">{{ featured.item.name }} →</button>
+      <p>{{ featured.reason }} · {{ badge(featured.item,today).text }}</p>
+      <p class="fine-print">오늘부터 7일간 내 지역과 접수 마감순으로 골랐어요. {{ featured.item.priceMin===null?'분양가 미확인 · ':'' }}시세 차이와 당첨 가능성은 판단하지 않아요.</p>
+    </article>
+    <PickCard v-if="pick&&!watching&&!query&&!kind&&!area" id="subs-pick" class="subs-pick" title="이번 주 청약 한눈에" :source="pick.source" :summary="pick.summary" :count="pick.picks.length" :first="3" unit="곳" v-slot="{limit}"
       :note="pick.source==='ai'?'개인 정보 없이 AI가 공개된 청약 일정 안에서 쓴 요약이에요. 날짜는 청약홈 데이터 그대로이고, 신청 자격·당첨 가능성은 판단하지 않아요.':'접수가 가까운 순으로 자동 선정했어요. 신청 자격·당첨 가능성은 판단하지 않아요.'">
       <ul class="pick-list">
         <li v-for="p in pick.picks.slice(0,limit)" :key="p.item.id">
-          <strong><span aria-hidden="true">🏠</span> {{ p.item.name }}</strong> <small>{{ placeLabel(p.item) }} · {{ badge(p.item,today).text }}</small>
+          <button type="button" class="link-button" @click="jump(p.item.id)"><strong><span aria-hidden="true">🏠</span> {{ p.item.name }}</strong> →</button> <small>{{ placeLabel(p.item) }} · {{ badge(p.item,today).text }}</small>
           <span v-if="p.line" class="pick-line">→ {{ p.line }}</span>
         </li>
       </ul>
@@ -58,6 +100,9 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
     <div class="chips" role="group" aria-label="주택 종류 고르기">
       <button v-for="[k,label] in KINDS" :key="k" type="button" class="chip" :aria-pressed="kind===k" @click="kind=kind===k?'':k">{{ label }}<small>{{ kindCount(k) }}</small></button>
     </div>
+    <div v-if="kind==='remain'&&supplies.length>1" class="chips" role="group" aria-label="잔여 공급 유형">
+      <button v-for="label in supplies" :key="label" type="button" class="chip" :aria-pressed="supply===label" @click="supply=supply===label?'':label">{{ label }}</button>
+    </div>
     <details class="subs-glossary">
       <summary>특별공급·1순위·무순위가 뭐예요?</summary>
       <dl>
@@ -73,7 +118,7 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
     <template v-for="g in groups" :key="g.key">
       <h3 class="subs-day">{{ g.label }} <span>{{ g.items.length }}곳</span></h3>
       <ul class="subs-grid">
-        <li v-for="{i,badge:b,steps,mine} in g.cards" :key="i.id" class="benefit-card subs-card" :class="{mine}">
+        <li v-for="{i,badge:b,steps,mine} in g.cards" :key="i.id" :id="'sub-'+i.id" tabindex="-1" class="benefit-card subs-card" :class="{mine}">
           <p class="bcard-top"><span class="badge timing" :class="{urgent:b.tone==='urgent',soon:b.tone==='soon'}">{{ b.text }}</span><span class="badge supply-badge">{{ i.supply }}</span><span class="category">{{ placeLabel(i) }}</span><span v-if="mine" class="badge mine-badge">📍 내 지역</span></p>
           <h4 class="subs-name"><a class="subs-map" :href="kakaoMapUrl(i)" target="_blank" rel="noopener noreferrer">{{ i.name }}<span aria-hidden="true"> 📍</span><span class="sr-only"> (카카오맵에서 위치 검색, 새 창)</span></a> <a class="subs-map-alt" :href="naverMapUrl(i)" target="_blank" rel="noopener noreferrer">네이버지도<span class="sr-only">에서 {{ i.name }} 검색 (새 창)</span></a></h4>
           <p v-if="facts(i)" class="subs-facts">{{ facts(i) }}</p>
@@ -92,6 +137,20 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
             <li v-for="s in steps" :key="s.label" :class="s.state"><span aria-hidden="true">{{ MARK[s.state] }}</span>{{ s.label }} <b>{{ s.text }}</b><span class="sr-only"> ({{ SPOKEN[s.state] }})</span></li>
           </ol>
           <p v-if="extra(i)" class="subs-extra">{{ extra(i) }}</p>
+          <details v-if="i.types.length" class="price-guide">
+            <summary>주택형별 금액과 비교 근거</summary>
+            <p class="fine-print">공급금액은 주택형별 최고가입니다. 같은 단지에서 전용면적의 정수 부분이 일치하는 최근 12개월 거래 중 해제를 제외한 최신 한 건을 표시해요.</p>
+            <ul>
+              <li v-for="t in i.types" :key="t.label">
+                <strong>{{ t.label }} · 전용 {{ t.area }}㎡</strong>
+                <p>공급금액 {{ t.price===null?'미확인':t.price.toLocaleString('ko-KR')+'만원' }}</p>
+                <p v-if="t.trade">{{ t.trade.kind }} {{ t.trade.amount.toLocaleString('ko-KR') }}만원 · {{ t.trade.month }}</p>
+              </li>
+            </ul>
+            <p class="fine-print">모집공고에서 층·호별 금액, 확장비, 계약금 납부일과 거주·전매 조건을 확인하세요.</p>
+          </details>
+          <p class="fine-print">{{ priceEvidence(i) }}</p>
+          <SubscriptionActions :item="i" :today="today" :saved="watches[i.id]" @save="updateWatch(i,true)" @remove="updateWatch(i,false)"/>
           <div class="subs-links">
             <a v-if="i.noticePdf" class="official-link" :href="i.noticePdf" target="_blank" rel="noopener noreferrer">모집공고문 PDF <small>자격·전매·실거주</small> <span aria-hidden="true">↓</span><span class="sr-only"> (파일 내려받기, {{ i.name }})</span></a>
             <a class="official-link" :href="i.url" target="_blank" rel="noopener noreferrer">{{ i.url===CALENDAR_PAGE?'청약홈 달력에서 보기':'청약홈 공고 보기' }} <span aria-hidden="true">↗</span><span class="sr-only"> (새 창, {{ i.name }})</span></a>

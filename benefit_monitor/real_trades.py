@@ -5,9 +5,7 @@ The key comes only from the REAL_ESTATE_TRANSACTION environment variable (GitHub
 appears in logs, exceptions, files or published data. rt.molit.go.kr itself forbids automated collection, so it
 is not used.
 
-Only trades of the *same complex* (name match inside the same 시·군·구) and the *same exclusive area*
-(whole ㎡) are shown, newest first, cancelled trades excluded. Nearby complexes are never substituted:
-a new-build vs. old-build comparison would mislead more than it informs.
+Same-complex latest trades and separate neighborhood medians (approved 2026-12-13).
 """
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -99,7 +97,7 @@ def _own_budget(limit):
         cost_policy.budget = previous
 
 
-def parse(body, api):
+def parse(body, api, samples=None):
     """(totalCount, {"name|area": [amount 만원, 'YYYY-MM-DD', kind]}) keeping the newest trade per key."""
     root = ET.fromstring(body)
     code = (root.findtext(".//resultCode") or "").strip()
@@ -108,7 +106,7 @@ def parse(body, api):
     latest = {}
     for item in root.iter("item"):
         get = lambda tag: (item.findtext(tag) or "").strip()
-        if get("cdealType"):  # 해제된 거래
+        if get("cdealType") or get("cdealDay"):  # 해제된 거래
             continue
         try:
             amount = int(get("dealAmount").replace(",", ""))
@@ -118,6 +116,10 @@ def parse(body, api):
             continue
         kind = OWNERSHIP.get(get("ownershipGbn"), "분양권") if api == "silv" else "매매"
         key = f"{norm(get('aptNm'))}|{area}"
+        dong, built, name = get("umdNm"), get("buildYear"), norm(get("aptNm"))
+        if (api == "apt" and samples is not None and dong in samples and name
+                and re.fullmatch(r"20[0-9]{2}", built) and 0 < amount < 10**7 and 0 < area < 1000):
+            samples[dong].append([name, area, amount, int(built), day])
         if key not in latest or day > latest[key][1]:
             latest[key] = [amount, day, kind]
     total = int((root.findtext(".//totalCount") or "0").strip() or 0)
@@ -154,15 +156,22 @@ def update(items, now, previous, key, domains, fetch=fetch):
                         if not _due(entries.get(name), ym, today, window[:2]):
                             continue
                         try:
-                            merged, page, total = {}, 1, 1
+                            samples = {i["dong"]: [] for i in items if i.get("dong")
+                                       and lawd(i["area"], i["district"]) == code} if api == "apt" and ym in window[:6] else {}
+                            merged, page, total, received = {}, 1, 1, 0
                             while (page - 1) * ROWS < total and page <= MAX_PAGES:
                                 query = urlencode(dict(serviceKey=key, LAWD_CD=code, DEAL_YMD=ym, numOfRows=ROWS, pageNo=page))
-                                total, latest = parse(fetch(url + "?" + query, domains), api)
+                                body = fetch(url + "?" + query, domains)
+                                total, latest = parse(body, api, samples)
+                                if samples:
+                                    received += body.count(b"<item>")
                                 for k, v in latest.items():
                                     if k not in merged or v[1] > merged[k][1]:
                                         merged[k] = v
                                 page += 1
                             entries[name] = {"fetched_at": now.isoformat(), "latest": merged}
+                            if samples and total == received and total <= MAX_PAGES * ROWS:
+                                entries[name]["samples"] = samples
                         except RuntimeError:
                             raise
                         except Exception:
@@ -171,6 +180,30 @@ def update(items, now, previous, key, domains, fetch=fetch):
             pass  # 하루 상한 도달: 남은 달은 다음 실행에서
         used = budget.used
     return {"schema_version": 1, "entries": entries}, used
+
+
+def comparison(entries, code, item, row, today):
+    """같은 법정동 타 단지의 해제되지 않은 매매만 비교한다. 한 달이라도 빠지면 보류한다."""
+    dong = item.get("dong")
+    if not dong or not row.get("price") or item.get("kind") not in ("apt", "remain"):
+        return None
+    window = months(today)[:6]
+    values = set()
+    for ym in window:
+        entry = entries.get(f"apt|{code}|{ym}")
+        if _due(entry, ym, today, window[:2]) or dong not in entry.get("samples", {}):
+            return None
+        for name, area, amount, built, day in entry["samples"][dong]:
+            if (area == int(row["area"]) and name != norm(item["name"]) and day[:7].replace("-", "") == ym
+                    and day <= today.isoformat() and today.year-10 <= built <= int(day[:4])):
+                values.add((amount, name, day))
+    complexes = len({v[1] for v in values})
+    if len(values) < 3 or complexes < 2:
+        return None
+    amounts = sorted(v[0] for v in values)
+    n = len(amounts)
+    return dict(median=(amounts[(n-1)//2]+amounts[n//2])//2, count=n, complexes=complexes,
+                start=f"{window[-1][:4]}-{window[-1][4:]}-01", end=today.isoformat())
 
 
 def attach(items, cache, now):
@@ -192,6 +225,10 @@ def attach(items, cache, now):
         bucket = by_code.get(code) if code else None
         item["trade_status"] = "checked" if bucket is not None else "unavailable"
         for row in item.get("types", []):
+            row.pop("nearby", None)
+            nearby = comparison(entries, code, item, row, today)
+            if nearby:
+                row["nearby"] = nearby
             hit = bucket.get(f"{norm(item['name'])}|{int(row['area'])}") if bucket else None
             row["trade"] = dict(amount=hit[0], month=hit[1][:7], kind=hit[2]) if hit else None
     return items

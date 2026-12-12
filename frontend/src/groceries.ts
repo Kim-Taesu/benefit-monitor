@@ -294,3 +294,11 @@ export function foodEmoji(name:string,category:string):string{
  if(name==='배')return '🍐';
  return FOOD_EMOJI.find(([word])=>name.includes(word))?.[1]??CATEGORY_EMOJI[category]??GROCERY_EMOJI_FALLBACK;
 }
+
+/** 같은 조사 행의 당일 값과 1주 전 값만 비교한다. */
+export function weeklyDrops(rows:PriceRow[]){
+ return rows.flatMap(row=>{
+  if(row.kind!=='produce'||row.currentLabel!=='당일'||!row.weekAgo||row.current>=row.weekAgo)return [];
+  return [{row,previous:row.weekAgo,drop:100*(row.weekAgo-row.current)/row.weekAgo}];
+ }).sort((a,b)=>b.drop-a.drop).slice(0,5);
+}

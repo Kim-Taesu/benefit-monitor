@@ -177,3 +177,26 @@ for(const width of [360,1280])test(`card shows per-type table, supply type and n
  await page.screenshot({path:`${process.env.BENEFIT_SCREENSHOT_DIR||'../.ax/plans/shots'}/subscriptions-card-${width}.png`});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
 });
+
+test('관심 단지, 공유 주소, 종일 일정과 변경 확인',async({page})=>{
+ const raw=snapshot(undefined,{subscriptions:bundle(ITEMS)});
+ await open(page,raw);
+ await page.goto('./#subscriptions/2026000497');
+ const card=page.locator('#sub-2026000497');
+ await expect(card).toBeFocused();
+ await card.getByRole('button',{name:/관심 등록/}).click();
+ await page.reload();
+ await expect(card.getByRole('button',{name:/관심 해제/})).toBeVisible();
+ await card.getByText('일정 저장',{exact:true}).click();
+ await card.getByLabel('저장할 일정').selectOption({index:1});
+ const pending=page.waitForEvent('download');
+ await card.getByRole('button',{name:'.ics 다운로드'}).click();
+ expect((await pending).suggestedFilename()).toEqual('2026000497-2026-11-04.ics');
+ await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(undefined,{subscriptions:bundle([sub({announce:'2026-11-13'})])})}));
+ await page.reload();
+ await expect(card).toContainText('일정 변경 감지');
+ await card.getByRole('button',{name:'변경 확인'}).click();
+ await expect(card).not.toContainText('일정 변경 감지');
+ await page.getByRole('button',{name:'저장한 것 모두 지우기'}).click();
+ await expect(card.getByRole('button',{name:/관심 등록/})).toBeVisible();
+});

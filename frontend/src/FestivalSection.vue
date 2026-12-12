@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { parseFestivals, festivalStatus, festivalPeriod, festivalFees, provinces } from './festivals';
+import { weekendWindow, parseFestivals, festivalStatus, festivalPeriod, festivalFees, provinces } from './festivals';
 import { formatDate } from './benefits';
 import { parseFestivalPick } from './picks';
 import { parseTabChecks, festivalNotes } from './checks';
@@ -11,23 +11,25 @@ const checks=computed(()=>parseTabChecks(props.raw).festivals);
 const parsed=computed(()=>parseFestivals(props.raw,props.now));
 const cancelled=computed(()=>(parsed.value?.items??[]).filter(i=>checks.value.get(i.id)?.note==='cancelled'));
 const bundle=computed(()=>parsed.value&&{...parsed.value,items:parsed.value.items.filter(i=>checks.value.get(i.id)?.note!=='cancelled')});
-const province=ref(''),status=ref<''|'ongoing'|'upcoming'|'pick'>(''),shown=ref(PAGE);
+const province=ref(''),status=ref<''|'ongoing'|'upcoming'|'pick'|'weekend'>(''),shown=ref(PAGE);
 // 이번 주말 추천: 줄마다 카드에 붙이고, 요약 문장은 목록 위에 한 번 보인다. 요금으로 거르거나 순서를 바꾸지 않는다.
 const pick=computed(()=>bundle.value?parseFestivalPick(props.raw,bundle.value):null);
 const pickOf=computed(()=>new Map((pick.value?.picks||[]).map(p=>[p.festival.id,p.line])));
 const regions=computed(()=>provinces(bundle.value?.items??[]));
+const weekend=computed(()=>weekendWindow(props.now));
 const filtered=computed(()=>{
  const q=props.query.trim().toLowerCase();
  return (bundle.value?.items??[]).filter(item=>{
   const s=festivalStatus(item,props.now);
   if(province.value&&item.province!==province.value)return false;
-  if(status.value==='pick'){if(!pickOf.value.has(item.id))return false;}
+  if(status.value==='weekend'){if(item.end<weekend.value.start||item.start>weekend.value.end)return false;}
+  else if(status.value==='pick'){if(!pickOf.value.has(item.id))return false;}
   else if(status.value&&(status.value==='ongoing')!==s.ongoing)return false;
   return !q||[item.name,item.region,item.place,item.organizer,item.summary,item.programs].some(v=>v.toLowerCase().includes(q));
  });
 });
 const visible=computed(()=>filtered.value.slice(0,shown.value));
-function setStatus(value:''|'ongoing'|'upcoming'|'pick'){status.value=status.value===value?'':value;shown.value=PAGE;}
+function setStatus(value:''|'ongoing'|'upcoming'|'pick'|'weekend'){status.value=status.value===value?'':value;shown.value=PAGE;}
 </script>
 <template>
   <section v-if="bundle" id="festivals" class="festivals panel" aria-labelledby="festivals-title">
@@ -40,6 +42,7 @@ function setStatus(value:''|'ongoing'|'upcoming'|'pick'){status.value=status.val
       <button type="button" class="chip" :aria-pressed="status===''" @click="status='';shown=PAGE">전체</button>
       <button type="button" class="chip" :aria-pressed="status==='ongoing'" @click="setStatus('ongoing')">개최중</button>
       <button type="button" class="chip" :aria-pressed="status==='upcoming'" @click="setStatus('upcoming')">개최예정</button>
+      <button type="button" class="chip" :aria-pressed="status==='weekend'" @click="setStatus('weekend')">주말 일정 {{ weekend.start.slice(5) }}{{ weekend.end!==weekend.start?' ~ '+weekend.end.slice(5):'' }}</button>
       <button v-if="pick" type="button" class="chip" :aria-pressed="status==='pick'" @click="setStatus('pick')">이번 주말 추천<small>{{ pick.picks.length }}</small></button>
     </div>
     <p v-if="cancelled.length" class="fine-print festival-cancelled">소개 글에 취소·연기 안내가 있는 축제 {{ cancelled.length }}건({{ cancelled.map(i=>i.name).join(', ') }})은 목록에서 뺐어요.</p>

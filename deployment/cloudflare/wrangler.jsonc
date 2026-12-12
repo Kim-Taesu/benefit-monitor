@@ -6,7 +6,7 @@
   "assets": {
     "directory": "../../delivery/cloudflare",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
+    "not_found_handling": "404-page"
   },
   "routes": [
     { "pattern": "ktslab.xyz/benefit-monitor", "zone_name": "ktslab.xyz" },

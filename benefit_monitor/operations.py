@@ -308,7 +308,7 @@ def sanitize(state,source_ids,now):
                 if stamp.tzinfo is None or stamp>now:raise ValueError('Invalid health time')
                 out[field]=stamp.isoformat()
         category=row.get('error_category','')
-        if category in ('dns','tls','timeout','connection','robots_denied','request_budget','parse_or_empty','other') or re.fullmatch('http_[1-5][0-9]{2}',category):
+        if category in ('dns','tls','timeout','connection','robots_denied','request_budget','parse_or_empty','no_eligible_link','other') or re.fullmatch('http_[1-5][0-9]{2}',category):
             out['error_category']=category
         clean['sources'][key]=out
     return clean
@@ -318,6 +318,7 @@ def error_info(error):
     import socket
     import ssl
     from urllib.error import HTTPError,URLError
+    from .collectors.public import NoEligibleLink
     kind=type(error).__name__
     if isinstance(error,HTTPError):category='http_'+str(error.code)
     elif isinstance(error,URLError):return error_info(error.reason) | {'error_type':kind}
@@ -327,6 +328,7 @@ def error_info(error):
     elif isinstance(error,ConnectionError):category='connection'
     elif 'robots' in str(error).lower():category='robots_denied'
     elif 'budget' in str(error).lower():category='request_budget'
+    elif isinstance(error,NoEligibleLink):category='no_eligible_link'
     elif isinstance(error,(ValueError,UnicodeError)):category='parse_or_empty'
     else:category='other'
     return dict(category=category,error_type=kind)
