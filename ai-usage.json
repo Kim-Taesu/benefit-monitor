@@ -2911,6 +2911,221 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-13",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.003072,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001032,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000525,
+          "web_searches": 0
+        },
+        "health": {
+          "requests": 10,
+          "failed": 0,
+          "usd": 0.005183,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001912,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068016,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 10,
+          "failed": 0,
+          "usd": 0.019439,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000853,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002281,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 33,
+          "failed": 0,
+          "usd": 0.032235,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.134548,
+      "total_requests": 62,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 4,
+        "dropped": 0,
+        "records": 331,
+        "recorded_published": 48,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-13",
+        "unchanged": 331,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:0",
+            "field": "valid_until",
+            "issue": "date_mismatch",
+            "quote": "2026-12-31"
+          },
+          {
+            "ref": "item:6",
+            "field": "conditions",
+            "issue": "misleading_text",
+            "quote": "중장년층(만 40~64세, 소득 100% 이하)"
+          },
+          {
+            "ref": "item:4",
+            "field": "conditions",
+            "issue": "contradiction",
+            "quote": "별도 예약·입장료 없이 누구나 자유 이용 가능"
+          },
+          {
+            "ref": "subscription:0",
+            "field": "steps",
+            "issue": "wrong_section",
+            "quote": "임의공급 접수 2026-12-14~2026-12-14"
+          },
+          {
+            "ref": "health:14",
+            "field": "sentence",
+            "issue": "misleading_text",
+            "quote": "무료 결핵검사를 받을 수 있어요"
+          },
+          {
+            "ref": "festival:4",
+            "field": "fee_text",
+            "issue": "contradiction",
+            "quote": "무료 (일부 체험 프로그램 유료)"
+          },
+          {
+            "ref": "item:10",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "3개월 기준 60,000원의 수강료가 있으며 감면 대상이 있음"
+          }
+        ],
+        "total": 9,
+        "screened": {
+          "date_not_past": 2
+        }
+      },
+      "runtime": {
+        "packed": 5996380,
+        "files": 3606,
+        "groups": [
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 593,
+            "bytes": 8170634,
+            "packed": 1897731
+          },
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1654,
+            "bytes": 12951606,
+            "packed": 1802262
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1290,
+            "bytes": 5464860,
+            "packed": 1259708
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1490588,
+            "packed": 141039
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1082271,
+            "packed": 111943
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 38,
+            "bytes": 1060282,
+            "packed": 93902
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 330295,
+            "packed": 82680
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 562943,
+            "packed": 57663
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 328,
+            "referenced": 225
+          },
+          "inputs": {
+            "stored": 593,
+            "referenced": 269
+          },
+          "documents": {
+            "stored": 472,
+            "referenced": 465
+          }
+        },
+        "retention": {
+          "runs": 88,
+          "inputs": 11,
+          "documents": 35,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 9,
+            "pages": 23,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
