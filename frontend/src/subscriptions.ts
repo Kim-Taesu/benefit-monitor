@@ -173,15 +173,14 @@ export function groupByDay(items:Subscription[],today:string,region:string):SubG
  return [...groups.values()];
 }
 
-function won(manwon:number):string{
- if(manwon<10000)return manwon.toLocaleString('ko-KR')+'만';
- const eok=Math.round(manwon/1000)/10;
- return (Number.isInteger(eok)?String(eok):eok.toFixed(1))+'억';
+export function exactPrice(manwon:number):string{
+ const eok=Math.floor(manwon/10000),rest=manwon%10000;
+ return [eok?eok+'억':'',rest?rest.toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' ')+'원';
 }
 export function formatPrice(min:number|null,max:number|null):string|null{
  if(min===null&&max===null)return null;
  const lo=min??max!,hi=max??min!;
- return lo===hi?won(lo):`${won(lo)}~${won(hi)}`;
+ return lo===hi?exactPrice(lo):`${exactPrice(lo)}~${exactPrice(hi)}`;
 }
 export function formatArea(min:number|null,max:number|null):string|null{
  if(min===null&&max===null)return null;
@@ -205,9 +204,9 @@ export function specialSummary(kinds:SubKindCount[],max=4):string{
  const total=kinds.reduce((a,k)=>a+k.count,0),shown=kinds.slice(0,max).map(k=>`${k.name} ${k.count}`);
  return `특공 ${total}세대: ${shown.join(' · ')}${kinds.length>max?` 외 ${kinds.length-max}종`:''}`;
 }
-export function priceOne(manwon:number|null):string{return manwon===null?'문의':formatPrice(manwon,manwon)!;}
-/** 실거래 칸: '43.0억' + '입주권 26.07'. */
+export function priceOne(manwon:number|null):string{return manwon===null?'미확인':exactPrice(manwon);}
+/** 실거래 칸: '43억원' + '입주권 26.07'. */
 export function tradeText(t:SubTrade|null):{price:string;note:string}|null{
  if(!t)return null;
- return {price:formatPrice(t.amount,t.amount)!,note:`${t.kind} ${t.month.slice(2,4)}.${t.month.slice(5,7)}`};
+ return {price:exactPrice(t.amount),note:`${t.kind} ${t.month.slice(2,4)}.${t.month.slice(5,7)}`};
 }

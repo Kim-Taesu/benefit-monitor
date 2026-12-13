@@ -68,9 +68,9 @@ test('my district goes first within a group and is flagged',()=>{
 });
 
 test('price, area and filters',()=>{
- assert.equal(formatPrice(65800,202100),'6.6억~20.2억');
- assert.equal(formatPrice(9500,100000),'9,500만~10억');
- assert.equal(formatPrice(54800,54800),'5.5억');
+ assert.equal(formatPrice(65800,202100),'6억 5,800만원~20억 2,100만원');
+ assert.equal(formatPrice(9500,100000),'9,500만원~10억원');
+ assert.equal(formatPrice(54800,54800),'5억 4,800만원');
  assert.equal(formatPrice(null,null),null);
  assert.equal(formatArea(45.02,126.81),'전용 45~127㎡');
  assert.equal(formatArea(84.9,84.9),'전용 85㎡');
@@ -88,8 +88,8 @@ test('per-type rows, special supply summary and notice PDF link',()=>{
  assert.equal(typeSplit({label:'84D',area:84.96,pyeong:34,general:0,special:1,price:185607,trade:null}),'특공 1');
  assert.equal(typeSplit({label:'74A',area:74,pyeong:null,general:null,special:null,price:null,trade:null}),'');
  assert.equal(specialSummary(r.specialKinds),'특공 54세대: 신혼부부 20 · 다자녀가구 13 · 생애최초 9 · 신생아 9 외 1종');
- assert.equal(priceOne(null),'문의');
- assert.equal(priceOne(110548),'11.1억');
+ assert.equal(priceOne(null),'미확인');
+ assert.equal(priceOne(110548),'11억 548만원');
  assert.equal(parseSubscriptions(raw([item({notice_pdf:'https://evil.example/x.pdf'})]),NOW),null);
  assert.equal(parseSubscriptions(raw([item({types:[{label:'<b>',area:1,pyeong:null,general:null,special:null,price:null,trade:null}]})]),NOW),null);
 });
@@ -97,7 +97,7 @@ test('per-type rows, special supply summary and notice PDF link',()=>{
 test('trade cell text and bad trade rejected',()=>{
  const r=parseSubscriptions(raw([item()]),NOW)!.items[0];
  assert.equal(r.tradeStatus,'checked');
- assert.deepEqual(tradeText(r.types[1].trade),{price:'29.6억',note:'매매 26.07'});
+ assert.deepEqual(tradeText(r.types[1].trade),{price:'29억 6,000만원',note:'매매 26.07'});
  assert.equal(tradeText(null),null);
  const bad=(trade:unknown)=>raw([item({types:[{label:'45',area:45.02,pyeong:18,general:4,special:3,price:65800,trade}]})]);
  assert.equal(parseSubscriptions(bad({amount:1,month:'2026-07',kind:'시세'}),NOW),null);

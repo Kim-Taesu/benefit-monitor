@@ -42,7 +42,7 @@ for(const width of [360,1280])test(`청약 tab shows Seoul·Gyeonggi schedule ca
  const first=section.locator('.subs-card').first();
  await expect(first).toContainText('1순위 접수 중 · 11/5까지');
  await expect(first).toContainText('서울 중랑구');
- await expect(first).toContainText('113세대 · 전용 45~127㎡ · 6.6억~20.2억*');
+ await expect(first).toContainText('113세대 · 전용 45~127㎡ · 6억 5,800만원~20억 2,100만원*');
  await expect(first.locator('.subs-steps li.now')).toHaveText(/1순위 11\/4~5/);
  await expect(first.locator('.subs-steps li.done')).toHaveText(/특별공급 11\/3/);
  await expect(first.locator('.subs-steps li')).toHaveCount(5);
@@ -74,20 +74,23 @@ for(const width of [360,1280])test(`청약 tab shows Seoul·Gyeonggi schedule ca
 });
 const origin=(page:import('@playwright/test').Page)=>new URL(page.url()).origin;
 
-for(const width of [360,1280])test(`청약 AI card sits right under the tabs; a name opens a map search ${width}`,async({page})=>{
+for(const width of [360,1280])test(`청약 검색이 추천보다 먼저 나타나고 요약은 접힌 상태로 시작 ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});
  const pick={schema_version:1,generated_at:'2026-11-04T08:00:00+09:00',day:'2026-11-04',source:'ai',summary:'[테스트] 서울 중랑구와 경기 분당에서 접수가 열려요.',
   picks:[{id:'2026000497',line:'중랑구 1순위·2순위'},{id:'2026910275',line:'분당구 무순위'}]};
  const requests=await open(page,snapshot(undefined,{subscriptions:bundle(ITEMS),subscription_pick:pick}));
  await page.getByRole('tab',{name:/청약/}).click();
  const card=page.locator('.subs-pick');
+ await expect(card).toBeHidden();
+ expect((await page.locator('#subs-q').boundingBox())!.y).toBeGreaterThan((await page.locator('#site-tabs').boundingBox())!.y);
+ await page.locator('.weekly-summary>summary').click();
  await expect(card.locator('.grocery-badge')).toHaveText('🤖 AI 작성');
  await expect(card.locator('.pick-summary')).toHaveText('[테스트] 서울 중랑구와 경기 분당에서 접수가 열려요.');
  await expect(card.locator('.pick-list>li')).toHaveCount(2);
  await expect(card.locator('.pick-list>li').first()).toContainText('[테스트] 중화역 센트로');
  await expect(card.locator('.pick-list>li').first()).toContainText('서울 중랑구 · 1순위 접수 중 · 11/5까지');
- const [t,c,h]=await Promise.all([page.locator('#site-tabs').boundingBox(),card.boundingBox(),page.locator('#subs-title').boundingBox()]);
- expect(c!.y).toBeGreaterThan(t!.y);expect(c!.y).toBeLessThan(h!.y);
+ const [c,h]=await Promise.all([card.boundingBox(),page.locator('#subs-q').boundingBox()]);
+ expect(c!.y).toBeGreaterThan(h!.y);
  const first=page.locator('.subs-card').first();
  const kakao=first.getByRole('link',{name:/카카오맵/});
  await expect(kakao).toHaveAttribute('href','https://map.kakao.com/link/search/'+encodeURIComponent('중랑구 [테스트] 중화역 센트로'));
@@ -105,6 +108,9 @@ test('청약 rule pick keeps the card without any model text',async({page})=>{
  await open(page,snapshot(undefined,{subscriptions:bundle(ITEMS),subscription_pick:pick}));
  await page.getByRole('tab',{name:/청약/}).click();
  const card=page.locator('.subs-pick');
+ await expect(card).toBeHidden();
+ expect((await page.locator('#subs-q').boundingBox())!.y).toBeGreaterThan((await page.locator('#site-tabs').boundingBox())!.y);
+ await page.locator('.weekly-summary>summary').click();
  await expect(card.locator('.grocery-badge')).toHaveText('자동 선정');
  await expect(card.locator('.pick-summary')).toHaveCount(0);await expect(card.locator('.pick-line')).toHaveCount(0);
 });
@@ -163,13 +169,13 @@ for(const width of [360,1280])test(`card shows per-type table, supply type and n
  await expect(card).toContainText('총 3세대 · 공고 11/4');
  const rows=card.locator('.subs-types tbody tr');
  await expect(rows).toHaveCount(3);
- await expect(rows.nth(0)).toContainText(/일반 1.*43.*20평.*11\.1억/);
- await expect(rows.nth(0).locator('td.trade')).toHaveText(/23\.8억\s*입주권 26\.06/);
- await expect(rows.nth(2).locator('td.trade')).toHaveText(/43\.0억|43억/);
- await expect(rows.nth(2)).toContainText(/특공 1.*84D.*34평.*18\.6억/);
+ await expect(rows.nth(0)).toContainText(/43.*43\.73㎡.*20평.*일반 1.*11억 548만원/);
+ await expect(rows.nth(0).locator('td.trade')).toHaveText(/23억 8,000만원\s*입주권 1건 2026-06/);
+ await expect(rows.nth(2).locator('td.trade')).toHaveText(/43억원/);
+ await expect(rows.nth(2)).toContainText(/84D.*84\.96㎡.*34평.*특공 1.*18억 5,607만원/);
  await card.getByRole('button',{name:'주택형 1개 더 보기'}).click();
  await expect(rows).toHaveCount(4);
- await expect(rows.nth(3)).toContainText('문의');
+ await expect(rows.nth(3)).toContainText('미확인');
  await expect(card).toContainText('특공 1세대: 신혼부부 1');
  await expect(card.locator('.subs-steps')).toContainText('일반공급 11/6');
  await expect(card.getByRole('link',{name:/모집공고문 PDF/})).toHaveAttribute('href',PDF);
@@ -216,4 +222,61 @@ test('공고 PDF와 주변 매매의 근거와 비용 한계를 함께 표시한
  await expect(page.locator('.nearby-sales')).toContainText('첫단지 · 둘째단지');
  await expect(page.locator(".subs-card").getByText(/예상 수익으로 볼 수 없어요/)).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+for(const width of [360,390,1440])test(`검색 위치 유지와 주간 일정 탐색 ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:850});
+ await open(page,snapshot(undefined,{subscriptions:bundle(ITEMS)}));
+ await page.getByRole('tab',{name:/청약/}).click();
+ const search=page.locator('#subs-q'),lead=page.locator('.spotlight'),week=page.locator('.week-board');
+ const top=(await search.boundingBox())!.y;
+ expect(top).toBeLessThan(300);
+ await search.fill('분당');
+ await expect(lead).toBeHidden();
+ expect((await search.boundingBox())!.y).toBe(top);
+ await search.clear();
+ await expect(lead).toBeVisible();
+ expect((await search.boundingBox())!.y).toBe(top);
+ const a=(await lead.boundingBox())!,b=(await week.boundingBox())!;
+ if(width>=880){expect(a.y).toBe(b.y);expect(b.x).toBeGreaterThan(a.x+a.width);}
+ else expect(b.y).toBeGreaterThan(a.y+a.height);
+ await expect(week.locator('.week-days button')).toHaveCount(7);
+ await week.getByRole('button',{name:/11\/5 .*접수 2곳/}).click();
+ await expect(week.locator('.week-list button')).toHaveCount(2);
+ await week.locator('.week-list').getByRole('button',{name:/분당/}).click();
+ const card=page.locator('#sub-2026910275');
+ await expect(card).toBeFocused();
+ for(const link of await card.locator('.map-links a').all())expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+});
+
+test('추천에서 바로 저장하고 통합 저장함에서 변경된 청약과 혜택 확인',async({page})=>{
+ await page.setViewportSize({width:360,height:820});
+ await open(page,snapshot(undefined,{subscriptions:bundle(ITEMS)}));
+ await page.locator('.favorite-toggle').first().click();
+ await page.getByRole('tab',{name:/청약/}).click();
+ const lead=page.locator('.spotlight');
+ await lead.getByRole('button',{name:/관심 등록/}).click();
+ await expect(page.locator('.saved-button')).toContainText('저장함 2');
+ await lead.getByText('일정 저장',{exact:true}).click();
+ await lead.getByLabel('저장할 일정').selectOption({index:1});
+ const file=page.waitForEvent('download');
+ await lead.getByRole('button',{name:'.ics 다운로드'}).click();
+ expect((await file).suggestedFilename()).toBe('2026000497-2026-11-04.ics');
+ await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(undefined,{subscriptions:bundle([sub({announce:'2026-11-13'})])})}));
+ await page.reload();
+ await page.locator('.saved-button').click();
+ await expect(page.locator('#results')).toBeFocused();
+ await expect(page.locator('.saved-subs')).toContainText('일정 변경');
+ await expect(page.locator('#results .bcard')).toHaveCount(1);
+ await expect(page.locator('#results .bcard')).toBeInViewport();
+ const scope=page.getByRole('group',{name:'저장함 분류'});
+ await scope.getByRole('button',{name:'혜택 1'}).click();
+ await expect(page.locator('.saved-subs')).toHaveCount(0);
+ await scope.getByRole('button',{name:'청약 1'}).click();
+ await expect(page.locator('#results .bcard')).toHaveCount(0);
+ await page.locator('.saved-subs a').click();
+ await expect(page.locator('#sub-2026000497')).toBeFocused();
+ await page.locator('#sub-2026000497').getByRole('button',{name:/관심 해제/}).click();
+ await expect(page.locator('.saved-button')).toContainText('저장함 1');
 });

@@ -2,7 +2,7 @@
 import SubscriptionActions from './SubscriptionActions.vue';
 import {priceEvidence,spotlight,snapshot,writeWatches,changed,type Watches} from './subscriptionTools';
 import { computed, ref, watch, nextTick } from 'vue';
-import { CALENDAR_PAGE, KIND_LABELS, badge, filterSubs, formatArea, formatPrice, groupByDay, isMine, kakaoMapUrl, kstDate, naverMapUrl, placeLabel, priceOne, specialSummary, timeline, tradeText, typeSplit } from './subscriptions';
+import { CALENDAR_PAGE, KIND_LABELS, badge, filterSubs, exactPrice, formatArea, formatPrice, groupByDay, isMine, kakaoMapUrl, kstDate, naverMapUrl, placeLabel, priceOne, specialSummary, timeline, typeSplit } from './subscriptions';
 import type { SubscriptionPick } from './picks';
 import PickCard from './PickCard.vue';
 import type { KindFilter, Subscription, SubscriptionBundle } from './subscriptions';
@@ -16,6 +16,7 @@ const today=computed(()=>kstDate(props.now));
 const watches=defineModel<Watches>('watches',{required:true});
 const supply=ref('');
 const watching=ref(false),message=ref('');
+watch([query,area,kind,watching,()=>props.target],()=>{message.value='';});
 const watched=computed(()=>props.bundle.items.filter(i=>watches.value[i.id]));
 function updateWatch(i:Subscription,save:boolean){
  const next={...watches.value};
@@ -45,12 +46,21 @@ watch(supplies,values=>{if(kind.value!=='remain'||values.length<2||!values.inclu
 const filtered=computed(()=>byKind.value.filter(i=>!supply.value||i.supply===supply.value));
 // 카드마다 배지·단계를 한 번만 계산한다.
 const featured=computed(()=>spotlight(filtered.value,today.value,region.value));
-function exactPrice(value:number){
- const eok=Math.floor(value/10000),rest=value%10000;
- return [eok?eok+'억':'',rest?rest.toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' ')+'원';
+const showHighlights=computed(()=>!watching.value&&!query.value&&!kind.value&&!area.value&&!props.target);
+const week=computed(()=>Array.from({length:7},(_,offset)=>{
+ const date=new Date(Date.parse(today.value)+offset*86400000);
+ const day=date.toISOString().slice(0,10);
+ const items=filtered.value.filter(i=>i.steps.some(step=>step.start<=day&&step.end>=day));
+ return {day,items,weekday:'일월화수목금토'[date.getUTCDay()]};
+}));
+const selectedDate=ref('');
+const schedule=computed(()=>week.value.find(d=>d.day===selectedDate.value&&d.items.length)||week.value.find(d=>d.items.length));
+function stepLabels(i:Subscription,day:string){
+ return i.steps.filter(step=>step.start<=day&&step.end>=day).map(step=>step.label).join(' · ');
 }
 const featuredPrice=computed(()=>featured.value?.item.types.find(t=>t.nearby)||
- featured.value?.item.types.find(t=>t.price&&t.trade?.kind==='매매'));
+ featured.value?.item.types.find(t=>t.price&&t.trade?.kind==='매매')||
+ featured.value?.item.types.find(t=>t.price));
 const groups=computed(()=>groupByDay(filtered.value,today.value,region.value)
  .map(g=>({...g,cards:g.items.map(i=>({i,badge:badge(i,today.value),steps:timeline(i,today.value),mine:isMine(i,region.value)}))})));
 const KINDS=Object.entries(KIND_LABELS) as [Exclude<KindFilter,''>,string][];
@@ -64,8 +74,6 @@ function facts(i:Subscription){
  const price=formatPrice(i.priceMin,i.priceMax);
  return [i.units?`${i.units.toLocaleString('ko-KR')}세대`:null,formatArea(i.areaMin,i.areaMax),price?price+'*':null].filter(Boolean).join(' · ');
 }
-const hasSplit=(i:Subscription)=>i.types.some(t=>typeSplit(t));
-const hasPyeong=(i:Subscription)=>i.types.some(t=>t.pyeong!==null);
 const hasComparison=(i:Subscription)=>i.types.some(t=>t.nearby);
 function difference(price:number,median:number){
  const amount=Math.abs(price-median).toLocaleString('ko-KR');
@@ -77,13 +85,31 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
 <template>
   <section class="subs" aria-labelledby="subs-title">
     <p v-if="target&&!bundle.items.some(i=>i.id===target)" role="status">공유받은 공고를 현재 목록에서 확인할 수 없어요.</p>
+    <div class="sec-title"><h2 id="subs-title">🏠 서울·경기 청약 일정 <span aria-live="polite" aria-atomic="true">{{ filtered.length }}곳</span></h2></div>
+    <div class="tools festival-filters">
+      <div class="field grow"><label for="subs-q">검색</label><input id="subs-q" v-model="query" type="search" maxlength="60" placeholder="단지명, 지역 (예: 분당)" autocomplete="off"></div>
+      <div class="field"><label for="subs-region">우선 표시</label><select id="subs-region" v-model="region"><option value="">지역 무관</option><option v-for="d in DISTRICTS" :key="d">{{ d }}</option></select></div>
+    </div>
+    <div class="sub-filters">
+    <div class="chips" role="group" aria-label="지역 고르기">
+      <button type="button" class="chip" :aria-pressed="area===''" @click="area=''">서울·경기<small>{{ areaCount('서울')+areaCount('경기') }}</small></button>
+      <button v-for="a in (['서울','경기'] as const)" :key="a" type="button" class="chip" :aria-pressed="area===a" @click="area=area===a?'':a">{{ a }}<small>{{ areaCount(a) }}</small></button>
+    </div>
+    <div class="chips" role="group" aria-label="주택 종류 고르기">
+      <button v-for="[k,label] in KINDS" :key="k" type="button" class="chip" :aria-pressed="kind===k" @click="kind=kind===k?'':k">{{ label }}<small>{{ kindCount(k) }}</small></button>
+    </div>
+    </div>
+    <div v-if="kind==='remain'&&supplies.length>1" class="chips" role="group" aria-label="잔여 공급 유형">
+      <button v-for="label in supplies" :key="label" type="button" class="chip" :aria-pressed="supply===label" @click="supply=supply===label?'':label">{{ label }}</button>
+    </div>
     <div v-if="Object.keys(watches).length" class="watch-summary">
       <button type="button" class="chip" :aria-pressed="watching" @click="watching=!watching">관심 청약만 보기 {{ watched.length }}</button>
       <p v-if="watched.length<Object.keys(watches).length" class="fine-print">현재 확인할 수 없는 관심 공고 {{ Object.keys(watches).length-watched.length }}건 · 종료 여부 미확인 <button type="button" class="link-button" @click="clearUnavailable">미확인 공고만 관심 해제</button></p>
       <template v-for="i in watched" :key="i.id"><button v-if="changed(i,watches[i.id])" class="link-button" @click="jump(i.id)">{{ i.name }} · {{ changed(i,watches[i.id]) }} 변경 확인</button></template>
     </div>
     <p v-if="message" role="status" class="fine-print">{{ message }}</p>
-    <article v-if="featured&&!watching&&!query&&!kind&&!area" class="spotlight">
+    <div v-if="showHighlights&&(featured||pick)" class="sub-highlights">
+    <article v-if="featured" class="spotlight">
       <h3>이번 주 주목할 청약</h3>
       <button type="button" class="link-button" @click="jump(featured.item.id)">{{ featured.item.name }} →</button>
       <p>{{ placeLabel(featured.item) }} · {{ featured.reason }}</p>
@@ -91,13 +117,32 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
       <dl v-if="featuredPrice?.price" class="price-pair">
         <div><dt>{{ featuredPrice.label }}형 공급 최고가</dt><dd>{{ exactPrice(featuredPrice.price) }}</dd></div>
         <div v-if="featuredPrice.nearby"><dt>{{ featured.item.dong }} 타 단지 매매 중앙값 · {{ featuredPrice.nearby.count }}건</dt><dd>{{ exactPrice(featuredPrice.nearby.median) }}</dd></div>
-        <div v-else-if="featuredPrice.trade"><dt>같은 단지 매매 1건 · {{ featuredPrice.trade.month }}</dt><dd>{{ exactPrice(featuredPrice.trade.amount) }}</dd></div>
+        <div v-else-if="featuredPrice.trade?.kind==='매매'"><dt>같은 단지 매매 1건 · {{ featuredPrice.trade.month }}</dt><dd>{{ exactPrice(featuredPrice.trade.amount) }}</dd></div>
       </dl>
-      <p v-if="featuredPrice" class="fine-print">층·옵션·세금 차이가 있어 예상 수익으로 볼 수 없어요.</p>
+      <p v-if="featuredPrice?.nearby||featuredPrice?.trade?.kind==='매매'" class="fine-print">층·옵션·세금 차이가 있어 예상 수익으로 볼 수 없어요.</p>
       <p v-else class="fine-print">{{ priceEvidence(featured.item) }}</p>
       <p class="fine-print">7일 안에 접수하는 공고 중 관심 지역과 마감일을 우선했어요. 신청 자격과 당첨 가능성은 확인하지 않았어요.</p>
+      <SubscriptionActions :key="featured.item.id" :item="featured.item" :today="today" :saved="watches[featured.item.id]" @save="updateWatch(featured.item,true)" @remove="updateWatch(featured.item,false)"/>
+      <a class="spot-notice" :href="featured.item.noticePdf||featured.item.url" target="_blank" rel="noopener noreferrer">{{ featured.item.noticePdf?'모집공고문 PDF':featured.item.url===CALENDAR_PAGE?'청약홈 달력':'청약홈 공고' }} 확인 ↗</a>
     </article>
-    <PickCard v-if="pick&&!watching&&!query&&!kind&&!area" id="subs-pick" class="subs-pick" title="이번 주 청약 한눈에" :source="pick.source" :summary="pick.summary" :count="pick.picks.length" :first="3" unit="곳" v-slot="{limit}"
+      <section v-if="schedule" class="week-board" aria-label="7일간 접수 일정">
+        <h3>날짜별 청약 접수</h3>
+        <p class="fine-print">공고의 접수 기간 기준입니다. 휴일과 실제 접수 시간은 공고를 확인하세요.</p>
+        <div class="week-days">
+          <button v-for="d in week" :key="d.day" :disabled="!d.items.length" :aria-pressed="schedule.day===d.day"
+            :aria-label="md(d.day)+' '+d.weekday+'요일 접수 '+d.items.length+'곳'" @click="selectedDate=d.day">
+            <small>{{ d.weekday }}</small><strong>{{ d.day.slice(-2) }}</strong><small>{{ d.items.length?d.items.length+'곳':'–' }}</small>
+          </button>
+        </div>
+        <h4>{{ md(schedule.day) }} 접수 · {{ schedule.items.length }}곳</h4>
+        <div class="week-list">
+          <button v-for="i in schedule.items" :key="i.id" type="button" @click="jump(i.id)">{{ i.name }} <small>{{ stepLabels(i,schedule.day) }}</small></button>
+        </div>
+      </section>
+    </div>
+    <details v-if="showHighlights&&pick" class="weekly-summary">
+      <summary>이번 주 청약 요약 · {{ pick.source==='ai'?'AI 작성':'자동 선정' }} · {{ pick.picks.length }}곳</summary>
+    <PickCard v-if="pick" id="subs-pick" class="subs-pick" title="이번 주 청약 한눈에" :source="pick.source" :summary="pick.summary" :count="pick.picks.length" :first="3" unit="곳" v-slot="{limit}"
       :note="pick.source==='ai'?'개인 정보 없이 AI가 공개된 청약 일정 안에서 쓴 요약이에요. 날짜는 청약홈 데이터 그대로이고, 신청 자격·당첨 가능성은 판단하지 않아요.':'접수가 가까운 순으로 자동 선정했어요. 신청 자격·당첨 가능성은 판단하지 않아요.'">
       <ul class="pick-list">
         <li v-for="p in pick.picks.slice(0,limit)" :key="p.item.id">
@@ -106,22 +151,8 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
         </li>
       </ul>
     </PickCard>
-    <div class="sec-title"><h2 id="subs-title">🏠 서울·경기 청약 일정 <span aria-live="polite" aria-atomic="true">{{ filtered.length }}곳</span></h2></div>
+    </details>
     <p class="subs-lede">앞으로 {{ bundle.windowDays }}일 안에 접수하는 단지예요. 청약홈 일정을 옮겼고, 신청 자격·당첨 가능성은 확인하지 않았어요. <span class="subs-time">수집 <time :datetime="bundle.fetchedAt">{{ formatDate(bundle.fetchedAt) }}</time></span></p>
-    <div class="tools festival-filters">
-      <div class="field"><label for="subs-region">내 지역</label><select id="subs-region" v-model="region"><option value="">서울 전체</option><option v-for="d in DISTRICTS" :key="d">{{ d }}</option></select></div>
-      <div class="field grow"><label for="subs-q">검색</label><input id="subs-q" v-model="query" type="search" maxlength="60" placeholder="단지명, 지역 (예: 분당)" autocomplete="off"></div>
-    </div>
-    <div class="chips" role="group" aria-label="지역 고르기">
-      <button type="button" class="chip" :aria-pressed="area===''" @click="area=''">서울·경기<small>{{ areaCount('서울')+areaCount('경기') }}</small></button>
-      <button v-for="a in (['서울','경기'] as const)" :key="a" type="button" class="chip" :aria-pressed="area===a" @click="area=area===a?'':a">{{ a }}<small>{{ areaCount(a) }}</small></button>
-    </div>
-    <div class="chips" role="group" aria-label="주택 종류 고르기">
-      <button v-for="[k,label] in KINDS" :key="k" type="button" class="chip" :aria-pressed="kind===k" @click="kind=kind===k?'':k">{{ label }}<small>{{ kindCount(k) }}</small></button>
-    </div>
-    <div v-if="kind==='remain'&&supplies.length>1" class="chips" role="group" aria-label="잔여 공급 유형">
-      <button v-for="label in supplies" :key="label" type="button" class="chip" :aria-pressed="supply===label" @click="supply=supply===label?'':label">{{ label }}</button>
-    </div>
     <details class="subs-glossary">
       <summary>특별공급·1순위·무순위가 뭐예요?</summary>
       <dl>
@@ -139,14 +170,20 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
       <ul class="subs-grid">
         <li v-for="{i,badge:b,steps,mine} in g.cards" :key="i.id" :id="'sub-'+i.id" tabindex="-1" class="benefit-card subs-card" :class="{mine}">
           <p class="bcard-top"><span class="badge timing" :class="{urgent:b.tone==='urgent',soon:b.tone==='soon'}">{{ b.text }}</span><span class="badge supply-badge">{{ i.supply }}</span><span class="category">{{ placeLabel(i) }}</span><span v-if="mine" class="badge mine-badge">📍 내 지역</span></p>
-          <h4 class="subs-name"><a class="subs-map" :href="kakaoMapUrl(i)" target="_blank" rel="noopener noreferrer">{{ i.name }}<span aria-hidden="true"> 📍</span><span class="sr-only"> (카카오맵에서 위치 검색, 새 창)</span></a> <a class="subs-map-alt" :href="naverMapUrl(i)" target="_blank" rel="noopener noreferrer">네이버지도<span class="sr-only">에서 {{ i.name }} 검색 (새 창)</span></a></h4>
+          <h4 class="subs-name">{{ i.name }}</h4>
+          <nav class="map-links" :aria-label="i.name+' 지도 검색'">
+            <a :href="kakaoMapUrl(i)" target="_blank" rel="noopener noreferrer">카카오맵 ↗</a>
+            <a :href="naverMapUrl(i)" target="_blank" rel="noopener noreferrer">네이버지도 ↗</a>
+          </nav>
           <p v-if="facts(i)" class="subs-facts">{{ facts(i) }}</p>
           <p v-else class="subs-facts muted">세대수·면적·금액은 공고에서 확인하세요</p>
           <table v-if="i.types.length" class="subs-types">
             <caption class="sr-only">{{ i.name }} 주택형별 면적과 분양가</caption>
-            <thead><tr><th v-if="hasSplit(i)" scope="col">구분</th><th scope="col">전용㎡</th><th v-if="hasPyeong(i)" scope="col">평형</th><th scope="col">분양가*</th><th v-if="hasTrade(i)" scope="col">실거래†</th></tr></thead>
+            <thead><tr><th scope="col">주택형 · 전용면적</th><th scope="col">공급 최고가</th><th v-if="hasTrade(i)" scope="col">동일 단지 거래†</th></tr></thead>
             <tbody><tr v-for="t in (open.has(i.id)?i.types:i.types.slice(0,TYPE_ROWS))" :key="t.label">
-              <td v-if="hasSplit(i)">{{ typeSplit(t) }}</td><th scope="row">{{ t.label }}</th><td v-if="hasPyeong(i)">{{ t.pyeong!==null?t.pyeong+'평':'' }}</td><td class="price">{{ priceOne(t.price) }}</td><td v-if="hasTrade(i)" class="price trade"><template v-if="tradeText(t.trade)">{{ tradeText(t.trade)!.price }}<small>{{ tradeText(t.trade)!.note }}</small></template><template v-else>—</template></td>
+              <th scope="row">{{ t.label }}<small>{{ t.area }}㎡<template v-if="t.pyeong!==null"> · {{ t.pyeong }}평</template></small><small v-if="typeSplit(t)">{{ typeSplit(t) }}</small></th>
+              <td class="price">{{ priceOne(t.price) }}</td>
+              <td v-if="hasTrade(i)" class="price trade"><template v-if="t.trade">{{ exactPrice(t.trade.amount) }}<small>{{ t.trade.kind }} 1건 <time :datetime="t.trade.month">{{ t.trade.month }}</time></small></template><template v-else>—</template></td>
             </tr></tbody>
           </table>
           <button v-if="i.types.length>TYPE_ROWS" type="button" class="link-button subs-more" :aria-expanded="open.has(i.id)" @click="toggle(i.id)">{{ open.has(i.id)?'접기':`주택형 ${i.types.length-TYPE_ROWS}개 더 보기` }}</button>
@@ -164,13 +201,13 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
             <ul>
               <li v-for="t in i.types" :key="t.label">
                 <strong>{{ t.label }} · 전용 {{ t.area }}㎡</strong>
-                <p>공급금액 {{ t.price===null?'미확인':t.price.toLocaleString('ko-KR')+'만원' }}</p>
+                <p>공급금액 {{ t.price===null?'미확인':exactPrice(t.price) }}</p>
                 <div v-if="t.nearby&&t.price" class="nearby-sales">
-                  <p>매매 중앙값 {{ t.nearby.median.toLocaleString('ko-KR') }}만원 · 공급 최고가가 {{ difference(t.price,t.nearby.median) }}</p>
+                  <p>매매 중앙값 {{ exactPrice(t.nearby.median) }} · 공급 최고가가 {{ difference(t.price,t.nearby.median) }}</p>
                   <small>{{ t.nearby.start }} ~ {{ t.nearby.end }} · {{ t.nearby.complexes }}개 단지 {{ t.nearby.count }}건 · 확장비와 세금 등 추가 비용 미반영</small>
                   <p><small>비교 단지 · {{ t.nearby.names.join(' · ') }}</small></p>
                 </div>
-                <p v-if="t.trade">{{ t.trade.kind }} {{ t.trade.amount.toLocaleString('ko-KR') }}만원 · {{ t.trade.month }}</p>
+                <p v-if="t.trade">{{ t.trade.kind }} {{ exactPrice(t.trade.amount) }} · {{ t.trade.month }}</p>
               </li>
             </ul>
             <p class="fine-print">모집공고에서 층·호별 금액, 확장비, 계약금 납부일과 거주·전매 조건을 확인하세요.</p>

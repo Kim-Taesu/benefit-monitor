@@ -91,6 +91,8 @@ test('past the file cutoff the previous list stays with a notice; timing shows o
  await capture(page,'state-carried-over');
  await setup(page,snapshot(items,{pipeline_timing:{collect_started_at:'2026-11-04T03:21:00+09:00',collect_finished_at:'2026-11-04T03:47:00+09:00',collect_seconds:720,
   ai_started_at:'2026-11-04T03:48:00+09:00',ai_finished_at:'2026-11-04T04:01:00+09:00',published_at:'2026-11-04T04:02:10+09:00'}}));await page.reload();
+ await expect(page.locator('.refresh-line')).toHaveCount(0);
+ await page.locator('.timing-toggle').click();
  await expect(page.locator('.refresh-line')).toHaveText('⏱ 오늘 데이터 준비 03:21 시작 → 04:02 공개 · 크롤링 12분 · AI 생각 13분 · 게시 1분');
  await capture(page,'refresh-timing');
 });
@@ -151,13 +153,13 @@ test('favorites persist, remain filterable and return focus after removal',async
  await setup(page);await page.goto('./');const card=page.locator('article').filter({has:page.getByRole('heading',{name:'[테스트] 문화 체험 안내',exact:true})});
  await card.getByRole('button',{name:'[테스트] 문화 체험 안내 즐겨찾기',exact:true}).click();
  await expect(card.getByRole('button',{name:'[테스트] 문화 체험 안내 즐겨찾기',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.reload();await page.getByRole('button',{name:/즐겨찾기만 보기/}).click();await expect(page.locator('article')).toHaveCount(1);
+ await page.reload();await page.getByRole('button',{name:/저장함/}).click();await expect(page.locator('article')).toHaveCount(1);
  await page.getByRole('button',{name:'[테스트] 문화 체험 안내 즐겨찾기',exact:true}).click();await expect(page.locator('article')).toHaveCount(0);await expect(page.locator('#results')).toBeFocused();
- await page.getByRole('button',{name:'필터 초기화',exact:true}).last().click();await expect(page.locator('article')).toHaveCount(6);
+ await page.getByRole('button',{name:'혜택 둘러보기'}).click();await expect(page.locator('article')).toHaveCount(6);
 });
 test('saved items disappear when their display cutoff expires',async({page})=>{
  await setup(page,snapshot([item({display_until:'2026-11-04T12:00:03+09:00'})]));await page.goto('./');
- await page.getByRole('button',{name:'[테스트] 문화 체험 안내 즐겨찾기',exact:true}).click();await page.getByRole('button',{name:/즐겨찾기만 보기/}).click();await expect(page.locator('article')).toHaveCount(1);
+ await page.getByRole('button',{name:'[테스트] 문화 체험 안내 즐겨찾기',exact:true}).click();await page.getByRole('button',{name:/저장함/}).click();await expect(page.locator('article')).toHaveCount(1);
  await page.clock.fastForward(4000);await expect(page.locator('article')).toHaveCount(0);await expect(page.getByText(/현재 유효성을 확인할 수 없는 저장 항목 1건/)).toBeVisible();
 });
 test('blocked favorite storage never shows a false saved state',async({page})=>{
@@ -175,6 +177,7 @@ test('reviewed numerical benefit shows its qualifier, conditions and safely esca
  await page.setViewportSize({width:390,height:844});await setup(page,snapshot([item({benefit_value:reviewedValue})]));await page.goto('./');
  const card=page.locator('article');await expect(card.locator('.benefit-highlight')).toHaveCount(0);await expect(card).toContainText('유료');
  await card.locator('.card-open').click();await expect(card.locator('.value-evidence')).toContainText(reviewedValue.conditions);await expect(card.locator('.value-evidence')).toContainText('<img src=x onerror=alert(1)>');await expect(card.locator('img')).toHaveCount(0);
+ await card.getByText('수치 검증 근거',{exact:true}).click();
  const link=card.getByRole('link',{name:'금액 근거 원문 (새 창)',exact:true});await expect(link).toHaveAttribute('href',reviewedValue.evidence_url);await expect(link).toHaveAttribute('rel','noopener noreferrer');
  await page.addScriptTag({path:axePath});const a11y=await page.evaluate(async()=>await (window as any).axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));expect(a11y.violations).toEqual([]);
  await capture(page,'benefit-value-details');
