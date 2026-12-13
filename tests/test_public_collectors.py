@@ -70,5 +70,20 @@ class PublicCollectorTests(unittest.TestCase):
             public.collect(dict(SH, collector='paid_api'), NOW)
 
 
+class HeritageDiagnosticsTests(unittest.TestCase):
+    def test_no_allowed_link_and_malformed_xml_have_distinct_failure_categories(self):
+        from benefit_monitor import operations
+        for body, category in [(HERITAGE_XML, 'no_eligible_link'), (b'<result/>', 'parse_or_empty'),
+                               (b'<result><item/></result>', 'parse_or_empty'), (b'<broken', 'parse_or_empty')]:
+            with self.subTest(category=category), patch.object(public, 'fetch', side_effect=[ALLOW, body, body]):
+                with self.assertRaises(ValueError) as raised:
+                    public.collect(dict(HERITAGE, domains=['www.khs.go.kr']), NOW)
+                self.assertEqual(operations.error_info(raised.exception)['category'], category)
+
+    def test_namespace_preserves_allowed_detail(self):
+        rows = public.parse_heritage_events(HERITAGE_XML.replace(b'<result>', b'<result xmlns="urn:test">'))
+        self.assertEqual(rows[0]['url'], 'https://royal.khs.go.kr/event/1')
+
+
 if __name__ == '__main__':
     unittest.main()

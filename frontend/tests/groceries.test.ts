@@ -284,3 +284,12 @@ test('discountStatus reads every shown line, then the remaining count (screen-re
  assert.equal(discountStatus(discountsFor(ls.slice(0,1),'godeungeo')),'진행 중인 공식 할인행사 한국 수산식품 홍보주간 최대 50% · 대형마트·온라인몰 · 11/20까지');
  assert.equal(discountStatus({shown:[],more:0}),'');
 });
+
+import {weeklyDrops} from '../src/groceries.ts';
+test('전주 하락 목록은 전일 대체가·결측·상승 품목을 제외한다',()=>{
+ const rows=parseGroceries(raw(),NOW)!.rows;
+ const row=rows.find(r=>r.kind==='produce')!;
+ const drops=weeklyDrops([row,{...row,current:100,weekAgo:null},{...row,current:100,currentLabel:'1일전'},
+  {...row,current:100,weekAgo:200},{...row,current:90,weekAgo:100}]);
+ assert.deepEqual(drops.map(x=>x.drop),[50,10]);
+});

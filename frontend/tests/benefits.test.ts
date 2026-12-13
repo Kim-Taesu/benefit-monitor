@@ -159,3 +159,22 @@ test('every category shows its emoji first', () => {
   assert.deepEqual(categories.map(categoryLabel), ['💸 할인·적립','🤝 생활지원','🎨 문화·체험','📚 교육·강좌','🙋 공모·참여','📌 기타']);
   assert.equal(categoryLabel('알 수 없음'), '📌 알 수 없음');
 });
+
+import {groupBenefits} from '../src/benefits.ts';
+test('같은 공지의 복수 원문을 보존하고 비용·기간·조건이 다르면 분리한다',()=>{
+ const base=adapt(snapshot([item()]),NOW).items[0];
+ const second={...base,url:'https://mediahub.seoul.go.kr/archives/2'};
+ const groups=groupBenefits([base,second,{...second,fee_status:'free'},{...second,valid_until:null},{...second,conditions:'추가 요금'}]);
+ assert.equal(groups.length,4);
+ assert.deepEqual(groups[0],[base,second]);
+});
+
+test('분 단위 마감은 해당 분 정각에 닫고 검증 시각과 잘못된 날짜의 검사는 유지한다',()=>{
+ const close=Date.parse('2026-11-04T13:00+09:00');
+ const data=snapshot([item({deadline_at:'2026-11-04T13:00+09:00'})]);
+ assert.equal(adapt(data,close-1).items[0].deadline_at,'2026-11-04T13:00:00+09:00');
+ assert.equal(adapt(data,close).items.length,0);
+ for(const deadline_at of ['2026-11-04T13:00','2026-11-04T27:00+09:00','2026-11-31T13:00+09:00'])
+  assert.equal(adapt(snapshot([item({deadline_at})]),NOW).items.length,0);
+ assert.equal(adapt(snapshot([item({verified_at:'2026-11-04T09:00+09:00'})]),NOW).items.length,0);
+});

@@ -14,7 +14,7 @@ test('first visit explains the service; a later visit marks only newly published
  });
  await page.goto('./');
  const intro=page.locator('.intro');
- await expect(intro).toContainText('서울에서 챙길 수 있는 생활 혜택을 매일 모아 드려요');
+ await expect(intro).toContainText('매일 확인하는 서울 생활 혜택');
  await expect(page.locator('.since')).toHaveCount(0);await expect(page.locator('.badge.new')).toHaveCount(0);
  await page.reload();await expect(intro).toBeVisible();
  await intro.getByRole('button',{name:'닫기'}).click();await expect(intro).toHaveCount(0);

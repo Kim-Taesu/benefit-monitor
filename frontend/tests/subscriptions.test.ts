@@ -68,9 +68,9 @@ test('my district goes first within a group and is flagged',()=>{
 });
 
 test('price, area and filters',()=>{
- assert.equal(formatPrice(65800,202100),'6.6억~20.2억');
- assert.equal(formatPrice(9500,100000),'9,500만~10억');
- assert.equal(formatPrice(54800,54800),'5.5억');
+ assert.equal(formatPrice(65800,202100),'6억 5,800만원~20억 2,100만원');
+ assert.equal(formatPrice(9500,100000),'9,500만원~10억원');
+ assert.equal(formatPrice(54800,54800),'5억 4,800만원');
  assert.equal(formatPrice(null,null),null);
  assert.equal(formatArea(45.02,126.81),'전용 45~127㎡');
  assert.equal(formatArea(84.9,84.9),'전용 85㎡');
@@ -88,8 +88,8 @@ test('per-type rows, special supply summary and notice PDF link',()=>{
  assert.equal(typeSplit({label:'84D',area:84.96,pyeong:34,general:0,special:1,price:185607,trade:null}),'특공 1');
  assert.equal(typeSplit({label:'74A',area:74,pyeong:null,general:null,special:null,price:null,trade:null}),'');
  assert.equal(specialSummary(r.specialKinds),'특공 54세대: 신혼부부 20 · 다자녀가구 13 · 생애최초 9 · 신생아 9 외 1종');
- assert.equal(priceOne(null),'문의');
- assert.equal(priceOne(110548),'11.1억');
+ assert.equal(priceOne(null),'미확인');
+ assert.equal(priceOne(110548),'11억 548만원');
  assert.equal(parseSubscriptions(raw([item({notice_pdf:'https://evil.example/x.pdf'})]),NOW),null);
  assert.equal(parseSubscriptions(raw([item({types:[{label:'<b>',area:1,pyeong:null,general:null,special:null,price:null,trade:null}]})]),NOW),null);
 });
@@ -97,7 +97,7 @@ test('per-type rows, special supply summary and notice PDF link',()=>{
 test('trade cell text and bad trade rejected',()=>{
  const r=parseSubscriptions(raw([item()]),NOW)!.items[0];
  assert.equal(r.tradeStatus,'checked');
- assert.deepEqual(tradeText(r.types[1].trade),{price:'29.6억',note:'매매 26.07'});
+ assert.deepEqual(tradeText(r.types[1].trade),{price:'29억 6,000만원',note:'매매 26.07'});
  assert.equal(tradeText(null),null);
  const bad=(trade:unknown)=>raw([item({types:[{label:'45',area:45.02,pyeong:18,general:4,special:3,price:65800,trade}]})]);
  assert.equal(parseSubscriptions(bad({amount:1,month:'2026-07',kind:'시세'}),NOW),null);
@@ -129,4 +129,64 @@ test('subscription pick: known complexes only; a dropped line also drops the sum
  assert.equal(parseSubscriptionPick(pick({picks:[{id:'2026999999',line:'x'}]}),bundle),null);
  assert.equal(parseSubscriptionPick(pick({summary:'<b>x</b>'}),bundle),null);
  assert.equal(parseSubscriptionPick({},bundle),null);
+});
+
+import {calendar,upcoming,snapshot,changed,readWatches,writeWatches,spotlight} from '../src/subscriptionTools.ts';
+test('관심 청약은 재확인·거래 변화와 실제 일정·공급 변경을 구별한다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0],saved=snapshot(i);
+ assert.equal(changed({...i,checkedAt:null,types:i.types.map(t=>({...t,trade:null}))},saved),'');
+ assert.equal(changed({...i,announce:'2026-12-01'},saved),'일정');
+ assert.equal(changed({...i,units:2},saved),'공급 정보');
+ assert.equal(changed({...i,units:null,detail:'failed'},saved),'');
+ assert.equal(writeWatches(null,{}),false);
+ const store={getItem:()=>JSON.stringify({[i.id]:saved,invalid:saved,123456:{dates:1}}),setItem(){throw Error();}} as unknown as Storage;
+ assert.deepEqual(readWatches(store),{[i.id]:saved});
+ assert.equal(writeWatches(store,{[i.id]:saved}),false);
+});
+test('캘린더는 지난 접수와 잘못된 날짜를 제외하고 종일 종료 다음 날과 한글 줄 길이를 지킨다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0];
+ const events=upcoming({...i,steps:[...i.steps,step('오류','2027-02-30')]},'2026-11-17');
+ assert.deepEqual(events.map(s=>s.label),['1순위','2순위','당첨 발표','계약']);
+ const text=calendar({...i,name:'서울'.repeat(35)+'\nBEGIN:VEVENT,;'},events[0],'https://ktslab.xyz/benefit-monitor/#subscriptions/'+i.id,NOW);
+ assert.match(text,/DTEND;VALUE=DATE:20261119/);
+ assert.equal(text.split('\r\n').filter(s=>s==='BEGIN:VEVENT').length,1);
+ assert.ok(text.split('\r\n').every(s=>Buffer.byteLength(s)<=75));
+ assert.match(text.replaceAll('\r\n ',''),/\\nBEGIN:VEVENT\\,\\;/);
+});
+test('주목할 청약은 7일 안의 내 지역을 우선하고 기간 밖 공고를 제외한다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0];
+ const local={...i,id:'2026000000',district:'관악구',steps:[step('특별공급','2026-11-23')]};
+ assert.equal(spotlight([i,local],'2026-11-17','관악구').item.id,local.id);
+ assert.equal(spotlight([i,local],'2026-11-17','').item.id,i.id);
+ assert.equal(spotlight([local],'2026-11-16',''),undefined);
+});
+
+import {priceEvidence} from '../src/subscriptionTools.ts';
+test('거래 부재·조회 실패·권리 거래와 참고 매매를 서로 구분한다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0];
+ assert.match(priceEvidence(i),/매매 한 건/);
+ assert.match(priceEvidence({...i,tradeStatus:'unavailable'}),/조회 미확인/);
+ assert.match(priceEvidence({...i,types:[]}),/함께 확인된 주택형이 없/);
+ assert.match(priceEvidence({...i,types:[],priceMin:null,priceMax:null}),/분양가 미확인/);
+ assert.match(priceEvidence({...i,types:[{...i.types[0],trade:{amount:25000,kind:'입주권',month:'2026-10'}}]}),/분양권·입주권/);
+});
+
+import {dateChanges} from '../src/subscriptionTools.ts';
+test('관심 단지는 이전·새 날짜를 보여주며 공고 원문과 이름은 저장하지 않는다',()=>{
+ const i=parseSubscriptions(raw([item()]),NOW)!.items[0],s=snapshot(i);
+ assert.deepEqual(dateChanges({...i,announce:'2026-11-27'},s),['당첨 발표 2026-11-25 → 2026-11-27']);
+ assert.deepEqual(dateChanges({...i,steps:[...i.steps].reverse()},s),[]);
+ assert.ok(!JSON.stringify(s).includes(i.name)&&!JSON.stringify(s).includes('http'));
+});
+
+test('이전 청약 자료와 PDF 및 같은 동 비교 자료가 섞여도 검증한다',()=>{
+ const nearby={median:71200,count:3,complexes:2,names:['가','나'],start:'2026-06-01',end:'2026-11-17'};
+ const enriched=(changes={})=>item({dong:'중화동',pdf_prices:true,types:[{...item().types[0],nearby:{...nearby,...changes}}]});
+ const rows=parseSubscriptions(raw([enriched(),item({id:'2026000498'})]),NOW)!.items;
+ assert.equal(rows.length,2);
+ assert.equal(rows[0].pdfPrices,true);
+ assert.deepEqual(rows[0].types[0].nearby,nearby);
+ for(const bad of [{count:2},{names:['가','가']},{median:-1},{start:'2026-05-01'},{end:'2026-11-18'},{extra:1}]){
+  assert.equal(parseSubscriptions(raw([enriched(bad)]),NOW),null);
+ }
 });

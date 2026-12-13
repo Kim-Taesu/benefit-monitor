@@ -120,13 +120,22 @@ def collect_eshare(source, now):
 HERITAGE_EVENTS = "https://www.khs.go.kr/cha/openapi/selectEventListOpenapi.do"
 
 
+class NoEligibleLink(ValueError):
+    """목록은 읽었지만 허용된 지역·공식 상세 링크가 없다."""
+
+
 def parse_heritage_events(body):
-    root = ET.fromstring(body)
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError as error:
+        raise ValueError("Invalid heritage XML") from error
     if root.tag.rsplit("}", 1)[-1] != "result":
         raise ValueError("Unexpected heritage event XML")
     rows = []
-    for item in root.findall("./item"):
-        value = lambda name: _text((item.findtext(name) or "").replace("<br>", " "))
+    for item in root.findall("./{*}item"):
+        if any(item.find("{*}"+tag) is None for tag in ("subTitle", "subPath", "sido")):
+            raise ValueError("Unexpected heritage item XML")
+        value = lambda name: _text((item.findtext("{*}"+name) or "").replace("<br>", " "))
         rows.append(dict(title=value("subTitle"), url=value("subPath"), sido=value("sido"),
                          gugun=value("gugun"), start=value("sDate"), end=value("eDate")))
     return rows
@@ -135,6 +144,8 @@ def parse_heritage_events(body):
 def collect_heritage(source, now):
     robot = _robots(HERITAGE_EVENTS, source["domains"])
     result, seen = [], set()
+    parsed = 0
+    blocked = False
     months = [(now.year, now.month)]
     if source.get("include_next_month"):
         months.append((now.year + (now.month == 12), now.month % 12 + 1))
@@ -142,18 +153,26 @@ def collect_heritage(source, now):
         route = f"{HERITAGE_EVENTS}?searchYear={year}&searchMonth={month}"
         _require_allowed(robot, route)
         for row in parse_heritage_events(fetch(route, source["domains"])):
+            if row["title"] and row["sido"] and row["url"]:
+                parsed += 1
             region = row["sido"] + " " + row["gugun"]
             if source.get("regions") and not any(r in region for r in source["regions"]):
                 continue
             # Event links can point to other heritage sites; keep only allow-listed official hosts.
             same_host = urlsplit(row["url"]).hostname == urlsplit(HERITAGE_EVENTS).hostname
-            if (row["title"] and official(row["url"], source["domains"]) and row["url"] not in seen
-                    and (not same_host or allowed(robot, row["url"], AGENT))):
+            if same_host and not allowed(robot, row["url"], AGENT):
+                blocked = True
+                continue
+            if (row["title"] and official(row["url"], source["domains"]) and row["url"] not in seen):
                 seen.add(row["url"])
                 result.append(dict(source=source["id"], url=row["url"], title=f"[국가유산] {row['title']}"[:240],
                                    summary=CANDIDATE, needs_recheck=True))
     if not result:
-        raise ValueError("No linkable heritage events in configured regions; manual review required")
+        if blocked:
+            raise ValueError("robots disallows heritage detail")
+        if parsed:
+            raise NoEligibleLink("No linkable heritage events in configured regions")
+        raise ValueError("No usable heritage rows; manual review required")
     return result
 
 

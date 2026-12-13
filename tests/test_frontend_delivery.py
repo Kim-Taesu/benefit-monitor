@@ -12,6 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FrontendDeliveryTests(unittest.TestCase):
+    def test_screen_keeps_validity_and_content_without_operating_history(self):
+        expected = dict(status='partial', source_health={'seoul': {}}, items=[{'title': '혜택'}],
+                        valid_through='2026-12-14', subscriptions={'items': []}, withheld={'pending': 23})
+        original = dict(expected, operational_state={'items': {}}, review_queue=[{'id': 'abc'}])
+        self.assertEqual(json.loads(cloudflare_release.screen_bytes(json.dumps(original))), expected)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=ROOT)
         self.addCleanup(self.tmp.cleanup)
@@ -72,11 +78,19 @@ class FrontendDeliveryTests(unittest.TestCase):
         target = self.root / 'delivery/cloudflare'
         page = target / 'benefit-monitor'
         self.assertEqual({p.name for p in page.iterdir()},
-                         {'assets', 'index.html', 'briefing.json', 'briefing.md', 'release.json'})
+                         {'assets', 'index.html', '404.html', 'briefing.json', 'briefing.md', 'screen.json', 'release.json', 'manifest.webmanifest', 'preview.png', 'icon-192.png', 'icon-512.png'})
+        unavailable = (page / '404.html').read_text()
+        self.assertIn('noindex,nofollow', unavailable)
+        self.assertIn('href="/benefit-monitor/#subscriptions"', unavailable)
+        self.assertNotIn('og:title', unavailable)
+        config = json.loads((ROOT / 'deployment/cloudflare/wrangler.jsonc').read_text())
+        self.assertEqual(config['assets']['not_found_handling'], '404-page')
         self.assertEqual(json.loads((page / 'release.json').read_text()), release)
         self.assertEqual(release['html']['assets'], ['/benefit-monitor/assets/app.js'])
         self.assertIn(f'content="{release["html"]["marker"]}"', (page / 'index.html').read_text())
         self.assertNotIn('index.html', release['files'])
+        self.assertEqual(release['files']['screen.json'], hashlib.sha256((page / 'screen.json').read_bytes()).hexdigest())
+        self.assertIn('/benefit-monitor/screen.json\n  Cache-Control: no-store', (target / '_headers').read_text())
         self.assertIn('Cache-Control: no-store', (target / '_headers').read_text())
         (build / 'admin.html').write_text('admin')
         with self.assertRaises(ValueError):
@@ -163,3 +177,54 @@ class FrontendDeliveryTests(unittest.TestCase):
         self.assertEqual(policy['maxAgeDays'],config['max_age_days'])
         self.assertEqual(policy['sources'],{s['id']:{'name':s.get('name',s['id']),'domains':s['domains']} for s in config['sources']})
         self.assertEqual(policy['districts'],[d['name'] for d in json.loads((ROOT/'districts.json').read_text())['districts']])
+
+class GrowthPageTests(unittest.TestCase):
+    def test_share_routes_match_frontend_and_escape_labels(self):
+        from scripts.growth_pages import write_entries
+        data = dict(status='partial',
+                    items=[dict(source='seoul', url='https://mediahub.seoul.go.kr/archives/1', title='"><script>')],
+                    subscriptions={'items': [dict(id='2026000497', name='서울 가'), dict(id='../oops', name='서울 나')]})
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_entries(root, data)
+            benefit = (root / 'benefits/1f2cbffcf18cb21a/index.html').read_text()
+            self.assertIn('#benefits/1f2cbffcf18cb21a', benefit)
+            self.assertIn('noindex,nofollow', benefit)
+            self.assertNotIn('<script>', benefit)
+            self.assertIn('#subscriptions/2026000497', (root / 'subscriptions/2026000497/index.html').read_text())
+            self.assertEqual(len(list(root.rglob('index.html'))), 2)
+
+    def test_failed_release_has_no_share_pages(self):
+        from scripts.growth_pages import entries
+        self.assertEqual(list(entries({'status': 'collection_failed', 'items': [{}]})), [])
+
+    def test_only_current_reviewed_benefits_can_be_indexed(self):
+        from datetime import datetime, timedelta, timezone
+        from scripts.growth_pages import enable_search, write_entries, benefit_id
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        start = (now - timedelta(minutes=5)).isoformat()
+        end = (now + timedelta(hours=3)).isoformat()
+        item = dict(source='seoul', url='https://mediahub.seoul.go.kr/archives/1', title='<공개> & 안내',
+                    summary='공개용 요약', conditions='자격 확인', verified_at=start, display_until=end,
+                    fee_status='unknown', validity_kind='ongoing', districts=[], needs_recheck=False,
+                    review={'kind': 'human'})
+        shell = (ROOT / 'frontend/index.html').read_text()
+        data = dict(schema_version=1, generated_at=start, source_report_at=start, valid_through=end,
+                    status='partial', items=[item])
+        with tempfile.TemporaryDirectory() as temp:
+            page = Path(temp)
+            write_entries(page, data)
+            home = enable_search(page, data, shell)
+            key = benefit_id(item['source'], item['url'])
+            self.assertIn(f'/benefit-monitor/benefits/{key}/', home)
+            detail = (page / 'benefits' / key / 'index.html').read_text()
+            self.assertIn(f'https://ktslab.xyz/benefit-monitor/benefits/{key}/', detail)
+            self.assertIn('index,follow,unavailable_after:', detail)
+            self.assertIn('&lt;공개&gt; &amp; 안내', detail)
+            self.assertIn('비용 미확인', detail)
+            self.assertNotIn('http-equiv="refresh"', detail)
+            for change in (dict(needs_recheck=True), dict(review=None), dict(review={'kind': 'ai_auto'}),
+                           dict(display_until=start), dict(url='https://example.com/')):
+                invalid = dict(data, items=[dict(item, **change)])
+                self.assertEqual(enable_search(page, invalid, shell), shell)
+            self.assertEqual(enable_search(page, dict(data, valid_through=start), shell), shell)

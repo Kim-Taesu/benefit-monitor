@@ -170,3 +170,32 @@ class AttachTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class NeighborhoodTests(unittest.TestCase):
+    def test_six_month_sample_excludes_cancelled_old_other_area_and_same_complex(self):
+        def sale(name, price, day, area='84.7', year=2020, cancel=' '):
+            return item_xml(name, area, str(price), 2026, 11, day, cancel=cancel).replace(
+                '</item>', f'<buildYear>{year}</buildYear></item>')
+        records = [sale('가', 85000, 5), sale('나', 84000, 6), sale('나', 90000, 7),
+                   sale('가', 85000, 5), sale('다', 5000, 5, cancel='O'), sale('다', 5000, 5, year=2000),
+                   sale('다', 4000, 3, area='83.5'), sale('잠실래미안아이파크', 200000, 2),
+                   sale('라', 1000, 1).replace('신천동', '잠실동')]
+        item = sub(kind='apt', dong='신천동')
+        key = ('apt', '11710', '202611', '1')
+        fetch, calls = fake_fetch({key: response(records)})
+        cache, used = rt.update([item], NOW, None, KEY, DOMAINS, fetch=fetch)
+        self.assertEqual((used, len(calls)), (24, 24))
+        rt.attach([item], cache, NOW)
+        row = item['types'][-1]
+        self.assertEqual(row['trade']['amount'], 200000)
+        self.assertEqual(row['nearby'], dict(start='2026-06-01', end='2026-11-17', names=['가', '나'],
+                                             complexes=2, count=3, median=85000))
+        self.assertNotIn('nearby', item['types'][0])
+        rt.attach([item], cache, NOW + timedelta(days=1))
+        self.assertNotIn('nearby', row)
+        for result in (response(records, total=99), response(records[:2]), OSError('unavailable')):
+            fetch, _ = fake_fetch({key: result})
+            incomplete, _ = rt.update([item], NOW, None, KEY, DOMAINS, fetch=fetch)
+            rt.attach([item], incomplete, NOW)
+            self.assertNotIn('nearby', row)

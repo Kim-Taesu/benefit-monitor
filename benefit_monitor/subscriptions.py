@@ -20,7 +20,7 @@ import json
 import re
 
 from .collectors.rss import AGENT, fetch
-from .robots import allowed
+from .robots import allowed, crawl_delay
 
 SOURCE = "subscriptions"
 NAME = "subscriptions.json"
@@ -177,6 +177,38 @@ def district(address):
     return parts[1]
 
 
+def _type_key(label):
+    # 소수 전용면적의 앞뒤 0만 정규화한다. 59A와 59.47A는 별개다.
+    if AREA.fullmatch(label):
+        return re.sub(r"^0+(?=\d)", "", re.sub(r"0+(?=[A-Z]*$)", "", label))
+    return label
+
+
+def _supply_prices(tables, keys):
+    """주택형 행에 귀속되는 유일한 최고 공급금액만 만원 단위로 반환한다."""
+    amounts = {}
+    for table in tables:
+        for index, row in enumerate(table):
+            labels = [re.sub(r"\s+", "", cell) for cell in row]
+            columns = [i for i, label in enumerate(labels)
+                       if label in ("공급금액", "공급금액(최고가기준)", "공급금액(만원)")]
+            types = [i for i, label in enumerate(labels) if label in ("타입", "주택형")]
+            if len(columns) != 1 or len(types) != 1:
+                continue
+            col, kind = columns[0], types[0]
+            for cells in table[index + 1:]:
+                if len(cells) <= max(col, kind):
+                    continue
+                key = _type_key(cells[kind])
+                value = re.fullmatch(r"(\d{1,3}(?:,\d{3})+|\d{4,})(?:\s*만원)?", cells[col])
+                if value:
+                    amounts.setdefault(key, set()).add(int(value[1].replace(",", "")))
+            break
+    normalized = [_type_key(k) for k in keys]
+    return [next(iter(amounts[k])) if normalized.count(k) == 1 and len(amounts.get(k, ())) == 1
+            else None for k in normalized]
+
+
 def parse_detail(body):
     """Facts from one 입주자모집공고 summary page. ValueError when the page is not one."""
     p = _Tables()
@@ -223,20 +255,9 @@ def parse_detail(body):
                           pyeong=int(supply / PYEONG) if supply else None,
                           general=counts[0] if len(counts) >= 3 else None, special=counts[1] if len(counts) >= 3 else None,
                           price=None))
-    prices = []
-    for t in p.tables:
-        # 가격 표 머리글은 '공급금액' 또는 '공급금액(최고가 기준)'. 무순위 비고의 '공급금액 : 사업주체 문의'는 아니다.
-        head = next(((n, row) for n, row in enumerate(t)
-                     if any(c == "공급금액" or c.startswith("공급금액(") for c in row)), None)
-        if head:
-            col = next(i for i, c in enumerate(head[1]) if c == "공급금액" or c.startswith("공급금액("))
-            for row in t[head[0] + 1:]:
-                if len(row) > col and re.fullmatch(r"\d{1,3}(,\d{3})+|\d{4,}", row[col]):
-                    price = int(row[col].replace(",", ""))
-                    prices.append(price)
-                    for n, key in enumerate(keys):
-                        if key in row and types[n]["price"] is None:
-                            types[n]["price"] = price
+    for unit, price in zip(types, _supply_prices(p.tables, keys)):
+        unit["price"] = price
+    prices = [unit["price"] for unit in types if unit["price"] is not None]
     kinds = {}
     kind_table = next((t for t in p.tables if any("신혼부부" in row for row in t)), [])
     head = next((row for row in kind_table if "신혼부부" in row), [])
@@ -253,7 +274,10 @@ def parse_detail(body):
     text = " ".join(" ".join(p.text).split())
     move = re.search(r"입주예정월\s*:\s*(20\d\d)[.-](\d{1,2})", text)
     special = text[text.find("특이사항"):][:300] if "특이사항" in text else ""
-    return dict(district=district(info["공급위치"]),
+    location = " ".join(info["공급위치"].split())
+    region = district(location)
+    dong = re.match(r"([가-힣][가-힣0-9]{0,15}(?:동|가))(?=\s|$)", location.partition(region)[2].strip()) if region else None
+    return dict(district=region, **({"dong": dong[1]} if dong else {}),
                 units=int(units.group(1).replace(",", "")) if units else None,
                 steps=steps, announce=announce, contract_start=contract[0], contract_end=contract[1],
                 area_min=min(areas) if areas else None, area_max=max(areas) if areas else None,
@@ -279,10 +303,45 @@ def _months(today):
     return [first.strftime("%Y%m"), following.strftime("%Y%m")]
 
 
+def supplement_prices(items, domains):
+    from .notice_prices import extract
+    if PDF_HOST not in domains:
+        return
+    robot = None
+    for item in items:
+        url = item.get("notice_pdf") or ""
+        if (not item["types"] or any(r["price"] is not None for r in item["types"])
+                or not re.fullmatch(r"https://static\.applyhome\.co\.kr/ai/aia/getAtchmnfl\.do\?houseManageNo="
+                                    + item["id"] + "&pblancNo=" + item["id"]
+                                    + r"&atchmnflSeqNo=\d{1,12}&atchmnflSn=\d{1,4}", url)):
+            continue
+        if robot is None:
+            try:
+                robot = fetch("https://" + PDF_HOST + "/robots.txt", [PDF_HOST]).decode("utf8", "replace")
+            except HTTPError as error:
+                if error.code != 404:
+                    return
+                robot = ""
+            except Exception:
+                return
+        try:
+            if crawl_delay(robot, AGENT) or not allowed(robot, url, AGENT):
+                continue
+            prices = extract(fetch(url, [PDF_HOST]), item)
+            if prices:
+                for row in item["types"]:
+                    row["price"] = prices[row["label"]]
+                item.update(price_min=min(prices.values()), price_max=max(prices.values()), pdf_prices=True)
+        except RuntimeError:
+            return
+        except Exception:
+            continue  # 첨부나 표를 확인하지 못하면 기존 요약 정보만 사용한다.
+
+
 def collect(source, now, previous=None):
     """Bundle of complexes with receipts in the next two weeks. A calendar failure raises (nothing saved);
     a detail failure keeps the calendar-only card."""
-    domains = source["domains"]
+    domains = [d for d in source["domains"] if d == "www.applyhome.co.kr"]
     today = now.astimezone(SEOUL).date()
     robot = _robots(domains)
     if not allowed(robot, CALENDAR_URL, AGENT):
@@ -304,8 +363,10 @@ def collect(source, now, previous=None):
             continue  # 달력 행부터 쓸 수 없는 단지(예: 이름에 휴대전화 번호)는 뺀다
         item = dict(base)
         prior = old.get(g["id"])
-        if (prior and prior["detail"] == "checked"
+        if (prior and prior["detail"] == "checked" and prior["name"] == g["name"] and not prior.get("pdf_prices")
                 and now - datetime.fromisoformat(prior["checked_at"]) < timedelta(days=DETAIL_DAYS)):
+            if "dong" in prior:
+                item["dong"] = prior["dong"]
             item.update({k: prior[k] for k in DETAIL_KEYS}, steps=prior["steps"], detail="checked",
                         checked_at=prior["checked_at"])
         elif used < MAX_DETAILS and not exhausted:
@@ -325,12 +386,15 @@ def collect(source, now, previous=None):
                 exhausted = True  # 요청 예산 소진: 남은 단지는 달력 정보만
             except Exception:
                 pass
-        item["types"] = [dict(row, trade=row.get("trade")) for row in item["types"]]
+        item["types"] = [dict(row, trade=None) for row in item["types"]]
+        for row in item["types"]:
+            row.pop("nearby", None)  # 실거래는 이번 실행의 캐시에서만 연결한다.
         try:
             _check(item)
         except BAD:
             item = base  # 상세 값 하나가 이상하면 그 단지만 달력 정보로 강등(묶음 전체를 버리지 않는다)
         items.append(item)
+    supplement_prices(items, source["domains"])
     return {"schema_version": 1, "source": SOURCE, "fetched_at": now.isoformat(), "window_days": WINDOW_DAYS,
             "notice": NOTICE, "items": items}
 
@@ -356,8 +420,13 @@ BAD = (KeyError, TypeError, ValueError, AttributeError)
 
 def _check(item):
     """Raise one of BAD when a single complex is malformed (keys, enums, ranges, dates, link host)."""
-    if not isinstance(item, dict) or set(item) != ITEM_KEYS:
+    if not isinstance(item, dict) or set(item) - {"dong", "pdf_prices"} != ITEM_KEYS:
         raise ValueError("Bad item keys")
+    if "dong" in item and not re.fullmatch(r"[가-힣][가-힣0-9]{0,15}(?:동|가)", item["dong"]):
+        raise ValueError("Bad neighborhood")
+    if "pdf_prices" in item and (item["pdf_prices"] is not True or item["detail"] != "checked" or not item["notice_pdf"] or not item["types"]
+                                  or any(not r["price"] for r in item["types"])):
+        raise ValueError("Bad PDF prices")
     if (not isinstance(item["id"], str) or not re.fullmatch(r"\d{6,12}", item["id"])
             or not isinstance(item["name"], str) or not 0 < len(item["name"]) <= 80 or MOBILE.search(item["name"])
             or item["area"] not in AREAS or item["kind"] not in KINDS or item["detail"] not in ("checked", "failed")):
@@ -379,7 +448,7 @@ def _check(item):
     if not isinstance(item["types"], list) or len(item["types"]) > 40:
         raise ValueError("Bad types")
     for row in item["types"]:
-        if (not isinstance(row, dict) or set(row) != TYPE_KEYS or not isinstance(row["label"], str)
+        if (not isinstance(row, dict) or set(row) - {"nearby"} != TYPE_KEYS or not isinstance(row["label"], str)
                 or not re.fullmatch(r"\d{1,3}[A-Z]{0,4}", row["label"])):
             raise ValueError("Bad type row")
         _number(row["area"], 0, 1000, (int, float))
@@ -388,6 +457,23 @@ def _check(item):
         for key in ("general", "special"):
             if row[key] is not None and (type(row[key]) is not int or not 0 <= row[key] < 100000):
                 raise ValueError("Bad count")
+        if "nearby" in row:
+            ref = row["nearby"]
+            if (item["detail"] != "checked" or not item.get("dong") or not row["price"] or item["kind"] not in ("apt", "remain")
+                    or item["trade_status"] != "checked" or not isinstance(ref, dict)
+                    or set(ref) != {"median", "count", "complexes", "start", "end", "names"}):
+                raise ValueError("Bad comparison")
+            for key, low, high in (("median", 1, 10**7), ("count", 3, 30000), ("complexes", 2, ref["count"])):
+                if type(ref[key]) is not int or not low <= ref[key] <= high:
+                    raise ValueError("Bad sample")
+            if (not isinstance(ref["names"], list) or len(ref["names"]) != ref["complexes"]
+                    or ref["complexes"] > 50 or any(not isinstance(n, str) or not 0 < len(n) <= 80 or MOBILE.search(n)
+                                                  for n in ref["names"]) or len(set(ref["names"])) != ref["complexes"]):
+                raise ValueError("Bad sample names")
+            _day(ref["start"], False)
+            _day(ref["end"], False)
+            if ref["start"] > ref["end"]:
+                raise ValueError("Bad period")
         trade = row["trade"]
         if trade is not None:
             if (not isinstance(trade, dict) or set(trade) != {"amount", "month", "kind"} or trade["kind"] not in TRADE_KINDS
@@ -405,7 +491,7 @@ def _check(item):
         _number(row["count"], 0, 100000, (int,))
     if item["notice_pdf"] is not None:
         pdf = urlsplit(item["notice_pdf"]) if isinstance(item["notice_pdf"], str) else None
-        if not pdf or pdf.scheme != "https" or pdf.hostname != PDF_HOST or pdf.path != "/ai/aia/getAtchmnfl.do" or pdf.username:
+        if not pdf or pdf.scheme != "https" or pdf.netloc != PDF_HOST or pdf.path != "/ai/aia/getAtchmnfl.do" or pdf.username:
             raise ValueError("Bad notice link")
     steps = item["steps"]
     if not isinstance(steps, list) or not 0 < len(steps) <= 12:
@@ -440,6 +526,14 @@ def sanitize(bundle, now, allow_stale=False):
         items, seen = [], set()
         for item in bundle["items"]:
             _check(item)
+            for row in item["types"]:
+                if "nearby" in row:
+                    end = fetched.astimezone(SEOUL).date()
+                    start = end.replace(day=1)
+                    for _ in range(5):
+                        start = (start - timedelta(days=1)).replace(day=1)
+                    if row["nearby"]["end"] != end.isoformat() or row["nearby"]["start"] != start.isoformat():
+                        return None
             if item["id"] in seen:
                 return None
             seen.add(item["id"])
@@ -483,7 +577,7 @@ def main(argv=None, now=None):
         except Exception:
             trade_cache = None
     trade_cache, trade_requests = real_trades.update(collected["items"], now, trade_cache, os.environ.get(real_trades.ENV, ""),
-                                                     source["domains"])
+                                                     [d for d in source["domains"] if d == "apis.data.go.kr"])
     real_trades.attach(collected["items"], trade_cache, now)
     bundle = sanitize(collected, now)
     if bundle is None:

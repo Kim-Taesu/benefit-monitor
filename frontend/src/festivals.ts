@@ -47,3 +47,10 @@ export function festivalPeriod(item:Festival):string{
  return item.start===item.end?d(item.start):`${d(item.start)} ~ ${d(item.end)}`;
 }
 export function provinces(items:Festival[]):string[]{return [...new Set(items.map(i=>i.province))].sort((a,b)=>a.localeCompare(b,'ko'));}
+
+export function weekendWindow(now:number){
+ const today=kstDate(now),day=new Date(today).getUTCDay();
+ const offset=day===0?0:6-day;
+ const after=(days:number)=>new Date(Date.parse(today)+days*86400000).toISOString().slice(0,10);
+ return {start:after(offset),end:after(day===0?0:offset+1)};
+}
