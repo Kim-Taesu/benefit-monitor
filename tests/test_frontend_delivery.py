@@ -197,3 +197,34 @@ class GrowthPageTests(unittest.TestCase):
     def test_failed_release_has_no_share_pages(self):
         from scripts.growth_pages import entries
         self.assertEqual(list(entries({'status': 'collection_failed', 'items': [{}]})), [])
+
+    def test_only_current_reviewed_benefits_can_be_indexed(self):
+        from datetime import datetime, timedelta, timezone
+        from scripts.growth_pages import enable_search, write_entries, benefit_id
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        start = (now - timedelta(minutes=5)).isoformat()
+        end = (now + timedelta(hours=3)).isoformat()
+        item = dict(source='seoul', url='https://mediahub.seoul.go.kr/archives/1', title='<공개> & 안내',
+                    summary='공개용 요약', conditions='자격 확인', verified_at=start, display_until=end,
+                    fee_status='unknown', validity_kind='ongoing', districts=[], needs_recheck=False,
+                    review={'kind': 'human'})
+        shell = (ROOT / 'frontend/index.html').read_text()
+        data = dict(schema_version=1, generated_at=start, source_report_at=start, valid_through=end,
+                    status='partial', items=[item])
+        with tempfile.TemporaryDirectory() as temp:
+            page = Path(temp)
+            write_entries(page, data)
+            home = enable_search(page, data, shell)
+            key = benefit_id(item['source'], item['url'])
+            self.assertIn(f'/benefit-monitor/benefits/{key}/', home)
+            detail = (page / 'benefits' / key / 'index.html').read_text()
+            self.assertIn(f'https://ktslab.xyz/benefit-monitor/benefits/{key}/', detail)
+            self.assertIn('index,follow,unavailable_after:', detail)
+            self.assertIn('&lt;공개&gt; &amp; 안내', detail)
+            self.assertIn('비용 미확인', detail)
+            self.assertNotIn('http-equiv="refresh"', detail)
+            for change in (dict(needs_recheck=True), dict(review=None), dict(review={'kind': 'ai_auto'}),
+                           dict(display_until=start), dict(url='https://example.com/')):
+                invalid = dict(data, items=[dict(item, **change)])
+                self.assertEqual(enable_search(page, invalid, shell), shell)
+            self.assertEqual(enable_search(page, dict(data, valid_through=start), shell), shell)

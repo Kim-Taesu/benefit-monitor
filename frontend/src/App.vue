@@ -20,7 +20,8 @@ import type {Visit} from './visit';
 type Tab='benefits'|'subscriptions'|'groceries'|'festivals'|'health';
 const TABS:{id:Tab;label:string}[]=[{id:'benefits',label:'혜택'},{id:'subscriptions',label:'청약'},{id:'groceries',label:'장보기'},{id:'festivals',label:'축제'},{id:'health',label:'보건소'}];
 const tabFromHash=(hash:string):Tab=>/^#subscriptions(?:\/\d{6,12})?$/.test(hash)?'subscriptions':hash==='#groceries'?'groceries':hash==='#festivals'?'festivals':hash==='#health'?'health':'benefits';
-const route=ref(location.hash);
+const initialDetail=location.pathname.slice(import.meta.env.BASE_URL.length).match(/^benefits\/([a-f0-9]{16})\/?$/);
+const route=ref(location.hash||(initialDetail?'#benefits/'+initialDetail[1]:''));
 const sharedBenefit=computed(()=>route.value.match(/^#benefits\/([a-f0-9]{16})$/)?.[1]);
 const sharedSub=computed(()=>route.value.match(/^#subscriptions\/(\d{6,12})$/)?.[1]);
 function readRoute(){route.value=location.hash;tab.value=tabFromHash(route.value);}
@@ -29,7 +30,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',readRoute));
 const tab=ref<Tab>(tabFromHash(location.hash));
 function setTab(next:Tab,scroll=false){
  tab.value=next;
- const url=new URL(location.href);url.hash=next==='benefits'?'':next;
+ const url=new URL(location.href);if(initialDetail)url.pathname=import.meta.env.BASE_URL;url.hash=next==='benefits'?'':next;
  if(url.href!==location.href)history.replaceState(history.state,'',url);
  route.value=url.hash;
  if(scroll)nextTick(()=>document.getElementById('site-tabs')?.scrollIntoView({block:'start'}));

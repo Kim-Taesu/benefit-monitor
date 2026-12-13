@@ -200,3 +200,20 @@ test('관심 단지, 공유 주소, 종일 일정과 변경 확인',async({page}
  await page.getByRole('button',{name:'저장한 것 모두 지우기'}).click();
  await expect(card.getByRole('button',{name:/관심 등록/})).toBeVisible();
 });
+
+test('공고 PDF와 주변 매매의 근거와 비용 한계를 함께 표시한다',async({page})=>{
+ await page.setViewportSize({width:360,height:900});
+ const enriched=sub({dong:'중화동',trade_status:'checked',pdf_prices:true,
+  notice_pdf:'https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000497&pblancNo=2026000497&atchmnflSeqNo=12&atchmnflSn=1',
+  types:[{label:'84A',area:84.5,general:1,special:0,price:82000,pyeong:33,trade:null,
+   nearby:{median:85000,count:4,complexes:2,names:['첫단지','둘째단지'],start:'2026-06-01',end:'2026-11-04'}}]});
+ await open(page,snapshot(undefined,{subscriptions:bundle([enriched,ITEMS[1]])}));
+ await page.getByRole('tab',{name:/청약/}).click();
+ await expect(page.getByText(/모집공고 PDF의 주택형별/)).toBeVisible();
+ await expect(page.locator('.price-pair')).toContainText('8억 2,000만원');
+ await expect(page.locator('.nearby-sales')).toContainText('중앙값보다 3,000만원 낮음');
+ await expect(page.locator('.nearby-sales')).toContainText('2개 단지 4건');
+ await expect(page.locator('.nearby-sales')).toContainText('첫단지 · 둘째단지');
+ await expect(page.locator(".subs-card").getByText(/예상 수익으로 볼 수 없어요/)).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

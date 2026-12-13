@@ -135,6 +135,8 @@ def table_prices(table, item):
         for row in _ROW.finditer(table):
             heading = table[pos:row.start()]
             hits = re.findall(r'\|(\d{1,3}[A-Z]{0,4})\|(?=\d{3,4}\|동\|)', heading)
+            if len(hits) > 1:
+                return {}
             if hits:
                 label = hits[0]
             if len(labels) == 1 and f'|{labels[0]}T|{item["units"]}|' in heading:
@@ -158,8 +160,12 @@ def extract(body, item):
             table = text[match.start():match.start()+20000]
             if len(item['types']) == 1:
                 row = item['types'][0]
-                if f'|{row["label"]}T|' in table and str(row['area']) not in compact:
-                    continue
+                if f'|{row["label"]}T|' in table:
+                    # 약식 표기가 다르면 전용면적·접미사와 약식 표기의 직접 대응까지 확인한다.
+                    suffix = re.sub(r"^\d+", "", row["label"])
+                    pattern = re.escape(str(row["area"])) + r"\d{0,3}" + suffix + row["label"] + "T"
+                    if not suffix or not re.search(pattern, compact):
+                        continue
             prices = table_prices(table, item)
             if prices:
                 found.append(prices)

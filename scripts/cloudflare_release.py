@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from scripts.assemble_pages import assemble
-from scripts.growth_pages import write_brand, write_entries, write_unavailable
+from scripts.growth_pages import enable_search, write_brand, write_entries, write_unavailable
 
 SITE = 'https://ktslab.xyz/benefit-monitor/'
 DELIVERY = Path('delivery/cloudflare')
@@ -23,6 +23,7 @@ ASSET_PREFIX = '/benefit-monitor/assets/'
 VERIFY_WAIT_SECONDS = 120
 VERIFY_POLL_SECONDS = 5
 HEADERS = ''.join(f'/benefit-monitor/{name}\n  Cache-Control: no-store\n'
+                  + ('  X-Robots-Tag: noindex\n' if name.endswith(('.json', '.md')) else '')
                   for name in ('', 'benefits/*', 'subscriptions/*', 'release.json', *PUBLIC_FILES))
 
 
@@ -96,11 +97,13 @@ def prepare(root, repository, code, run_number, takedowns, snapshot=None):
     (page / 'screen.json').write_bytes(screen_bytes((page / 'briefing.json').read_bytes()))
     write_brand(page)
     write_unavailable(page)
-    write_entries(page, json.loads((page / 'screen.json').read_bytes()))
+    data = json.loads((page / 'screen.json').read_bytes())
+    write_entries(page, data)
     index = page / 'index.html'
     body = index.read_text(encoding='utf-8')
     body = body.replace('</head>', '<link rel="manifest" href="/benefit-monitor/manifest.webmanifest">\n'
                         '<link rel="apple-touch-icon" href="/benefit-monitor/icon-192.png">\n</head>', 1)
+    body = enable_search(page, data, body)
     parsed = PublicPage(body)
     if parsed.markers or not parsed.app or not parsed.assets or '</head>' not in body:
         raise ValueError('Invalid public app HTML')

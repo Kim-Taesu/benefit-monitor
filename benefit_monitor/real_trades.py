@@ -97,12 +97,14 @@ def _own_budget(limit):
         cost_policy.budget = previous
 
 
-def parse(body, api, samples=None):
+def parse(body, api, samples=None, counts=None):
     """(totalCount, {"name|area": [amount 만원, 'YYYY-MM-DD', kind]}) keeping the newest trade per key."""
     root = ET.fromstring(body)
     code = (root.findtext(".//resultCode") or "").strip()
     if code not in ("000", "00"):
         raise ValueError("Real-trade API returned result code " + re.sub(r"[^0-9A-Za-z_]", "", code)[:10])
+    if counts is not None:
+        counts.append(len(root.findall(".//item")))
     latest = {}
     for item in root.iter("item"):
         get = lambda tag: (item.findtext(tag) or "").strip()
@@ -130,13 +132,15 @@ def _due(entry, ym, today, recent):
     if not entry:
         return True
     fetched = datetime.fromisoformat(entry["fetched_at"]).astimezone(SEOUL).date()
+    if fetched > today:
+        return True
     if ym in recent:
         return fetched < today
     return (today - fetched).days >= OLD_REFRESH_DAYS
 
 
 def update(items, now, previous, key, domains, fetch=fetch):
-    """Refresh the private cache for every district that has a complex. Returns (cache, requests used).
+    """Refresh the auxiliary cache for every district that has a complex. Returns (cache, requests used).
     A failed month keeps its previous entry; budget exhaustion stops the run. Never raises for network errors."""
     today = now.astimezone(SEOUL).date()
     window = months(today)
@@ -158,19 +162,20 @@ def update(items, now, previous, key, domains, fetch=fetch):
                         try:
                             samples = {i["dong"]: [] for i in items if i.get("dong")
                                        and lawd(i["area"], i["district"]) == code} if api == "apt" and ym in window[:6] else {}
-                            merged, page, total, received = {}, 1, 1, 0
+                            merged, page, total, counts = {}, 1, 1, []
                             while (page - 1) * ROWS < total and page <= MAX_PAGES:
                                 query = urlencode(dict(serviceKey=key, LAWD_CD=code, DEAL_YMD=ym, numOfRows=ROWS, pageNo=page))
                                 body = fetch(url + "?" + query, domains)
-                                total, latest = parse(body, api, samples)
-                                if samples:
-                                    received += body.count(b"<item>")
+                                reported, latest = parse(body, api, samples, counts)
+                                if page > 1 and reported != total:
+                                    samples.clear()  # 페이지 사이 집계가 달라진 달은 비교에서 제외
+                                total = reported
                                 for k, v in latest.items():
                                     if k not in merged or v[1] > merged[k][1]:
                                         merged[k] = v
                                 page += 1
                             entries[name] = {"fetched_at": now.isoformat(), "latest": merged}
-                            if samples and total == received and total <= MAX_PAGES * ROWS:
+                            if samples and total == sum(counts) and total <= MAX_PAGES * ROWS:
                                 entries[name]["samples"] = samples
                         except RuntimeError:
                             raise
@@ -197,12 +202,13 @@ def comparison(entries, code, item, row, today):
             if (area == int(row["area"]) and name != norm(item["name"]) and day[:7].replace("-", "") == ym
                     and day <= today.isoformat() and today.year-10 <= built <= int(day[:4])):
                 values.add((amount, name, day))
-    complexes = len({v[1] for v in values})
-    if len(values) < 3 or complexes < 2:
+    names = sorted({v[1] for v in values})
+    complexes = len(names)
+    if len(values) < 3 or not 2 <= complexes <= 50 or any(len(n) > 80 or re.search(r"01[016789][- ]?\d{3,4}[- ]?\d{4}", n) for n in names):
         return None
     amounts = sorted(v[0] for v in values)
     n = len(amounts)
-    return dict(median=(amounts[(n-1)//2]+amounts[n//2])//2, count=n, complexes=complexes,
+    return dict(median=(amounts[(n-1)//2]+amounts[n//2])//2, count=n, complexes=complexes, names=names,
                 start=f"{window[-1][:4]}-{window[-1][4:]}-01", end=today.isoformat())
 
 

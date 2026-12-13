@@ -351,7 +351,7 @@ class PublishTests(unittest.TestCase):
         from benefit_monitor.store import load
         config = load(ROOT / 'sources.yaml', None)
         source = next(x for x in config['sources'] if x['id'] == 'subscriptions')
-        self.assertEqual((source['collector'], source['domains']), ('subscriptions', ['www.applyhome.co.kr', 'apis.data.go.kr']))
+        self.assertEqual((source['collector'], source['domains']), ('subscriptions', ['www.applyhome.co.kr', 'static.applyhome.co.kr', 'apis.data.go.kr']))
         policy = json.loads((ROOT / 'frontend/src/source-policy.json').read_text())
         self.assertIn('www.applyhome.co.kr', json.dumps(policy))
 
@@ -399,3 +399,69 @@ class FetchPostTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class NoticePriceTests(unittest.TestCase):
+    def setUp(self):
+        cost_policy.reset(s.MAX_REQUESTS)
+        self.url = ('https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000123'
+                    '&pblancNo=2026000123&atchmnflSeqNo=123&atchmnflSn=1')
+        self.item = dict(id='2026000123', units=2, notice_pdf=self.url, types=[dict(label='84A', price=None)])
+        self.table = ('공고|2026000123|단위|:|원|대지비|건축비|계|계약시|84A|101|동|2|층|1|'
+                      '100,000,000|200,000,000|300,000,000|30,000,000|270,000,000|3|층|1|'
+                      '110,000,000|200,000,000|310,000,000|31,000,000|279,000,000')
+
+    def supplement(self, table):
+        with patch.object(s, 'fetch', side_effect=[b'', b'%PDF']) as fetch, patch(
+                'benefit_monitor.notice_prices.pages', return_value=[[(0, 0, table)]]):
+            s.supplement_prices([self.item], [s.PDF_HOST])
+        self.assertEqual(fetch.call_args.args, (self.url, [s.PDF_HOST]))
+
+    def test_price_requires_notice_id_units_label_currency_and_balanced_payments(self):
+        for old, new in [('2026000123', '2026000111'), ('84A', '84B'), ('원', '만원'),
+                         ('279,000,000', '270,000,000'), ('110,000,000', '120,000,000'), ('층|1', '층|2')]:
+            self.supplement(self.table.replace(old, new))
+            self.assertIsNone(self.item['types'][0]['price'])
+        self.supplement(self.table)
+        self.assertEqual(self.item['price_max'], 31000)
+        self.assertTrue(self.item['pdf_prices'])
+
+    def test_only_allowed_pdf_and_matching_query_are_fetched(self):
+        with patch.object(s, 'fetch', return_value=b'User-agent: *\nDisallow: /') as fetch:
+            for url in (self.url.replace('static.', 'www.'), self.url + '&x=1', self.url.replace('0123', '0213')):
+                s.supplement_prices([dict(self.item, notice_pdf=url)], [s.PDF_HOST])
+            fetch.assert_not_called()
+            s.supplement_prices([self.item], [s.PDF_HOST])
+            fetch.assert_called_once_with('https://static.applyhome.co.kr/robots.txt', [s.PDF_HOST])
+
+    def test_previous_neighborhood_sample_is_not_reused_as_a_new_observation(self):
+        fetch, _ = fake_fetch({'2026000497': text('detail_apt.html'), '2026950090': text('detail_officetel.html')})
+        with patch.object(s, 'fetch', fetch):
+            previous = s.collect(SOURCE, NOW - timedelta(days=1))
+            item = previous['items'][0]
+            self.assertEqual(item['dong'], '중화동')
+            item['trade_status'] = 'checked'
+            item['types'][0]['nearby'] = dict(start='2026-06-01', end='2026-11-16', names=['가', '나'],
+                                              complexes=2, count=3, median=85000)
+            self.assertIsNotNone(s.sanitize(previous, NOW))
+            new = s.collect(SOURCE, NOW, previous)['items'][0]
+            self.assertEqual(new['detail'], 'checked')
+            self.assertNotIn('nearby', new['types'][0])
+
+    def test_read_text_stream_and_unicode_mapping(self):
+        from benefit_monitor.notice_prices import extract
+        import zlib
+
+        def stream(number, content):
+            return (f'{number} 0 obj << /Filter /FlateDecode >> stream\n'.encode()
+                    + zlib.compress(content.encode()) + b'\nendstream endobj\n')
+
+        chars = sorted(set(self.table))
+        mapping = 'beginbfchar ' + ' '.join(f'<{ord(c):04X}> <{ord(c):04X}>' for c in chars) + ' endbfchar'
+        text_ops = ' '.join(f'BT /F1 9 Tf 1 0 0 1 10 20 Tm <{cell.encode("utf-16-be").hex()}> Tj ET'
+                            for cell in self.table.split('|'))
+        document = (b'%PDF-1.7\n1 0 obj << /Type /Page /Font << /F1 2 0 R >> /Contents 4 0 R >> endobj\n'
+                    b'2 0 obj << /ToUnicode 3 0 R >> endobj\n' + stream(3, mapping) + stream(4, text_ops))
+        self.assertEqual(extract(document, self.item), {'84A': 31000})
+        with self.assertRaises(ValueError):
+            extract(document + b'/Encrypt', self.item)

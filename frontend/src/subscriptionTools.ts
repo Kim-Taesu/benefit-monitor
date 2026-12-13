@@ -113,6 +113,7 @@ export function spotlight(items:Subscription[],today:string,region:string){
 export function priceEvidence(i:Subscription){
  if(i.detail!=='checked'||(!i.priceMin&&!i.types.some(t=>t.price)))return '분양가 미확인 · 공급금액과 추가 비용은 모집공고에서 확인하세요.';
  if(i.tradeStatus!=='checked')return '실거래 조회 미확인 · 거래가 없다는 뜻은 아니에요.';
+ if(i.types.some(t=>t.nearby))return '같은 법정동 다른 단지의 매매와 비교했어요. 층·입지·옵션·세금 차이를 반영하지 않아 예상 수익으로 볼 수 없어요.';
  if(i.types.some(t=>t.price&&t.trade?.kind==='매매'))return '같은 단지의 면적별 최신 매매 한 건과 주택형별 최고 공급금액입니다. 층·호와 옵션이 달라 시세 판단은 보류해요.';
  if(i.types.some(t=>t.trade&&t.trade.kind!=='매매'))return '분양권·입주권은 아파트 매매와 거래 조건이 달라 가격 비교를 보류해요.';
  return '분양가와 매매가가 함께 확인된 주택형이 없어 가격 비교를 보류해요.';

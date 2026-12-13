@@ -178,3 +178,15 @@ test('관심 단지는 이전·새 날짜를 보여주며 공고 원문과 이�
  assert.deepEqual(dateChanges({...i,steps:[...i.steps].reverse()},s),[]);
  assert.ok(!JSON.stringify(s).includes(i.name)&&!JSON.stringify(s).includes('http'));
 });
+
+test('이전 청약 자료와 PDF 및 같은 동 비교 자료가 섞여도 검증한다',()=>{
+ const nearby={median:71200,count:3,complexes:2,names:['가','나'],start:'2026-06-01',end:'2026-11-17'};
+ const enriched=(changes={})=>item({dong:'중화동',pdf_prices:true,types:[{...item().types[0],nearby:{...nearby,...changes}}]});
+ const rows=parseSubscriptions(raw([enriched(),item({id:'2026000498'})]),NOW)!.items;
+ assert.equal(rows.length,2);
+ assert.equal(rows[0].pdfPrices,true);
+ assert.deepEqual(rows[0].types[0].nearby,nearby);
+ for(const bad of [{count:2},{names:['가','가']},{median:-1},{start:'2026-05-01'},{end:'2026-11-18'},{extra:1}]){
+  assert.equal(parseSubscriptions(raw([enriched(bad)]),NOW),null);
+ }
+});

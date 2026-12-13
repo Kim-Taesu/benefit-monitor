@@ -264,3 +264,18 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 .pick-target{color:var(--ink);text-decoration:none}
 .pick-target:hover,.home-sub:hover{text-decoration:underline}
 .price-guide summary{padding:10px 0;font-weight:650;color:var(--accent)}.price-guide ul{list-style:none;padding:0}.price-guide li{margin:6px 0;padding:10px;background:#f7f9fa;border-radius:8px;font-size:.9rem}
+
+.nearby-sales{border-left:3px solid #007770;padding:6px 10px;background:#edf8f6;word-break:keep-all}
+.nearby-sales small{color:#405760}
+@media(max-width:420px){
+ .site-header .header-inner{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding-block:6px}
+ .site-header .brand{white-space:nowrap}
+ .site-header .updated{grid-column:1}
+ .site-header .saved-button{grid-column:2;grid-row:1/3}
+}
+
+.spotlight-date{font-weight:650;color:#25469f}
+.price-pair{margin:10px 0 6px;padding:10px 12px;background:white;border-radius:10px;font-size:.88rem}
+.price-pair>div{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.price-pair>div+div{border-top:1px solid #dae3ee;margin-top:6px;padding-top:6px}
+.price-pair dd{margin:0 0 0 auto;font-weight:750;font-size:1rem;font-variant-numeric:tabular-nums}

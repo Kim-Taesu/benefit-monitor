@@ -45,6 +45,12 @@ watch(supplies,values=>{if(kind.value!=='remain'||values.length<2||!values.inclu
 const filtered=computed(()=>byKind.value.filter(i=>!supply.value||i.supply===supply.value));
 // 카드마다 배지·단계를 한 번만 계산한다.
 const featured=computed(()=>spotlight(filtered.value,today.value,region.value));
+function exactPrice(value:number){
+ const eok=Math.floor(value/10000),rest=value%10000;
+ return [eok?eok+'억':'',rest?rest.toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' ')+'원';
+}
+const featuredPrice=computed(()=>featured.value?.item.types.find(t=>t.nearby)||
+ featured.value?.item.types.find(t=>t.price&&t.trade?.kind==='매매'));
 const groups=computed(()=>groupByDay(filtered.value,today.value,region.value)
  .map(g=>({...g,cards:g.items.map(i=>({i,badge:badge(i,today.value),steps:timeline(i,today.value),mine:isMine(i,region.value)}))})));
 const KINDS=Object.entries(KIND_LABELS) as [Exclude<KindFilter,''>,string][];
@@ -60,6 +66,11 @@ function facts(i:Subscription){
 }
 const hasSplit=(i:Subscription)=>i.types.some(t=>typeSplit(t));
 const hasPyeong=(i:Subscription)=>i.types.some(t=>t.pyeong!==null);
+const hasComparison=(i:Subscription)=>i.types.some(t=>t.nearby);
+function difference(price:number,median:number){
+ const amount=Math.abs(price-median).toLocaleString('ko-KR');
+ return price===median?'중앙값과 같음':`중앙값보다 ${amount}만원 ${price<median?'낮음':'높음'}`;
+}
 const hasTrade=(i:Subscription)=>i.types.some(t=>t.trade);
 function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.moveIn.replace('-','.')}`:null].filter(Boolean).join(' · ');}
 </script>
@@ -75,8 +86,16 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
     <article v-if="featured&&!watching&&!query&&!kind&&!area" class="spotlight">
       <h3>이번 주 주목할 청약</h3>
       <button type="button" class="link-button" @click="jump(featured.item.id)">{{ featured.item.name }} →</button>
-      <p>{{ featured.reason }} · {{ badge(featured.item,today).text }}</p>
-      <p class="fine-print">오늘부터 7일간 내 지역과 접수 마감순으로 골랐어요. {{ featured.item.priceMin===null?'분양가 미확인 · ':'' }}시세 차이와 당첨 가능성은 판단하지 않아요.</p>
+      <p>{{ placeLabel(featured.item) }} · {{ featured.reason }}</p>
+      <p class="spotlight-date">{{ featured.step.label===featured.item.supply+' 접수'?'접수':featured.step.label }} · {{ featured.step.start.slice(5).replace('-','/') }}<template v-if="featured.step.end!==featured.step.start"> ~ {{ featured.step.end.slice(5).replace('-','/') }}</template></p>
+      <dl v-if="featuredPrice?.price" class="price-pair">
+        <div><dt>{{ featuredPrice.label }}형 공급 최고가</dt><dd>{{ exactPrice(featuredPrice.price) }}</dd></div>
+        <div v-if="featuredPrice.nearby"><dt>{{ featured.item.dong }} 타 단지 매매 중앙값 · {{ featuredPrice.nearby.count }}건</dt><dd>{{ exactPrice(featuredPrice.nearby.median) }}</dd></div>
+        <div v-else-if="featuredPrice.trade"><dt>같은 단지 매매 1건 · {{ featuredPrice.trade.month }}</dt><dd>{{ exactPrice(featuredPrice.trade.amount) }}</dd></div>
+      </dl>
+      <p v-if="featuredPrice" class="fine-print">층·옵션·세금 차이가 있어 예상 수익으로 볼 수 없어요.</p>
+      <p v-else class="fine-print">{{ priceEvidence(featured.item) }}</p>
+      <p class="fine-print">7일 안에 접수하는 공고 중 관심 지역과 마감일을 우선했어요. 신청 자격과 당첨 가능성은 확인하지 않았어요.</p>
     </article>
     <PickCard v-if="pick&&!watching&&!query&&!kind&&!area" id="subs-pick" class="subs-pick" title="이번 주 청약 한눈에" :source="pick.source" :summary="pick.summary" :count="pick.picks.length" :first="3" unit="곳" v-slot="{limit}"
       :note="pick.source==='ai'?'개인 정보 없이 AI가 공개된 청약 일정 안에서 쓴 요약이에요. 날짜는 청약홈 데이터 그대로이고, 신청 자격·당첨 가능성은 판단하지 않아요.':'접수가 가까운 순으로 자동 선정했어요. 신청 자격·당첨 가능성은 판단하지 않아요.'">
@@ -131,19 +150,26 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
             </tr></tbody>
           </table>
           <button v-if="i.types.length>TYPE_ROWS" type="button" class="link-button subs-more" :aria-expanded="open.has(i.id)" @click="toggle(i.id)">{{ open.has(i.id)?'접기':`주택형 ${i.types.length-TYPE_ROWS}개 더 보기` }}</button>
-          <p v-if="i.types.length&&i.tradeStatus==='checked'&&!hasTrade(i)" class="subs-extra">같은 단지 최근 12개월 실거래 없음</p>
+          <p v-if="i.types.length&&i.tradeStatus==='checked'&&!hasTrade(i)" class="subs-extra">조회한 자료에서 같은 단지의 해당 면적 거래를 찾지 못했어요.</p>
           <p v-if="i.specialKinds.length" class="subs-special">{{ specialSummary(i.specialKinds) }}</p>
           <ol class="subs-steps" aria-label="청약 단계">
             <li v-for="s in steps" :key="s.label" :class="s.state"><span aria-hidden="true">{{ MARK[s.state] }}</span>{{ s.label }} <b>{{ s.text }}</b><span class="sr-only"> ({{ SPOKEN[s.state] }})</span></li>
           </ol>
           <p v-if="extra(i)" class="subs-extra">{{ extra(i) }}</p>
-          <details v-if="i.types.length" class="price-guide">
-            <summary>주택형별 금액과 비교 근거</summary>
+          <p v-if="i.pdfPrices" class="fine-print">공급금액 출처 · 청약홈 모집공고 PDF의 주택형별 최고가</p>
+          <details v-if="i.types.length" class="price-guide" :open="hasComparison(i)">
+            <summary>{{ hasComparison(i)?i.dong+' 다른 단지 매매와 분양가 비교':'주택형별 금액과 비교 근거' }}</summary>
+            <p v-if="hasComparison(i)" class="fine-print">국토교통부 아파트 매매 기준 · 전용면적의 정수 부분이 같고 준공연도가 올해 기준 10년 이내인 같은 법정동의 다른 단지입니다. 해제 거래와 분양권·입주권은 제외했어요. 최근 6개월(이번 달 포함)에 2개 단지, 3건 이상일 때만 표시해요.</p>
             <p class="fine-print">공급금액은 주택형별 최고가입니다. 같은 단지에서 전용면적의 정수 부분이 일치하는 최근 12개월 거래 중 해제를 제외한 최신 한 건을 표시해요.</p>
             <ul>
               <li v-for="t in i.types" :key="t.label">
                 <strong>{{ t.label }} · 전용 {{ t.area }}㎡</strong>
                 <p>공급금액 {{ t.price===null?'미확인':t.price.toLocaleString('ko-KR')+'만원' }}</p>
+                <div v-if="t.nearby&&t.price" class="nearby-sales">
+                  <p>매매 중앙값 {{ t.nearby.median.toLocaleString('ko-KR') }}만원 · 공급 최고가가 {{ difference(t.price,t.nearby.median) }}</p>
+                  <small>{{ t.nearby.start }} ~ {{ t.nearby.end }} · {{ t.nearby.complexes }}개 단지 {{ t.nearby.count }}건 · 확장비와 세금 등 추가 비용 미반영</small>
+                  <p><small>비교 단지 · {{ t.nearby.names.join(' · ') }}</small></p>
+                </div>
                 <p v-if="t.trade">{{ t.trade.kind }} {{ t.trade.amount.toLocaleString('ko-KR') }}만원 · {{ t.trade.month }}</p>
               </li>
             </ul>
@@ -159,6 +185,6 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
       </ul>
     </template>
     <div v-if="!groups.length" class="empty-state"><h3>{{ bundle.items.length?'조건에 맞는 단지가 없어요':`앞으로 ${bundle.windowDays}일 안에 서울·경기 접수 일정이 없어요` }}</h3><p>{{ bundle.items.length?'지역이나 종류, 검색어를 바꿔 보세요.':'0곳은 청약이 없다는 뜻일 수도, 수집 범위 밖이라는 뜻일 수도 있어요.' }}</p><a class="official-link" :href="CALENDAR_PAGE" target="_blank" rel="noopener noreferrer">청약홈 달력 보기 <span aria-hidden="true">↗</span></a></div>
-    <p class="fine-print">* 분양가는 주택형별 최고가 기준이고, 평형은 공급면적÷3.3058(소수점 버림)이에요. 층·호별 금액, 거주지·무주택·청약통장 조건, 전매제한·실거주의무, 계약금 일정은 모집공고문에서 확인하세요. † 실거래는 국토교통부 실거래가(공공데이터포털)에서 같은 단지·같은 전용면적(㎡ 정수)의 최근 12개월 거래 중 가장 최근 1건이에요(해제 거래 제외, 계약월 기준, 법적 효력 없는 참고용). 주변 단지 시세로 대신하지 않고, 경쟁률은 보여 주지 않아요. 무순위·오피스텔 공고는 청약홈에서 바로 열리지 않아 달력으로 연결해요.</p>
+    <p class="fine-print">* 분양가는 주택형별 최고가 기준이고, 평형은 공급면적÷3.3058(소수점 버림)이에요. 층·호별 금액, 거주지·무주택·청약통장 조건, 전매제한·실거주의무, 계약금 일정은 모집공고문에서 확인하세요. † 실거래는 국토교통부 실거래가(공공데이터포털)에서 같은 단지·같은 전용면적(㎡ 정수)의 최근 12개월 거래 중 가장 최근 1건이에요(해제 거래 제외, 계약월 기준, 법적 효력 없는 참고용). 같은 동의 매매 중앙값은 별도 비교 자료이며 거리·학군 차이를 반영하지 않아요. 무순위·오피스텔 공고는 청약홈에서 바로 열리지 않아 달력으로 연결해요.</p>
   </section>
 </template>

@@ -363,9 +363,10 @@ def collect(source, now, previous=None):
             continue  # 달력 행부터 쓸 수 없는 단지(예: 이름에 휴대전화 번호)는 뺀다
         item = dict(base)
         prior = old.get(g["id"])
-        if (prior and prior["detail"] == "checked"
+        if (prior and prior["detail"] == "checked" and prior["name"] == g["name"] and not prior.get("pdf_prices")
                 and now - datetime.fromisoformat(prior["checked_at"]) < timedelta(days=DETAIL_DAYS)):
-            item.update({k: prior[k] for k in ("dong", "pdf_prices") if k in prior})
+            if "dong" in prior:
+                item["dong"] = prior["dong"]
             item.update({k: prior[k] for k in DETAIL_KEYS}, steps=prior["steps"], detail="checked",
                         checked_at=prior["checked_at"])
         elif used < MAX_DETAILS and not exhausted:
@@ -385,7 +386,9 @@ def collect(source, now, previous=None):
                 exhausted = True  # 요청 예산 소진: 남은 단지는 달력 정보만
             except Exception:
                 pass
-        item["types"] = [dict(row, trade=row.get("trade")) for row in item["types"]]
+        item["types"] = [dict(row, trade=None) for row in item["types"]]
+        for row in item["types"]:
+            row.pop("nearby", None)  # 실거래는 이번 실행의 캐시에서만 연결한다.
         try:
             _check(item)
         except BAD:
@@ -421,7 +424,7 @@ def _check(item):
         raise ValueError("Bad item keys")
     if "dong" in item and not re.fullmatch(r"[가-힣][가-힣0-9]{0,15}(?:동|가)", item["dong"]):
         raise ValueError("Bad neighborhood")
-    if "pdf_prices" in item and (item["pdf_prices"] is not True or not item["notice_pdf"] or not item["types"]
+    if "pdf_prices" in item and (item["pdf_prices"] is not True or item["detail"] != "checked" or not item["notice_pdf"] or not item["types"]
                                   or any(not r["price"] for r in item["types"])):
         raise ValueError("Bad PDF prices")
     if (not isinstance(item["id"], str) or not re.fullmatch(r"\d{6,12}", item["id"])
@@ -456,13 +459,17 @@ def _check(item):
                 raise ValueError("Bad count")
         if "nearby" in row:
             ref = row["nearby"]
-            if (not item.get("dong") or not row["price"] or item["kind"] not in ("apt", "remain")
+            if (item["detail"] != "checked" or not item.get("dong") or not row["price"] or item["kind"] not in ("apt", "remain")
                     or item["trade_status"] != "checked" or not isinstance(ref, dict)
-                    or set(ref) != {"median", "count", "complexes", "start", "end"}):
+                    or set(ref) != {"median", "count", "complexes", "start", "end", "names"}):
                 raise ValueError("Bad comparison")
             for key, low, high in (("median", 1, 10**7), ("count", 3, 30000), ("complexes", 2, ref["count"])):
                 if type(ref[key]) is not int or not low <= ref[key] <= high:
                     raise ValueError("Bad sample")
+            if (not isinstance(ref["names"], list) or len(ref["names"]) != ref["complexes"]
+                    or ref["complexes"] > 50 or any(not isinstance(n, str) or not 0 < len(n) <= 80 or MOBILE.search(n)
+                                                  for n in ref["names"]) or len(set(ref["names"])) != ref["complexes"]):
+                raise ValueError("Bad sample names")
             _day(ref["start"], False)
             _day(ref["end"], False)
             if ref["start"] > ref["end"]:
@@ -484,7 +491,7 @@ def _check(item):
         _number(row["count"], 0, 100000, (int,))
     if item["notice_pdf"] is not None:
         pdf = urlsplit(item["notice_pdf"]) if isinstance(item["notice_pdf"], str) else None
-        if not pdf or pdf.scheme != "https" or pdf.hostname != PDF_HOST or pdf.path != "/ai/aia/getAtchmnfl.do" or pdf.username:
+        if not pdf or pdf.scheme != "https" or pdf.netloc != PDF_HOST or pdf.path != "/ai/aia/getAtchmnfl.do" or pdf.username:
             raise ValueError("Bad notice link")
     steps = item["steps"]
     if not isinstance(steps, list) or not 0 < len(steps) <= 12:
@@ -519,6 +526,14 @@ def sanitize(bundle, now, allow_stale=False):
         items, seen = [], set()
         for item in bundle["items"]:
             _check(item)
+            for row in item["types"]:
+                if "nearby" in row:
+                    end = fetched.astimezone(SEOUL).date()
+                    start = end.replace(day=1)
+                    for _ in range(5):
+                        start = (start - timedelta(days=1)).replace(day=1)
+                    if row["nearby"]["end"] != end.isoformat() or row["nearby"]["start"] != start.isoformat():
+                        return None
             if item["id"] in seen:
                 return None
             seen.add(item["id"])

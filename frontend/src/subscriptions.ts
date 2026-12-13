@@ -3,9 +3,10 @@
 export type SubKind='apt'|'remain'|'officetel'|'rental';
 export interface SubStep{label:string;start:string;end:string}
 export interface SubTrade{amount:number;month:string;kind:'입주권'|'분양권'|'매매'}
-export interface SubType{label:string;area:number;pyeong:number|null;general:number|null;special:number|null;price:number|null;trade:SubTrade|null}
+export interface Nearby{names:string[];median:number;count:number;complexes:number;start:string;end:string}
+export interface SubType{nearby?:Nearby;label:string;area:number;pyeong:number|null;general:number|null;special:number|null;price:number|null;trade:SubTrade|null}
 export interface SubKindCount{name:string;count:number}
-export interface Subscription{id:string;name:string;area:'서울'|'경기';district:string|null;kind:SubKind;supply:string;units:number|null;
+export interface Subscription{dong?:string;pdfPrices?:boolean;id:string;name:string;area:'서울'|'경기';district:string|null;kind:SubKind;supply:string;units:number|null;
  noticeDate:string|null;types:SubType[];specialKinds:SubKindCount[];noticePdf:string|null;tradeStatus:'checked'|'unavailable';
  areaMin:number|null;areaMax:number|null;priceMin:number|null;priceMax:number|null;moveIn:string|null;regulation:string[];
  steps:SubStep[];announce:string|null;contractStart:string|null;contractEnd:string|null;url:string;detail:'checked'|'failed';checkedAt:string|null}
@@ -27,8 +28,19 @@ function count(v:unknown):v is number|null{return v===null||(typeof v==='number'
 function day(v:unknown):v is string|null{return v===null||(typeof v==='string'&&DATE.test(v));}
 export function kstDate(now:number):string{return new Date(now+9*3600000).toISOString().slice(0,10);}
 
-function parseItem(v:unknown):Subscription|null{
- if(!record(v)||Object.keys(v).length!==KEYS.length||!KEYS.every(k=>Object.hasOwn(v,k)))return null;
+function validComparison(r:unknown,asOf:string):r is Nearby{
+ const start=new Date(asOf);
+ start.setUTCMonth(start.getUTCMonth()-5,1);
+ return record(r)&&Object.keys(r).length===6&&r.end===asOf&&r.start===start.toISOString().slice(0,10)
+  &&typeof r.median==='number'&&Number.isInteger(r.median)&&num(r.median,1e7)
+  &&count(r.count)&&r.count!==null&&r.count>=3&&r.count<=30000
+  &&count(r.complexes)&&r.complexes!==null&&r.complexes>=2&&r.complexes<=r.count&&r.complexes<=50
+  &&Array.isArray(r.names)&&r.names.length===r.complexes&&new Set(r.names).size===r.complexes
+  &&r.names.every(n=>typeof n==='string'&&n.length>0&&n.length<=80);
+}
+
+function parseItem(v:unknown,asOf:string):Subscription|null{
+ if(!record(v)||Object.keys(v).some(k=>!KEYS.includes(k)&&k!=='dong'&&k!=='pdf_prices')||!KEYS.every(k=>Object.hasOwn(v,k)))return null;
  if(typeof v.id!=='string'||!/^\d{6,12}$/.test(v.id)||typeof v.name!=='string'||!v.name||v.name.length>80)return null;
  if((v.area!=='서울'&&v.area!=='경기')||!KINDS.includes(v.kind as SubKind)||(v.detail!=='checked'&&v.detail!=='failed'))return null;
  if(v.district!==null&&(typeof v.district!=='string'||!v.district||v.district.length>20))return null;
@@ -45,9 +57,11 @@ function parseItem(v:unknown):Subscription|null{
  if(typeof v.supply!=='string'||!v.supply||v.supply.length>20)return null;
  if(v.trade_status!=='checked'&&v.trade_status!=='unavailable')return null;
  if(!Array.isArray(v.types)||v.types.length>40||!Array.isArray(v.special_kinds)||v.special_kinds.length>12)return null;
+ const dong=typeof v.dong==='string'&&/^[가-힣][가-힣0-9]{0,15}(동|가)$/.test(v.dong)?v.dong:undefined;
+ if(('dong' in v&&!dong)||('pdf_prices' in v&&v.pdf_prices!==true))return null;
  const types:SubType[]=[];
  for(const x of v.types){
-  if(!record(x)||Object.keys(x).length!==7||typeof x.label!=='string'||!/^\d{1,3}[A-Z]{0,4}$/.test(x.label)||typeof x.area!=='number'||!num(x.area,1000)||!num(x.pyeong,400)||!num(x.price,1e7))return null;
+  if(!record(x)||Object.keys(x).length!==('nearby' in x?8:7)||typeof x.label!=='string'||!/^\d{1,3}[A-Z]{0,4}$/.test(x.label)||typeof x.area!=='number'||!num(x.area,1000)||!num(x.pyeong,400)||!num(x.price,1e7))return null;
   if(!count(x.general)||!count(x.special))return null;
   let trade:SubTrade|null=null;
   if(x.trade!==null){
@@ -55,7 +69,9 @@ function parseItem(v:unknown):Subscription|null{
    if(!record(r)||Object.keys(r).length!==3||typeof r.amount!=='number'||!num(r.amount,1e7)||typeof r.month!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.month)||!['입주권','분양권','매매'].includes(r.kind as string))return null;
    trade={amount:r.amount,month:r.month,kind:r.kind as SubTrade['kind']};
   }
-  types.push({label:x.label,area:x.area,pyeong:x.pyeong,general:x.general,special:x.special,price:x.price,trade});
+  if('nearby' in x&&(!dong||!x.price||v.detail!=='checked'||v.trade_status!=='checked'||
+   (v.kind!=='apt'&&v.kind!=='remain')||!validComparison(x.nearby,asOf)))return null;
+  types.push({...('nearby' in x?{nearby:x.nearby as Nearby}:{}),label:x.label,area:x.area,pyeong:x.pyeong,general:x.general,special:x.special,price:x.price,trade});
  }
  const specialKinds:SubKindCount[]=[];
  for(const x of v.special_kinds){
@@ -64,13 +80,14 @@ function parseItem(v:unknown):Subscription|null{
  }
  let pdf:string|null=null;
  if(v.notice_pdf!==null){
-  try{const u=new URL(String(v.notice_pdf));if(u.protocol!=='https:'||u.hostname!=='static.applyhome.co.kr'||u.pathname!=='/ai/aia/getAtchmnfl.do'||u.username||u.password)return null;pdf=u.href;}catch{return null;}
+  try{const u=new URL(String(v.notice_pdf));if(u.protocol!=='https:'||u.host!=='static.applyhome.co.kr'||u.pathname!=='/ai/aia/getAtchmnfl.do'||u.username||u.password)return null;pdf=u.href;}catch{return null;}
  }
  if(v.checked_at!==null&&(typeof v.checked_at!=='string'||!Number.isFinite(Date.parse(v.checked_at))))return null;
  let url:URL;
  try{url=new URL(String(v.url));}catch{return null;}
  if(url.protocol!=='https:'||url.hostname!=='www.applyhome.co.kr'||url.username||url.password)return null;
- return {id:v.id,name:v.name,area:v.area,district:v.district as string|null,kind:v.kind as SubKind,supply:v.supply,units:v.units,
+ if(v.pdf_prices&&(!pdf||!types.length||types.some(x=>!x.price)||v.detail!=='checked'))return null;
+ return {dong,pdfPrices:v.pdf_prices===true,id:v.id,name:v.name,area:v.area,district:v.district as string|null,kind:v.kind as SubKind,supply:v.supply,units:v.units,
   noticeDate:v.notice_date,types,specialKinds,noticePdf:pdf,tradeStatus:v.trade_status,areaMin:v.area_min,areaMax:v.area_max,
   priceMin:v.price_min,priceMax:v.price_max,moveIn:v.move_in as string|null,regulation:[...v.regulation as string[]],steps,announce:v.announce,
   contractStart:v.contract_start,contractEnd:v.contract_end,url:url.href,detail:v.detail,checkedAt:v.checked_at as string|null};
@@ -84,7 +101,7 @@ export function parseSubscriptions(raw:unknown,now:number):SubscriptionBundle|nu
  if(!Number.isFinite(fetched)||fetched>now+5*60000||now-fetched>30*3600000)return null;
  const today=kstDate(now),items:Subscription[]=[],seen=new Set<string>();
  for(const raw of b.items){
-  const item=parseItem(raw);
+  const item=parseItem(raw,kstDate(fetched));
   if(!item||seen.has(item.id))return null;
   seen.add(item.id);
   if(item.steps.some(s=>s.end>=today))items.push(item);

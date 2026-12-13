@@ -65,7 +65,7 @@ def entries(data):
 
 
 def write_entries(page, data):
-    # 상세 판단은 현재 공개본을 다시 검사하는 Vue 앱에 맡긴다.
+    # 기본은 색인 금지다. 검증된 혜택만 enable_search에서 정적 본문을 추가한다.
     for kind, key, title in entries(data):
         target = page / kind / key
         target.mkdir(parents=True, exist_ok=True)
@@ -103,3 +103,45 @@ a{{display:inline-block;padding:.75rem 1rem;background:#006a68;color:white;borde
 <p>주소가 바뀌었거나 지금은 공개 여부를 확인할 수 없어요. 실제 접수나 행사가 끝났는지는 공식 공고에서 확인해 주세요.</p>
 <nav><a href="{BASE}">최신 혜택 보기</a> <a href="{BASE}#subscriptions">청약 일정 보기</a></nav>
 </main></body></html>''', encoding='utf-8')
+
+
+def enable_search(page, data, shell):
+    """공개 검증을 통과한 상세와 그 목록만 색인을 허용한다."""
+    from pathlib import Path
+    import subprocess
+
+    if data.get('status') != 'partial' or not data.get('items') or not data.get('valid_through'):
+        return shell
+    records = json.loads(subprocess.run(
+        ['node', str(Path(__file__).with_name('indexable.mjs'))],
+        input=json.dumps(data).encode(), stdout=subprocess.PIPE, check=True, timeout=30,
+    ).stdout)
+    if not records:
+        return shell
+    loading = '<p role="status">공개 데이터를 불러오는 중입니다.</p>'
+    if loading not in shell or 'noindex,nofollow' not in shell:
+        raise ValueError('Missing public shell placeholders')
+    links = []
+    home = shell.replace('noindex,nofollow', 'index,follow')
+    for record in records:
+        row = {k: html.escape(v or '') for k, v in record.items()}
+        key = row['key']
+        if not re.fullmatch('[a-f0-9]{16}', key):
+            raise ValueError('Invalid benefit key')
+        path = BASE + 'benefits/' + key + '/'
+        title, summary = row['title'], row['summary']
+        links.append(f'<li><a href="{path}">{title}</a></li>')
+        detail = home.replace('href="' + ORIGIN + BASE + '"', 'href="' + ORIGIN + path + '"')
+        detail = detail.replace('<head>', f'<head><base href="{BASE}"><meta property="og:url" content="{ORIGIN}{path}">')
+        detail = detail.replace('index,follow', 'index,follow,unavailable_after: ' + row['expires'])
+        detail = re.sub(r'<title>[^<]*</title>', lambda _: f'<title>{title} · Benefit Monitor</title>', detail)
+        for attr, value in [('property="og:title"', title), ('property="og:description"', summary),
+                            ('name="description"', summary)]:
+            detail = re.sub(f'<meta {attr} content="[^"]*">', lambda _: f'<meta {attr} content="{value}">', detail)
+        deadline = f'<p>신청 마감 {row["deadline"]}</p>' if row['deadline'] else ''
+        content = f'''<main class="container"><a href="{BASE}">오늘의 혜택</a>
+<h1>{title}</h1><p>{summary}</p><p>{row["period"]} · {row["fee"]}</p>{deadline}
+<p>{row["conditions"]}</p><p>{row["checked"]} 확인 · 자격과 잔여 수량은 공식 안내에서 확인하세요.</p>
+<a href="{row["url"]}">{row["source"]} 공식 안내</a></main>'''
+        (page / 'benefits' / key / 'index.html').write_text(detail.replace(loading, content), encoding='utf-8')
+    return home.replace(loading, '<main class="container"><h1>오늘의 혜택</h1><ul>' + ''.join(links) + '</ul></main>')
