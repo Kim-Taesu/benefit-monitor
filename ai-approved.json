@@ -342,7 +342,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T14:51:49.378027+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -390,7 +390,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T14:51:49.378027+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -500,7 +500,11 @@
       "original_body_hash": "3e8ae594a7095a19a5eeb79567f247690e8544e9ed1aa19d643a760ddded07b4"
     },
     "title_key": "북서울꿈의숲정원문화힐링센터_가드닝클래스|문화·예약",
-    "decided_at": "2026-11-28T03:47:52.431390+09:00"
+    "decided_at": "2026-11-28T03:47:52.431390+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-15T03:42:07.315196+09:00",
+    "recheck_priority": true
   },
   "3fc55948006078ab5b774342": {
     "schema_version": 1,
@@ -631,7 +635,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-14T14:51:49.378027+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -678,7 +682,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T03:51:57.466940+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -724,7 +728,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T14:51:49.378027+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": "2026-11-25",
       "basis": {
         "period_quotes": [
@@ -837,7 +841,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-14T14:51:49.378027+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -932,7 +936,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T03:51:57.466940+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -978,7 +982,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T14:51:49.378027+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1026,7 +1030,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T03:42:05.060221+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": "2026-12-09",
       "basis": {
         "period_quotes": [],
@@ -1070,7 +1074,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T03:42:05.060221+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": "2026-12-09",
       "basis": {
         "period_quotes": [],
@@ -1113,7 +1117,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T03:42:05.060221+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": "2026-12-09",
       "basis": {
         "period_quotes": [],
@@ -1249,7 +1253,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T03:42:05.060221+09:00",
+      "checked_at": "2026-12-15T03:42:07.315196+09:00",
       "published_at": "2026-12-11",
       "basis": {
         "period_quotes": [
