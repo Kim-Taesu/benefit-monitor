@@ -171,6 +171,19 @@ class FrontendDeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'timed out.*expected run 42, observed run 41'):
                 cloudflare_release.verify_public_release({'run_number': 42})
 
+    def test_cloudflare_fetch_sends_its_own_user_agent(self):
+        # ktslab.xyz Browser Integrity Check answers the default Python-urllib agent with 403 (1010).
+        class Response:
+            url = cloudflare_release.SITE + 'screen.json'
+            headers = {'Cache-Control': 'no-store'}
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, limit): return b'{}'
+        with patch.object(cloudflare_release, 'urlopen', return_value=Response()) as urlopen:
+            self.assertEqual(cloudflare_release.fetch('screen.json'), b'{}')
+        agent = urlopen.call_args.args[0].get_header('User-agent')
+        self.assertTrue(agent and not agent.startswith('Python-urllib'), agent)
+
     def test_checked_in_source_policy_matches_collector_allowlists(self):
         policy=json.loads((ROOT/'frontend/src/source-policy.json').read_text())
         config=json.loads((ROOT/'sources.yaml').read_text())
