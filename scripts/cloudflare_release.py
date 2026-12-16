@@ -22,6 +22,7 @@ HTML_MARKER = 'benefit-monitor-release'
 ASSET_PREFIX = '/benefit-monitor/assets/'
 VERIFY_WAIT_SECONDS = 120
 VERIFY_POLL_SECONDS = 5
+USER_AGENT = 'benefit-monitor-release-check/1.0'
 HEADERS = ''.join(f'/benefit-monitor/{name}\n  Cache-Control: no-store\n'
                   + ('  X-Robots-Tag: noindex\n' if name.endswith(('.json', '.md')) else '')
                   for name in ('', 'benefits/*', 'subscriptions/*', 'release.json', *PUBLIC_FILES))
@@ -132,7 +133,8 @@ def check_source(repository, source, takedowns):
 
 
 def fetch(path):
-    request = Request(SITE + path, headers={'Cache-Control': 'no-cache'})
+    # The zone's Browser Integrity Check rejects the default Python-urllib agent with 403 (error 1010).
+    request = Request(SITE + path, headers={'Cache-Control': 'no-cache', 'User-Agent': USER_AGENT})
     with urlopen(request, timeout=20) as response:
         if response.url != request.full_url:
             raise ValueError('Unexpected redirect from the public benefit site')
