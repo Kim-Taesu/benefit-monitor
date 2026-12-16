@@ -2,6 +2,11 @@
   "schema_version": 1,
   "notices": [
     {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586393&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "성북구보건소 건강돌봄센터 기간제 근로자 채용 서류전형 합격자 발표 및 면접시험 안내",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586355&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "건강주치의사업 기간제근로자 1차 서류전형 합격자 발표 및 2차 면접심사 안내 공고",
       "reason": "result"
@@ -42,14 +47,9 @@
       "reason": "result"
     },
     {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585814&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "서울체력장 성북센터 기간제근로자 1차 서류전형 합격자 발표 및 2차 면접심사 안내 공고",
-      "reason": "result"
-    },
-    {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585776&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "청년마음건강센터 기간제근로자 1차 서류전형 합격자 발표 및 2차 면접심사 안내 공고",
-      "reason": "result"
+      "url": "https://www.gangseo.seoul.kr/health/ht060701/326731?srchCtgry=&srchStdg=&curPage=&srchKey=&srchText=&srchBeginDt=&srchEndDt=",
+      "title": "서울특별시 강서구 지역보건의료심의위원회 위원 모집 안내",
+      "reason": "personnel"
     },
     {
       "url": "https://www.guro.go.kr/health/selectBbsNttView.do?bbsNo=578&nttNo=242408&&pageUnit=10&key=1304&pageIndex=1",
@@ -69,6 +69,16 @@
     {
       "url": "https://www.ydp.go.kr/health/selectBbsNttView.do?bbsNo=317&nttNo=421489&&pageUnit=10&key=3723&pageIndex=1",
       "title": "영등포구 어린이·사회복지급식관리지원센터 직원(계약직) 모집공고(출산휴가 및 육아휴직 대체자)",
+      "reason": "recruitment"
+    },
+    {
+      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=218575",
+      "title": "2027년 모자보건사업 기간제근로자 공개채용 서류전형 합격자 명단 및 면접시험 공고",
+      "reason": "recruitment"
+    },
+    {
+      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=218570",
+      "title": "감염병예방사업 기간제근로자(임상병리사, 방사선사) 공개채용 서류전형 합격자 명단 및 면접시험 공고",
       "reason": "recruitment"
     },
     {
@@ -102,13 +112,18 @@
       "reason": "recruitment"
     },
     {
-      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=215818",
-      "title": "서울특별시 관악구보건소 감염병예방사업 기간제근로자(임상병리사, 방사선사) 채용 공고",
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413250",
+      "title": "2027년 방역소독사업 기간제근로자 채용 공고",
       "reason": "recruitment"
     },
     {
-      "url": "https://www.gwanak.go.kr/site/health/ex/bbs/View.do?cbIdx=275&bcIdx=215700",
-      "title": "서울특별시 관악구 서울체력장 기간제근로자(건강운동관리사, 체육지도자)채용공고",
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413234",
+      "title": "2027년 건강서비스팀 기간제근로자 채용 서류전형 합격자 및 면접시험 일정",
+      "reason": "recruitment"
+    },
+    {
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413212",
+      "title": "서초구보건소 만성질환관리팀 기간제근로자 (간호사, 영양사) 채용공고",
       "reason": "recruitment"
     },
     {
@@ -139,16 +154,6 @@
     {
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413126",
       "title": "건강증진팀 기간제근로자(운동사, 영양사) 채용 공고",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413035",
-      "title": "2027년 모자보건팀 기간제근로자(간호사) 채용 재공고",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413034",
-      "title": "2027년 건강서비스팀 기간제근로자 채용공고(영양사,치위생사,운동사,사회복지사)",
       "reason": "recruitment"
     },
     {
