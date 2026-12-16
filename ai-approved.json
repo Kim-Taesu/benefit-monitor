@@ -483,7 +483,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-14T03:51:57.466940+09:00",
+      "checked_at": "2026-12-16T15:54:34.176982+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -500,11 +500,7 @@
       "original_body_hash": "3e8ae594a7095a19a5eeb79567f247690e8544e9ed1aa19d643a760ddded07b4"
     },
     "title_key": "북서울꿈의숲정원문화힐링센터_가드닝클래스|문화·예약",
-    "decided_at": "2026-11-28T03:47:52.431390+09:00",
-    "status": "withdrawn",
-    "withdrawn_reason": "body_changed",
-    "withdrawn_at": "2026-12-15T03:42:07.315196+09:00",
-    "recheck_priority": true
+    "decided_at": "2026-12-16T15:54:34.176982+09:00"
   },
   "3fc55948006078ab5b774342": {
     "schema_version": 1,
@@ -1270,5 +1266,53 @@
     },
     "title_key": "겨울제주의맛을이마트에서만난다!이마트,제철제주특산물할인전펼친다|마트",
     "decided_at": "2026-12-12T03:47:06.895485+09:00"
+  },
+  "4ef5e06d4c12d52334ec4d51": {
+    "schema_version": 1,
+    "candidate_id": "4ef5e06d4c12d52334ec4d51",
+    "source": "seoul",
+    "url": "https://mediahub.seoul.go.kr/archives/2020347",
+    "title": "동화 속 산타마을이 광화문에! '광화문 마켓'에서 즐기는 크리스마스",
+    "summary": "2026 광화문 마켓이 12월 11일부터 2027년 1월 10일까지 광화문광장 남측과 세종로공원 일대에서 열리며 입장료는 무료다",
+    "conditions": "운영 시간 준수. 스탬프 투어로 회전목마 무료 탑승 가능. 비용: 입장료 무료. 스탬프 투어 참여 시 회전목마 무료 탑승 등 별도 비용 설명은 없음",
+    "fee_status": "free",
+    "districts": [
+      "종로구"
+    ],
+    "valid_from": "2026-12-11",
+    "valid_until": "2027-01-10",
+    "deadline_at": null,
+    "validity_kind": "fixed",
+    "labels": {},
+    "payment_terms": {},
+    "review": {
+      "kind": "ai_auto",
+      "documents": [
+        {
+          "url": "https://mediahub.seoul.go.kr/archives/2020347",
+          "body_hash": "7e95e5f31e34834a1c09a6ce229571d0a8182b8218673db631bfb6eb9d2295cd",
+          "title": "동화 속 산타마을이 광화문에! '광화문 마켓'에서 즐기는 크리스마스"
+        }
+      ],
+      "document_count": 1,
+      "checked_at": "2026-12-16T15:54:34.176982+09:00",
+      "published_at": null,
+      "basis": {
+        "period_quotes": [
+          "마켓은 12월 11일부터 내년 1월 10일까지 31일간 이어지며, 입장료는 무료다."
+        ],
+        "operating_quotes": [
+          "올해도 광화문광장 남측과 세종로공원 일대에 '2026 광화문 마켓' 이 문을 열었다.",
+          "다섯 번째를 맞은 올해 주제는 '광화문의 크리스마스, 시간이 멈춘 산타마을' 이다.",
+          "마켓은 12월 11일부터 내년 1월 10일까지 31일간 이어지며, 입장료는 무료다.",
+          "일요일부터 목요일까지는 오후 5시 30분부터 10시까지, 금요일과 토요일에는 오후 10시 30분까지 문을 열고, 12월 31일에는 다음 날 0시 30분까지 연장 운영한다.",
+          "이 회전목마는 현장 안내 책자를 들고 마켓 곳곳을 돌며 스탬프를 모두 찍으면 무료 로 탈 수 있다.",
+          "산타마을 곳곳을 돌며 스탬프를 모으면 '루돌프 회전목마'를 무료로 탈 수 있다."
+        ]
+      },
+      "original_body_hash": "7e95e5f31e34834a1c09a6ce229571d0a8182b8218673db631bfb6eb9d2295cd"
+    },
+    "title_key": "동화속산타마을이광화문에!'광화문마켓'에서즐기는크리스마스|서울시",
+    "decided_at": "2026-12-16T15:54:34.176982+09:00"
   }
 }
