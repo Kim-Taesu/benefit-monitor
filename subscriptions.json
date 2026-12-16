@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-16T03:31:00.222569+09:00",
+  "fetched_at": "2026-12-17T03:31:06.548373+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
@@ -30,7 +30,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000547&pblancNo=2026000547",
       "detail": "checked",
-      "checked_at": "2026-12-14T03:30:59.880643+09:00",
+      "checked_at": "2026-12-17T03:31:06.548373+09:00",
       "district": "서초구",
       "units": 146,
       "area_min": 35.32,
@@ -547,6 +547,17 @@
             "amount": 41000,
             "month": "2026-11",
             "kind": "입주권"
+          },
+          "nearby": {
+            "median": 54000,
+            "count": 18,
+            "complexes": 2,
+            "names": [
+              "네이처포레",
+              "은계파크자이"
+            ],
+            "start": "2026-07-01",
+            "end": "2026-12-17"
           }
         }
       ],
