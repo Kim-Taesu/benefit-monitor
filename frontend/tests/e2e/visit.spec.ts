@@ -1,6 +1,8 @@
 import {test,expect} from '@playwright/test';
 import {item,snapshot,NOW} from '../fixtures';
 
+import {visitKey} from '../../src/visit';
+
 const older=()=>item({verified_at:'2026-11-03T06:00:00+09:00'});
 const added=()=>item({url:'https://mediahub.seoul.go.kr/archives/9',summary:'[테스트] 새로 공개된 안내',districts:[],labels:{category:'생활지원',region:'서울'},verified_at:'2026-11-01T06:00:00+09:00'});
 test('first visit explains the service; a later visit marks only newly published items',async({page})=>{
@@ -117,4 +119,92 @@ test('지역과 비용이 충돌하면 원문을 따로 보존하고 특정 구�
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
   }
+});
+
+test('지역별 새 혜택은 서울·전국 공통을 포함하고 저장 마감은 모든 지역에서 모은다',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.clock.install({time:new Date(NOW)});
+  const rows=[older()];
+  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(rows)}));
+  await page.goto('./');
+  await expect(page.locator('#region')).toHaveValue('');
+  await page.locator('.favorite-toggle').click();
+  await page.clock.fastForward(7*3600000);
+  rows.push(added(), ...['강서구','은평구','전국'].map((region,n)=>item({
+    url:'https://mediahub.seoul.go.kr/archives/'+(20+n), summary:region+' 신규 안내',
+    districts:region==='전국'?[]:[region], labels:{region},
+  })));
+  await page.reload();
+  const brief=page.getByRole('region',{name:'내 소식'});
+  await expect(brief.getByRole('button',{name:/새 혜택 4건/})).toBeVisible();
+  await page.locator('#region').selectOption('은평구');
+  await expect(brief.getByRole('button',{name:/새 혜택 3건/})).toBeVisible();
+  await brief.getByRole('button',{name:/새 혜택/}).click();
+  const results=page.locator('#results');
+  await expect(results.locator('article')).toHaveCount(3);
+  for(const text of ['은평구 신규','전국 신규','새로 공개된 안내'])await expect(results).toContainText(text);
+  await expect(results).not.toContainText('강서구 신규');
+  await page.getByRole('button',{name:/^전체/}).first().click();
+  await brief.getByRole('button',{name:/저장 혜택 마감 1건/}).click();
+  await expect(results).toBeFocused();
+  await expect(results.locator('article')).toHaveCount(1);
+  await expect(results).toContainText('강서구');
+  await expect(results.locator('#results-title')).toContainText('1건');
+  await page.getByRole('button',{name:'저장한 것 모두 지우기'}).click();
+  await expect(brief).toHaveCount(0);
+});
+
+test('이전 공개본과 수집 실패는 방문 기준을 덮어쓰지 않고 새 소식 없음과 구별한다',async({page})=>{
+  await page.clock.install({time:new Date(NOW)});
+  let data=snapshot([older()]);
+  await page.route('**/briefing.json',route=>route.fulfill({json:data}));
+  await page.goto('./');
+  await expect(page.locator('.intro')).toBeVisible();
+  const record=()=>page.evaluate(()=>localStorage.getItem('benefit-monitor:visit:v1'));
+  const first=await record();
+  await page.clock.fastForward(7*3600000);
+  data=snapshot([older(),added()],{valid_through:new Date(NOW).toISOString()});
+  await page.reload();
+  await expect(page.locator('.refresh-line')).toContainText('새 데이터를 준비');
+  await expect(page.locator('.since,.no-news,.badge.new')).toHaveCount(0);
+  expect(await record()).toBe(first);
+  data=snapshot([],{status:'collection_failed'});
+  await page.reload();
+  await expect(page.getByText('이번 수집을 완료하지 못했습니다',{exact:true})).toBeVisible();
+  await expect(page.locator('.since,.no-news')).toHaveCount(0);
+  expect(await record()).toBe(first);
+  data=snapshot([older()]);
+  await page.reload();
+  await expect(page.locator('.no-news')).toContainText('새 혜택이 없어요');
+  await expect(page.locator('.since')).toHaveCount(0);
+});
+
+test('저장한 혜택의 만료와 철회는 마감 브리핑 건수에 남지 않는다',async({page})=>{
+  await page.clock.install({time:new Date(NOW)});
+  const rows=[item({display_until:'2026-11-04T12:00:30+09:00'}),added()];
+  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(rows)}));
+  await page.goto('./');
+  for(const button of await page.locator('#results .favorite-toggle').all())await button.click();
+  const updates=page.getByRole('region',{name:'내 소식'});
+  await expect(updates).toContainText('2건');
+  await page.clock.fastForward(31000);
+  await expect(updates).toContainText('1건');
+  rows.pop();
+  await page.reload();
+  await expect(page.locator('#results .empty-state')).toBeVisible();
+  await expect(updates).toHaveCount(0);
+  await page.locator('.saved-button').click();
+  await expect(page.locator('#results')).toContainText('유효성을 확인할 수 없는 저장 항목 2건');
+});
+
+test('공유 상세만 열면 방문 기준이 생기지 않고 목록으로 돌아오면 첫 방문으로 기록한다',async({page})=>{
+  await page.clock.install({time:new Date(NOW)});
+  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot([older()])}));
+  await page.goto('./#benefits/'+visitKey(older()));
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  expect(await page.evaluate(()=>localStorage.getItem('benefit-monitor:visit:v1'))).toBeNull();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'목록으로'}).click();
+  await expect(page.locator('.intro')).toBeVisible();
+  expect(await page.evaluate(()=>localStorage.getItem('benefit-monitor:visit:v1'))).toBeTruthy();
 });

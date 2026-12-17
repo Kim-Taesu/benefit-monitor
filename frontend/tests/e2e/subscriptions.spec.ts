@@ -297,3 +297,27 @@ test('모바일 첫 화면에 혜택과 기한을 먼저 표시하고 청약 상
  await expect(page).toHaveURL(/#subscriptions\/\d+$/);
  await expect(page.getByRole('tab',{name:/청약/})).toHaveAttribute('aria-selected','true');
 });
+
+test('관심 청약 변경 요약은 변경된 공고만 열고 확인한 뒤 사라진다',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ const second=sub({id:'2026000001',name:'[테스트] 변경 없는 단지'});
+ await open(page,snapshot(undefined,{subscriptions:bundle([sub(),second])}));
+ await page.getByRole('tab',{name:/청약/}).click();
+ for(const id of ['2026000497','2026000001']){
+   await page.locator('#sub-'+id).getByRole('button',{name:/관심 등록/}).click();
+ }
+ await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(undefined,{
+   subscriptions:bundle([sub({announce:'2026-11-13'}),second])})}));
+ await page.goto('./');
+ await page.reload();
+ const brief=page.getByRole('region',{name:'내 소식'});
+ await brief.getByRole('button',{name:/관심 청약 변경 1건/}).click();
+ await expect(page.locator('#results h2')).toContainText('1건');
+ await expect(page.locator('.saved-subs a')).toHaveCount(1);
+ await expect(page.locator('.saved-subs')).toContainText('일정 변경');
+ await expect(page.locator('#results article')).toHaveCount(0);
+ await page.locator('.saved-subs a').click();
+ await page.locator('#sub-2026000497').getByRole('button',{name:'변경 확인'}).click();
+ await page.getByRole('tab',{name:/혜택/}).click();
+ await expect(brief).toHaveCount(0);
+});

@@ -103,7 +103,6 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 .intro{margin-top:14px;padding:14px 16px;border:1px solid #c9ded9;border-radius:12px;background:var(--accent-soft);display:flex;gap:12px;align-items:flex-start}
 .intro strong{font-size:17px;line-height:1.35}.intro p{font-size:14px;color:#244e48;margin-top:4px;max-width:62ch}
 .intro button{margin-left:auto;flex-shrink:0;border:0;background:none;font-size:13px;color:#244e48;text-decoration:underline;padding:8px}
-.since{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .site-tabs{position:sticky;top:0;z-index:5;background:#f7f9fa;margin-top:10px}
 .panel{display:flex;flex-direction:column;gap:14px;padding-top:16px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
@@ -289,7 +288,6 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 .intro{align-items:center;padding:0 8px 0 14px;margin-top:8px}
 .intro strong{font-size:14px}
 .intro button,.saved-subs a,.map-links a,.spot-notice,.watch-tools summary,.weekly-summary>summary,.pick-context summary,.week-list button,.subs-glossary summary,.price-guide summary{min-height:44px}
-.since{margin-top:6px}
 .panel{gap:10px;padding-top:12px}
 .bcard.benefit-pick{background:#f3fbf8;border:1px solid #78b8ab}
 .featured-label{font-size:13px;font-weight:750;color:#00635f}
