@@ -342,7 +342,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-17T03:42:01.308706+09:00",
+      "checked_at": "2026-12-18T03:41:57.676765+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -390,7 +390,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-17T03:42:01.308706+09:00",
+      "checked_at": "2026-12-18T03:41:57.676765+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -500,7 +500,11 @@
       "original_body_hash": "3e8ae594a7095a19a5eeb79567f247690e8544e9ed1aa19d643a760ddded07b4"
     },
     "title_key": "북서울꿈의숲정원문화힐링센터_가드닝클래스|문화·예약",
-    "decided_at": "2026-12-16T15:54:34.176982+09:00"
+    "decided_at": "2026-12-16T15:54:34.176982+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-18T03:41:57.676765+09:00",
+    "recheck_priority": true
   },
   "3fc55948006078ab5b774342": {
     "schema_version": 1,
@@ -631,7 +635,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-17T03:42:01.308706+09:00",
+      "checked_at": "2026-12-18T03:41:57.676765+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -678,7 +682,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-17T03:42:01.308706+09:00",
+      "checked_at": "2026-12-18T03:41:57.676765+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -837,7 +841,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-17T03:42:01.308706+09:00",
+      "checked_at": "2026-12-18T03:41:57.676765+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -932,7 +936,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-17T03:42:01.308706+09:00",
+      "checked_at": "2026-12-18T03:41:57.676765+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -996,7 +1000,11 @@
       "original_body_hash": "076daed812d601c94a46d670ab374901c132853a50cd6fe5c13e4785a4dc43c9"
     },
     "title_key": "26.12월~27.1월주말김근태기념도서관전시연계라키비움해설도슨트on|문화·예약",
-    "decided_at": "2026-12-08T03:48:16.057962+09:00"
+    "decided_at": "2026-12-08T03:48:16.057962+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-18T03:41:57.676765+09:00",
+    "recheck_priority": true
   },
   "1ae8c1f435e4290b72596cc2": {
     "schema_version": 1,
@@ -1295,7 +1303,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-17T03:42:01.308706+09:00",
+      "checked_at": "2026-12-18T03:41:57.676765+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
