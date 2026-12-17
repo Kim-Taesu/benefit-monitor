@@ -24,12 +24,18 @@ test('weekly pick card shows the AI summary, linked prices and the rule fallback
  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(undefined,{groceries,grocery_pick:pick})}));
  await page.goto('./');
  await page.getByRole('tab',{name:'장보기'}).click();
+ await expect(page.locator('.market-changes')).toContainText('가격이 내린 품목이 없어요');
+ await expect(page.locator('#grocery-pick-title')).toHaveCount(0);
+ await page.getByRole('button',{name:'요리 추천'}).click();
+ await expect(page.locator('.market-changes')).toHaveCount(0);
  const card=page.locator('#groceries .pick-card');
  await expect(card.locator('.grocery-badge').first()).toHaveText('🤖 AI 작성');
  await expect(card).toContainText('[테스트] 이번 주는 파(2,597원)가 싸요.');
  await expect(card.locator('li')).toHaveText([/파 2,597원.*파전/,/양파 1,893원.*양파볶음/,/돼지 삼겹살 2,768원.*수육/]);
  pick={...weekly,source:'rule',summary:null,picks:weekly.picks.map(p=>({...p,menu:null}))};
  await page.reload();
+ await page.getByRole('button',{name:'이번 주 추천 품목'}).click();
+ await expect(card.locator('li')).toHaveCount(2);
  await expect(card.locator('.grocery-badge').first()).toHaveText('자동 선정');
  await expect(card.locator('.pick-summary')).toHaveCount(0);
  await expect(card.locator('.pick-line')).toHaveCount(0);
@@ -43,7 +49,7 @@ for(const width of [390,1440])test(`weekly pick shows only inside the grocery ta
  await page.goto('./');
  await expect(page.locator('#results')).toBeVisible();
  await expect(page.locator('.pick-teaser')).toHaveCount(0);
- await expect(page.getByText('이번 주 장보기 추천')).toBeHidden();
+ await expect(page.locator('#grocery-pick-title')).toBeHidden();
  await expect(page.locator('#groceries')).toBeHidden();
  // Nothing sits between the page heading and the tabs.
  const [hero,tabs]=await Promise.all([page.locator('.intro').boundingBox(),page.locator('#site-tabs').boundingBox()]);
@@ -51,9 +57,13 @@ for(const width of [390,1440])test(`weekly pick shows only inside the grocery ta
  await page.getByRole('tab',{name:'장보기'}).click();
  await expect(page.locator('#results')).toBeHidden();
  expect(new URL(page.url()).hash).toBe('#groceries');
+ await expect(page.locator('.market-changes')).toContainText('가격이 내린 품목이 없어요');
+ await expect(page.locator('#grocery-pick-title')).toHaveCount(0);
+ await page.getByRole('button',{name:'요리 추천'}).click();
+ await expect(page.locator('.market-changes')).toHaveCount(0);
  const card=page.locator('#groceries .pick-card');
  await expect(card).toBeVisible();
- await expect(page.getByText('이번 주 장보기 추천')).toHaveCount(1);
+ await expect(page.locator('#grocery-pick-title')).toHaveCount(1);
  await expect(card.locator('li')).toHaveText([/파 2,597원.*파전/,/양파 1,893원/,/돼지 삼겹살 2,768원/]);
  // The card is in the top part of the tab: above the category buttons and the price list.
  const [pick,list]=await Promise.all([card.boundingBox(),page.locator('.grocery-tabs').boundingBox()]);
@@ -138,7 +148,7 @@ test('missing grocery bundle hides the section and the shortcut',async({page})=>
  await page.goto('./');
  await expect(page.locator('#results')).toBeVisible();
  await expect(page.locator('#groceries')).toHaveCount(0);
- await expect(page.getByText('이번 주 장보기 추천')).toHaveCount(0);
+ await expect(page.locator('#grocery-pick-title')).toHaveCount(0);
 });
 
 const quickGroceries={...groceries,meat:{...groceries.meat,items:[...groceries.meat.items,
@@ -151,7 +161,7 @@ const grocery_baselines={schema_version:1,source:'grocery_baselines',items:[
  {id:'moksal',name:'목살',aliases:['돼지 목살'],group:'고기·알',row:{kind:'meat',id:'4304-28-목살'},baseline:null},
  {id:'apdari',name:'앞다리',aliases:['돼지 앞다리'],group:'고기·알',row:{kind:'meat',id:'9999-1-앞다리'},baseline:null}]};
 
-for(const [width,height] of [[360,800],[390,844]])test(`quick check card answers a basket search above the weekly pick ${width}`,async({page})=>{
+for(const [width,height] of [[360,800],[390,844]])test(`quick check card replaces the weekly overview on basket search ${width}`,async({page})=>{
  await page.setViewportSize({width,height});
  await page.clock.install({time:new Date(NOW)});
  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(undefined,{groceries:quickGroceries,grocery_pick:weekly,grocery_baselines})}));
@@ -165,8 +175,7 @@ for(const [width,height] of [[360,800],[390,844]])test(`quick check card answers
  await expect(card.locator('.grocery-badge')).toBeInViewport({ratio:1});
  await expect(card.locator('.grocery-quick-note')).toBeInViewport({ratio:1});
  await expect(page.locator('#groceries [role=status]')).toContainText('돼지 삼겹살 전국 평균 소매가 2,768원 /100g');
- const [c,p]=await Promise.all([card.boundingBox(),page.locator('#groceries .pick-card').boundingBox()]);
- expect(c!.y).toBeLessThan(p!.y);
+ await expect(page.locator('.market-highlights')).toHaveCount(0);
  const [m,d]=kst(1).slice(5).split('-').map(Number);
  await expect(card.locator('h3')).toHaveText('돼지 삼겹살 · 전국 평균 소매가');
  await expect(card.locator('.grocery-quick-price')).toHaveText(/2,768원\s*\/100g/);
@@ -291,4 +300,45 @@ test('without a grocery_discounts key the card has no discount line',async({page
  await page.locator('#grocery-q').fill('고등어');
  await expect(page.locator('.grocery-quick h3')).toContainText('고등어');
  await expect(page.locator('.grocery-quick-deals')).toHaveCount(0);
+});
+
+test('지난주 하락과 평년 대비 가격을 구분하고 비교 자료가 없으면 순위를 숨긴다',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.clock.install({time:new Date(NOW)});
+ const onion={...produce('양파','양파','1kg',2000,1500),week_ago:2500};
+ const fallback={...produce('파','대파','1kg',1000,1300),today:null,week_ago:2000,normal:null,year_ago:null};
+ let items:unknown[]=[onion,fallback];
+ await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(undefined,{groceries:{...groceries,produce:{survey_date:kst(1),items}}})}));
+ await page.goto('./#groceries');
+ const changes=page.locator('.market-changes');
+ await expect(changes).toContainText('하락 1');
+ await changes.locator('summary').click();
+ await expect(changes.locator('button')).toContainText('1kg');
+ await expect(changes.locator('button')).toContainText('2,500원 → 2,000원 20.0% 하락');
+ await expect(page.locator('.grocery-row',{hasText:'양파'})).toContainText('평년보다 33% 비쌈');
+ await changes.locator('button').click();
+ await expect(page.locator('#grocery-q')).toHaveValue('양파');
+ items=[fallback];
+ await page.reload();
+ await expect(changes).toContainText('비교를 보류');
+ await expect(changes.locator('summary')).toHaveCount(0);
+ await expect(page.locator('#grocery-sort')).toBeDisabled();
+ await expect(page.locator('#grocery-sort')).toHaveValue('official');
+ await expect(page.locator('.grocery-row').first()).toContainText('기준가 없음');
+ await expect(page.locator('.grocery-compare').first()).not.toContainText('지난주');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('당일 결측인 품목의 검색 카드와 가격표는 모두 전날을 표시한다',async({page})=>{
+ await page.clock.install({time:new Date(NOW)});
+ const onion={...produce('양파','양파','1kg',1000,1500),today:null,normal:null};
+ const data={...groceries,produce:{survey_date:kst(1),items:[onion]}};
+ const basket={...grocery_baselines,items:[{id:'onion',name:'양파',aliases:[],group:'채소',row:{kind:'produce',id:onion.id},baseline:null}]};
+ await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(undefined,{groceries:data,grocery_baselines:basket})}));
+ await page.goto('./#groceries');
+ await page.locator('#grocery-q').fill('양파');
+ const [m,d]=kst(2).slice(5).split('-').map(Number);
+ await expect(page.locator('.grocery-quick-note')).toHaveText(`${m}/${d} 조사`);
+ await expect(page.locator('.grocery-asof')).toHaveAttribute('datetime',kst(2));
+ await expect(page.locator('.grocery-verdict')).toContainText('1년전보다');
 });

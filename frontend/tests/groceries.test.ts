@@ -285,11 +285,18 @@ test('discountStatus reads every shown line, then the remaining count (screen-re
  assert.equal(discountStatus({shown:[],more:0}),'');
 });
 
-import {weeklyDrops} from '../src/groceries.ts';
+import {weeklyChanges} from '../src/groceries.ts';
 test('전주 하락 목록은 전일 대체가·결측·상승 품목을 제외한다',()=>{
  const rows=parseGroceries(raw(),NOW)!.rows;
  const row=rows.find(r=>r.kind==='produce')!;
- const drops=weeklyDrops([row,{...row,current:100,weekAgo:null},{...row,current:100,currentLabel:'1일전'},
+ const {drops}=weeklyChanges([row,{...row,current:100,weekAgo:null},{...row,current:100,currentLabel:'1일전'},
   {...row,current:100,weekAgo:200},{...row,current:90,weekAgo:100}]);
  assert.deepEqual(drops.map(x=>x.drop),[50,10]);
+});
+
+test('주간 변동 집계는 같은 규격을 비교하고 하락 목록만 다섯 건으로 제한한다',()=>{
+ const row=parseGroceries(raw(),NOW)!.rows.find(r=>r.kind==='produce')!;
+ const result=weeklyChanges([100,101,99,98,97,96,95,94].map(current=>({...row,current,weekAgo:100})));
+ assert.deepEqual([result.higher,result.unchanged,result.lower],[1,1,6]);
+ assert.deepEqual(result.drops.map(d=>d.drop),[6,5,4,3,2]);
 });

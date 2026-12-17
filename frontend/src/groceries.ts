@@ -164,6 +164,7 @@ export function parsePick(raw:unknown,bundle:GroceryBundle):WeeklyPick|null{
  for(const x of p.picks){
   if(!record(x)||typeof x.id!=='string')continue;
   const row=rows.get(x.id),menu=x.menu===null?null:text(x.menu,16)?x.menu:undefined;
+  if(p.source==='rule'&&row&&!row.normal&&!row.yearAgo)continue;
   if(row&&menu!==undefined)picks.push({row,menu:p.source==='rule'?null:menu});
  }
  return picks.length?{source:p.source,summary:p.source==='ai'?p.summary as string:null,surveyDate:bundle.produceDate as string,picks}:null;
@@ -296,9 +297,14 @@ export function foodEmoji(name:string,category:string):string{
 }
 
 /** 같은 조사 행의 당일 값과 1주 전 값만 비교한다. */
-export function weeklyDrops(rows:PriceRow[]){
- return rows.flatMap(row=>{
-  if(row.kind!=='produce'||row.currentLabel!=='당일'||!row.weekAgo||row.current>=row.weekAgo)return [];
+export function weeklyChanges(rows:PriceRow[]){
+ let higher=0,unchanged=0;
+ const lower=rows.flatMap(row=>{
+  if(row.kind!=='produce'||row.currentLabel!=='당일'||!row.weekAgo)return [];
+  if(row.current>row.weekAgo){higher++;return [];}
+  if(row.current===row.weekAgo){unchanged++;return [];}
   return [{row,previous:row.weekAgo,drop:100*(row.weekAgo-row.current)/row.weekAgo}];
- }).sort((a,b)=>b.drop-a.drop).slice(0,5);
+ });
+ const drops=lower.sort((a,b)=>b.drop-a.drop).slice(0,5);
+ return {higher,unchanged,lower:lower.length,drops};
 }

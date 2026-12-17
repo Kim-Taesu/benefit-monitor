@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { quickMatch, baselineBadge, discountsFor, discountStatus, discountParts, monthDay, won, type BasketItem, type PriceRow, type DiscountLink } from './groceries';
-const props=defineProps<{q:string;basket:BasketItem[];rows:PriceRow[];produceDate:string|null;meatDate:string|null;discounts?:DiscountLink[]}>();
+const props=defineProps<{q:string;basket:BasketItem[];rows:PriceRow[];discounts?:DiscountLink[]}>();
 const emit=defineEmits<{pick:[name:string];more:[]}>();
 // A basket item without today's row shows no card at all (never a stale or guessed price).
 const view=computed(()=>{
@@ -10,7 +10,7 @@ const view=computed(()=>{
  if(!hit||!row)return null;
  const badge=baselineBadge(row,hit.best);
  const live=new Set(props.rows.map(r=>r.kind+r.id));
- return {item:hit.best,row,others:hit.others.filter(o=>live.has(o.rowKey)),badge,avg:badge?hit.best.baseline:null,disc:discountsFor(props.discounts??[],hit.best.id),date:monthDay(row.kind==='meat'?props.meatDate:props.produceDate)};
+ return {item:hit.best,row,others:hit.others.filter(o=>live.has(o.rowKey)),badge,avg:badge?hit.best.baseline:null,disc:discountsFor(props.discounts??[],hit.best.id),date:monthDay(row.priceDate)};
 });
 </script>
 <template>
