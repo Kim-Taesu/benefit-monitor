@@ -50,3 +50,13 @@ test('주말은 한국시간 일요일 당일과 월요일 다음 주말을 구�
  assert.deepEqual(weekendWindow(Date.parse('2026-12-13T14:59Z')),{start:'2026-12-13',end:'2026-12-13'});
  assert.deepEqual(weekendWindow(Date.parse('2026-12-13T15:00Z')),{start:'2026-12-19',end:'2026-12-20'});
 });
+
+test('실제 달력에 없는 날과 뒤집힌 기간은 일정 미확인으로 분리한다',()=>{
+ const result=parseFestivals(raw([
+  festival({start:'2026-11-31',end:'2026-12-02'}),
+  festival({end:'2026-11-05'}),
+  festival({start:'2026-11-01',end:'2026-11-06'}),
+  festival({homepage:'http://bad.example'}),
+ ]),NOW)!;
+ assert.deepEqual([result.items.length,result.ended,result.undated],[0,1,2]);
+});

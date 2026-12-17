@@ -41,11 +41,11 @@ function pickOf(raw:unknown,key:string):Record<string,unknown>|null{
 const source=(p:Record<string,unknown>)=>p.source as 'ai'|'rule';
 const byStringId=(x:Record<string,unknown>)=>typeof x.id==='string'?x.id:null;
 
-/** Festival: the summary stays when a line is dropped (it was always shown that way). */
+// 종료·취소 등으로 빠진 축제를 요약에서 다시 안내하지 않는다.
 export function parseFestivalPick(raw:unknown,bundle:FestivalBundle):FestivalPick|null{
  const p=pickOf(raw,'festival_pick');if(!p)return null;
- const {picks}=lines(p,byStringId,new Map(bundle.items.map(f=>[f.id,f] as const)));
- return picks.length?{source:source(p),summary:p.source==='ai'?p.summary as string|null:null,picks:picks.map(x=>({festival:x.item,line:x.line}))}:null;
+ const {picks,dropped}=lines(p,byStringId,new Map(bundle.items.map(f=>[f.id,f] as const)));
+ return picks.length?{source:source(p),summary:!dropped&&p.source==='ai'?p.summary as string|null:null,picks:picks.map(x=>({festival:x.item,line:x.line}))}:null;
 }
 
 export function parseBenefitPick(raw:unknown,items:Benefit[]):BenefitPick|null{

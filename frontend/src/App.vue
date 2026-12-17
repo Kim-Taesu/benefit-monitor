@@ -290,7 +290,7 @@ watch(topics,()=>{if(chip.value.startsWith('t:')&&!selectedTopic.value&&!loading
       <p v-else-if="!loading" class="empty-state">이번 실행에서 장보기 시세를 가져오지 못했어요.</p>
     </div>
     <div id="panel-festivals" v-show="tab==='festivals'" role="tabpanel" aria-labelledby="tab-festivals">
-      <FestivalSection :raw="raw" :now="now" :query="''" />
+      <FestivalSection v-if="!loading" :raw="raw" :now="now" :district="filters.region" />
     </div>
     <div id="panel-health" v-show="tab==='health'" role="tabpanel" aria-labelledby="tab-health">
       <HealthSection v-if="!loading" v-model:district="healthDistrict" :raw="raw" :now="groceryMinute" />

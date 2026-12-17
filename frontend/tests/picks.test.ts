@@ -15,6 +15,7 @@ const fraw=(over:Record<string,unknown>={})=>({festival_pick:{schema_version:1,g
 test('festival pick drops unknown ids and keeps lines',()=>{
  const p=parseFestivalPick(fraw(),bundle)!;
  assert.equal(p.source,'ai');
+ assert.equal(p.summary,null);
  assert.deepEqual(p.picks.map(x=>[x.festival.id,x.line]),[[fid(1),'공연이 볼 만해요'],[fid(2),null]]);
 });
 test('festival pick rejects zero lines, bad schema and unsafe text',()=>{

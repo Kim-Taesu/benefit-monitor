@@ -32,6 +32,9 @@ for(const width of [390,1440])test(`festival picks sit on their cards and the AI
  await page.getByRole('tab',{name:'축제'}).click();
  const lead=page.locator('#festivals .festival-pick');
  await expect(lead.locator('.badge')).toHaveText('🤖 AI 작성');
+ await expect(lead.locator('.pick-summary')).toBeHidden();
+ await lead.locator('summary').click();
+ await expect(lead.locator('.pick-summary')).toBeVisible();
  await expect(lead.locator('.pick-summary')).toHaveText('[테스트] 이번 주말은 두 축제를 둘러보세요.');
  await expect(lead).toContainText('AI가 공개 정보 안에서 쓴 문장이에요.');
  const [c,f]=await Promise.all([lead.boundingBox(),page.locator('.festival-filters').boundingBox()]);
@@ -46,7 +49,7 @@ for(const width of [390,1440])test(`festival picks sit on their cards and the AI
  await expect(second.locator('.pick-badge')).toHaveText('자동 선정');await expect(second.locator('.pick-line')).toHaveCount(0);
  await expect(second.locator('.bcard-facts')).toHaveText(/유료$/);
  // 추천 칩은 고른 축제만 보일 뿐 요금으로 거르거나 순서를 바꾸지 않는다.
- const chip=page.getByRole('button',{name:/이번 주말 추천/});
+ const chip=page.getByRole('button',{name:/추천 축제/});
  expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
  await chip.click();await expect(page.locator('#festivals article h3')).toHaveText(['[테스트] 축제 1','[테스트] 축제 2']);
  await expect(page.locator('#festivals').getByRole('button',{name:'무료'})).toHaveCount(0);
