@@ -64,3 +64,57 @@ test('분류가 비어 있는 저장 혜택과 같은 분야의 새 카드만 �
   await expect(page.locator('#results article')).toHaveCount(1);
   await expect(page.locator('#results article')).toContainText('전시 관람');
 });
+
+test('다른 원문이 대표가 되어도 저장·기존 공유 주소를 유지하고 새 혜택으로 세지 않는다',async({page})=>{
+  await page.clock.install({time:new Date(NOW)});
+  const old = item({url:'https://mediahub.seoul.go.kr/archives/9',title:'‘별빛 정원’ 행사 안내',summary:'별빛 정원 야간 관람'});
+  const rows = [old];
+  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(rows)}));
+  await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:async({url}:{url:string})=>{document.body.dataset.shared=url;}}));
+  await page.goto('./');
+  await page.locator('.favorite-toggle').click();
+  await page.locator('.card-open').click();
+  await page.getByRole('button',{name:/^공유/}).click();
+  const link=await page.locator('body').getAttribute('data-shared');
+  await page.clock.fastForward(7*3600000);
+  const newer=item({title:"'별빛 정원' 안내",summary:old.summary});
+  rows.push(newer);
+  await page.reload();
+  await expect(page.locator('#results article')).toHaveCount(1);
+  await expect(page.locator('.favorite-toggle')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.badge.new')).toHaveCount(0);
+  await page.goto(link!);
+  const dialog=page.locator('dialog[open]');
+  await expect(dialog.locator('.official-link')).toHaveAttribute('href',newer.url);
+  await dialog.getByText('동일 조건의 공식 원문 2건').click();
+  await expect(dialog.locator('details a')).toHaveCount(2);
+  await expect(dialog.locator('details a').last()).toHaveAttribute('href',old.url);
+  rows.shift();
+  await page.reload();
+  await expect(page.getByText(/공유받은 혜택의 유효성/)).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
+test('지역과 비용이 충돌하면 원문을 따로 보존하고 특정 구의 혜택으로 단정하지 않는다',async({page})=>{
+  await page.clock.install({time:new Date(NOW)});
+  const first=item({title:'‘별빛 정원’ 개장',summary:'야간 개장',labels:{},districts:['중구']});
+  const second=item({title:'정원 소식',summary:"'별빛 정원' 안내",labels:{},districts:['종로구'],fee_status:'free',url:first.url+'2'});
+  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot([first,second])}));
+  await page.goto('./');
+  await expect(page.locator('#results article')).toHaveCount(2);
+  await expect(page.locator('.bcard-facts').first()).toContainText('지역 확인 필요 · 비용 확인 필요');
+  await page.locator('#region').selectOption('중구');
+  await expect(page.locator('#results article')).toHaveCount(0);
+  await expect(page.locator('.region-hint')).toContainText('서울 전체');
+  await page.locator('#region').selectOption('');
+  for (const [current,other] of [[first,second],[second,first]]) {
+    await page.getByRole('button',{name:current.summary, exact:true}).click();
+    const comparison=page.locator('dialog[open] .payment-terms');
+    await expect(comparison).toContainText('중구');
+    await expect(comparison).toContainText('종로구');
+    await expect(comparison.locator('a')).toHaveAttribute('href',other.url);
+    await expect(page.locator('dialog[open] .official-link')).toHaveAttribute('href',current.url);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  }
+});

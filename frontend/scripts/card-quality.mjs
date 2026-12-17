@@ -1,6 +1,7 @@
 // 공개 JSON만 표준 입력으로 받는다. 개인 설정이 없는 첫 화면 기준.
 import { readFileSync } from 'node:fs';
 import { adapt, categories, groupBenefits } from '../src/benefits.ts';
+import { reviewPairs } from '../src/benefitGroups.ts';
 import { isSeoulCandidate } from '../src/topics.ts';
 
 const data = JSON.parse(readFileSync(0, 'utf8'));
@@ -35,5 +36,10 @@ if (cards.length) {
       `혜택 수치 없음 ${rows.length - count(rows, hasValue)}건`,
     ].join(' · '));
   }
+}
+const pairs = reviewPairs(cards);
+facts.push(`중복 대조 · 통합한 추가 원문 ${visible.length-cards.length}건 · 검토 후보 ${pairs.length}쌍 · 지역 차이 ${count(pairs, p=>p.differences.includes('지역'))}쌍 · 비용 차이 ${count(pairs, p=>p.differences.includes('비용'))}쌍`);
+for (const {first,second,differences} of pairs.slice(0,10)) {
+  facts.push(`병합 보류 · ${differences.join('·') || '세부 조건 대조 필요'} · ${first.url} ↔ ${second.url}`);
 }
 console.log(JSON.stringify(facts));

@@ -45,6 +45,7 @@ function tabKey(event:KeyboardEvent,index:number){
  nextTick(()=>document.getElementById('tab-'+next)?.focus());
 }
 import type {Benefit} from './benefits';
+import {comparisonsFor} from './benefitGroups';
 import {benefitKey,loadFavorites,saveFavorites,clearFavorites} from './favorites';
 import {loadInterests,saveInterests,clearInterests,initialInterests} from './preferences';
 import { groupBenefits, adapt, select, timing, coverageLabels, readFilters, filterUrl, formatDate, updatedLabel, minutesLabel, kstDay, monthDay } from './benefits';
@@ -125,7 +126,9 @@ const related=computed(()=>new Map(groups.value.flatMap(group=>group.map(item=>[
 function favoriteOf(item:Benefit){
  return related.value.get(benefitKey(item))?.find(i=>favorites.value.includes(benefitKey(i)));
 }
-const pool=computed(()=>all.value.filter(item=>matchesHome(item,filters.region)));
+const comparisons=computed(()=>comparisonsFor(all.value));
+const unclearRegion=(item:Benefit)=>comparisons.value.get(item)?.some(c=>c.differences.includes('지역'));
+const pool=computed(()=>all.value.filter(item=>!filters.region||(!unclearRegion(item)&&matchesHome(item,filters.region))));
 const homeSub=computed(()=>{
  const items=subs.value?.items||[];
  const saved=items.filter(i=>watches.value[i.id]);
@@ -150,10 +153,11 @@ const picked=computed(()=>pool.value.filter(item=>pickOf.value.has(benefitKey(it
 const visit=ref<Visit|null>(null);let visitDone=false;
 watch(data,value=>{
  if(visitDone||value?.state!=='partial')return;visitDone=true;
- const next=nextVisit(loadVisit(localStore,now.value),all.value.map(visitKey),now.value);
+ const next=nextVisit(loadVisit(localStore,now.value),validItems.value.map(visitKey),now.value);
  saveVisit(localStore,next.record);visit.value=next;
 });
-const isFresh=(item:Benefit)=>Boolean(visit.value?.fresh.has(visitKey(item)));
+// 기존에 본 원문이 하나라도 있으면 대표 원문 변경만으로 새 혜택이 되지 않는다.
+const isFresh=(item:Benefit)=>related.value.get(benefitKey(item))?.every(i=>visit.value?.fresh.has(visitKey(i)))??false;
 const freshCount=computed(()=>pool.value.filter(isFresh).length);
 const showIntro=computed(()=>Boolean(visit.value?.first&&!visit.value.record.introClosed));
 function closeIntro(){if(!visit.value)return;visit.value={...visit.value,record:{...visit.value.record,introClosed:true}};saveVisit(localStore,visit.value.record);}
@@ -165,7 +169,7 @@ const minorTopics=computed(()=>topics.value.filter(t=>t.items.length<MAJOR_TOPIC
 const selectedTopic=computed(()=>chip.value.startsWith('t:')?topics.value.find(t=>'t:'+t.id===chip.value)||null:null);
 const topicLabel=(t:{id:keyof typeof TOPIC_ICONS;title:string})=>(TOPIC_ICONS[t.id]||TOPIC_ICON_FALLBACK)+' '+t.title;
 function foldTopics(){showTopics.value=false;if(minorTopics.value.some(t=>'t:'+t.id===chip.value))chip.value='all';}
-const targetBenefit=computed(()=>sharedBenefit.value?validItems.value.find(i=>visitKey(i)===sharedBenefit.value):undefined);
+const targetBenefit=computed(()=>sharedBenefit.value?groups.value.find(group=>group.some(i=>visitKey(i)===sharedBenefit.value))?.[0]:undefined);
 const results=computed(()=>{
  if(targetBenefit.value)return [targetBenefit.value];
  if(inSaved.value&&savedScope.value==='subscriptions')return [];
@@ -266,7 +270,7 @@ onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(deboun
       <template v-if="showTopics"><button v-for="t in minorTopics" :key="t.id" type="button" class="chip topic-chip" :data-topic="t.id" :aria-pressed="chip==='t:'+t.id" aria-controls="results" @click="chip=chip==='t:'+t.id?'all':'t:'+t.id">{{ topicLabel(t) }}<small>{{ t.items.length }}</small></button><button v-if="minorTopics.length" type="button" class="chip" aria-expanded="true" @click="foldTopics">주제 접기</button></template>
       <button v-if="active" class="reset" type="button" @click="reset">필터 초기화</button>
     </div>
-    <p v-if="filters.region&&!inSaved&&!sharedBenefit" class="region-hint">{{ filters.region }} 혜택과 서울·전국 공통 혜택을 함께 보여줘요. 지역은 안내 범위이며 개인 자격을 보장하지 않습니다.</p>
+    <p v-if="filters.region&&!inSaved&&!sharedBenefit" class="region-hint">{{ filters.region }} 혜택과 서울·전국 공통 혜택을 함께 보여줘요. 지역은 안내 범위이며 개인 자격을 보장하지 않습니다.<span v-if="all.some(unclearRegion)"> 지역 표기가 다른 안내는 서울 전체에서 확인하세요.</span></p>
 
     <div v-if="!inSaved&&!sharedBenefit&&(savedClosing.length||relatedFresh.length||['related','closing'].includes(chip))" class="chips" role="group" aria-label="저장한 혜택 소식">
       <button v-if="savedClosing.length||chip==='closing'" class="chip" :aria-pressed="chip==='closing'" @click="chip=chip==='closing'?'all':'closing'">저장한 혜택 중 곧 끝남 <small>{{ savedClosing.length }}</small></button>
@@ -299,7 +303,7 @@ onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(deboun
         <p v-if="savedScope!=='subscriptions'&&favorites.length" class="fine-print">저장한 혜택 · {{ savedItems.length }}건 표시 <button type="button" class="link-button" @click="clearSaved">즐겨찾기 모두 해제</button></p>
       </template>
       <p role="status" aria-live="polite" class="action-notice">{{ favoriteNotice }}</p>
-      <div v-if="results.length" class="card-grid"><BenefitCard v-for="item in results" :featured="item===primaryPick" :weekly-summary="item===primaryPick?benefitPick?.summary:null" :key="item.source+'\n'+item.url" :item="item" :linked="!!targetBenefit" :now="now" :sources="related.get(benefitKey(item))" :saved="!!favoriteOf(item)" :failures="data?.sourceFailures" :pick="pickOf.get(benefitKey(item))" :fresh="isFresh(item)" @toggle-favorite="toggleFavorite(item)" /></div>
+      <div v-if="results.length" class="card-grid"><BenefitCard v-for="item in results" :featured="item===primaryPick" :weekly-summary="item===primaryPick?benefitPick?.summary:null" :key="item.source+'\n'+item.url" :item="item" :linked="!!targetBenefit" :now="now" :sources="related.get(benefitKey(item))" :comparisons="comparisons.get(item)" :saved="!!favoriteOf(item)" :failures="data?.sourceFailures" :pick="pickOf.get(benefitKey(item))" :fresh="isFresh(item)" @toggle-favorite="toggleFavorite(item)" /></div>
       <div v-else-if="inSaved&&!loading" class="empty-state" v-show="savedScope==='benefits'||!savedSubs.length">
         <h3>{{ savedScope==='subscriptions'?'표시할 관심 청약이 없어요':savedScope==='benefits'?'표시할 저장 혜택이 없어요':'현재 표시할 저장 항목이 없어요' }}</h3>
         <button type="button" class="primary-button" @click="toggleSaved">혜택 둘러보기</button>

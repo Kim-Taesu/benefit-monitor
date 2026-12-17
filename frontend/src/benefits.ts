@@ -242,16 +242,4 @@ export function updatedLabel(v:string|null|undefined,now:number):string {
  return kstDay(n)===kstDay(now)?`오늘 ${clock} 갱신`:`${monthDay(n)} ${clock} 갱신`;
 }
 
-/** 모든 조건이 일치하는 공개 항목만 한 카드로 묶는다. 원문·승인 자료는 각 항목에 남긴다. */
-export function groupBenefits(items:Benefit[]){
- const groups=new Map<string,Benefit[]>();
- for(const item of items){
-  const key=JSON.stringify([item.source,item.title.trim(),item.summary.trim(),item.conditions.trim(),
-   item.valid_from,item.valid_until,item.validity_kind,item.deadline_at,item.fee_status,
-   item.regions,item.districts,item.category,item.labels,item.payment_terms,item.benefitValue,item.review.kind]);
-  const group=groups.get(key);
-  if(group)group.push(item);
-  else groups.set(key,[item]);
- }
- return [...groups.values()];
-}
+export {groupBenefits} from './benefitGroups.ts';

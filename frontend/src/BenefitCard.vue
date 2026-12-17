@@ -3,11 +3,12 @@ import {publicLink} from './publicLink';
 import ShareLink from './ShareLink.vue';
 import {visitKey} from './visit';
 import {watch, computed, ref, useId, onMounted, onBeforeUnmount } from 'vue';
+import type {Comparison} from './benefitGroups';
 import type { Benefit } from './benefits';
 import { fees, timing, timingBadge, verifiedAge, formatDate, benefitValueLabel, categoryLabel } from './benefits';
 import { grade, GRADES } from './grade';
 // pick: 이번 주 추천에 든 항목. line은 AI가 쓴 한 줄(검증 통과분)이고 없으면 규칙으로 고른 항목이다.
-const props=defineProps<{item:Benefit;featured?:boolean;weeklySummary?:string|null;sources?:Benefit[];linked?:boolean;now:number;saved?:boolean;failures?:Record<string,number>;pick?:{source:'ai'|'rule';line:string|null}|null;fresh?:boolean}>();
+const props=defineProps<{item:Benefit;featured?:boolean;weeklySummary?:string|null;sources?:Benefit[];comparisons?:Comparison[];linked?:boolean;now:number;saved?:boolean;failures?:Record<string,number>;pick?:{source:'ai'|'rule';line:string|null}|null;fresh?:boolean}>();
 const emit=defineEmits<{toggleFavorite:[]}>();
 const dialog=ref<HTMLDialogElement|null>(null),titleId=useId();
 const opener=ref<HTMLButtonElement|null>(null);
@@ -27,7 +28,9 @@ const age=computed(()=>verifiedAge(props.item,props.now));
 const trust=computed(()=>{const g=grade(props.item,props.failures??{},props.now);return {...g,title:GRADES.find(x=>x.grade===g.grade)!.title};});
 const aiReview=computed(()=>props.item.review.kind==='ai_auto'?props.item.review:null);
 // 구 이름이 다른 지역 표기 안에 이미 들어 있으면 한 번만 보인다.
-const region=computed(()=>props.item.regions.filter((r,_,all)=>!all.some(other=>other!==r&&other.includes(r))).join(' · '));
+const differs=(field:string)=>props.comparisons?.some(c=>c.differences.includes(field));
+const cost=computed(()=>differs('비용')?'비용 확인 필요':fees[props.item.fee_status]);
+const region=computed(()=>differs('지역')?'지역 확인 필요':props.item.regions.filter((r,_,all)=>!all.some(other=>other!==r&&other.includes(r))).join(' · '));
 // AI 문장이 없으면 공식 조건의 첫 문장을 그대로 보인다(만들어 쓰지 않는다).
 const lead=computed(()=>props.pick?.line||props.item.conditions.split(/(?<=[.;])\s/)[0].replace(/[.;]$/,''));
 const paymentNames:Record<string,string>={method:'결제 방식',funding_source:'결제 재원',excluded_methods:'제외 수단',minimum_spend:'최소 지출',limit:'혜택 한도'};
@@ -43,7 +46,7 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
     <p v-if="item.benefitValue" class="money-lead">{{ benefitValueLabel(item.benefitValue) }} <small>조건 확인</small></p>
     <h3 class="bcard-title"><button ref="opener" class="card-open" type="button" aria-haspopup="dialog" @click="openDetails">{{ item.summary }}</button></h3>
     <p v-if="lead" class="bcard-lead" :class="{'pick-line':pick?.line}">{{ lead }}</p>
-    <p class="bcard-facts">{{ [region||'지역 조건 확인 필요',item.labels.audience,fees[item.fee_status],item.labels.action].filter(Boolean).join(' · ') }}</p>
+    <p class="bcard-facts">{{ [region||'지역 조건 확인 필요',item.labels.audience,cost,item.labels.action].filter(Boolean).join(' · ') }}</p>
     <details v-if="featured&&weeklySummary" class="pick-context">
       <summary>이번 주 추천 요약 · AI 작성</summary>
       <p class="pick-summary">{{ weeklySummary }}</p>
@@ -59,11 +62,20 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
         <dl class="detail-list">
           <dt>적용기간</dt><dd>{{ period }}</dd>
           <template v-if="item.deadline_at"><dt>신청 마감</dt><dd>{{ formatDate(item.deadline_at) }}</dd></template>
-          <dt>참여 비용</dt><dd>{{ fees[item.fee_status] }}</dd>
+          <dt>참여 비용</dt><dd>{{ cost }}</dd>
           <template v-if="item.labels.audience"><dt>대상</dt><dd>{{ item.labels.audience }}</dd></template>
           <dt>지역</dt><dd>{{ region || '공식 안내 확인 필요' }}</dd>
           <template v-if="item.labels.action"><dt>이용 방법</dt><dd>{{ item.labels.action }}</dd></template>
         </dl>
+        <section v-if="comparisons?.length" class="payment-terms">
+          <h3>비슷한 안내와 표기가 달라요</h3>
+          <p>기사에 나온 장소와 신청 가능한 거주지는 다를 수 있어요. 참여 전 원문에서 이용 장소와 비용을 확인하세요.</p>
+          <p>이 안내 · {{ item.regions.join(' · ') || '지역 미확인' }} · {{ fees[item.fee_status] }}</p>
+          <p v-for="{other} in comparisons" :key="other.url">
+            <a :href="other.url" target="_blank" rel="noopener noreferrer">{{ other.title }} ↗</a>
+            · {{ other.regions.join(' · ') || '지역 미확인' }} · {{ fees[other.fee_status] }}
+          </p>
+        </section>
         <section v-if="paymentRows.length" class="payment-terms" :aria-labelledby="titleId+'-payment'">
           <h3 :id="titleId+'-payment'">결제 조건</h3>
           <dl><template v-for="row in paymentRows" :key="row.key"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></template></dl>
