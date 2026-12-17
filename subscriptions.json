@@ -1,349 +1,10 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-17T03:31:06.548373+09:00",
+  "fetched_at": "2026-12-18T03:31:00.791620+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
-    {
-      "id": "2026000547",
-      "name": "서초 롯데캐슬 아트팰리스",
-      "area": "서울",
-      "kind": "apt",
-      "supply": "아파트 분양",
-      "steps": [
-        {
-          "label": "특별공급",
-          "start": "2026-12-14",
-          "end": "2026-12-14"
-        },
-        {
-          "label": "1순위",
-          "start": "2026-12-15",
-          "end": "2026-12-16"
-        },
-        {
-          "label": "2순위",
-          "start": "2026-12-17",
-          "end": "2026-12-17"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000547&pblancNo=2026000547",
-      "detail": "checked",
-      "checked_at": "2026-12-17T03:31:06.548373+09:00",
-      "district": "서초구",
-      "units": 146,
-      "area_min": 35.32,
-      "area_max": 46.72,
-      "price_min": 88350,
-      "price_max": 117340,
-      "move_in": "2027-02",
-      "regulation": [
-        "투기과열지구",
-        "청약과열지역",
-        "분양가상한제"
-      ],
-      "announce": "2026-12-23",
-      "contract_start": "2027-01-04",
-      "contract_end": "2027-01-06",
-      "notice_date": "2026-12-03",
-      "types": [
-        {
-          "label": "35",
-          "area": 35.32,
-          "pyeong": 18,
-          "general": 16,
-          "special": 8,
-          "price": 88350,
-          "trade": null
-        },
-        {
-          "label": "37A",
-          "area": 37.92,
-          "pyeong": 20,
-          "general": 16,
-          "special": 8,
-          "price": 101820,
-          "trade": null
-        },
-        {
-          "label": "37B",
-          "area": 37.83,
-          "pyeong": 19,
-          "general": 19,
-          "special": 12,
-          "price": 101970,
-          "trade": null
-        },
-        {
-          "label": "37C",
-          "area": 37.66,
-          "pyeong": 19,
-          "general": 14,
-          "special": 8,
-          "price": 100480,
-          "trade": null
-        },
-        {
-          "label": "39B",
-          "area": 39.96,
-          "pyeong": 20,
-          "general": 18,
-          "special": 13,
-          "price": 109260,
-          "trade": null
-        },
-        {
-          "label": "46",
-          "area": 46.72,
-          "pyeong": 24,
-          "general": 9,
-          "special": 5,
-          "price": 117340,
-          "trade": null
-        }
-      ],
-      "special_kinds": [
-        {
-          "name": "신혼부부",
-          "count": 19
-        },
-        {
-          "name": "신생아",
-          "count": 13
-        },
-        {
-          "name": "기관추천",
-          "count": 13
-        },
-        {
-          "name": "생애최초",
-          "count": 7
-        },
-        {
-          "name": "다자녀가구",
-          "count": 1
-        },
-        {
-          "name": "노부모부양",
-          "count": 1
-        }
-      ],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000547&pblancNo=2026000547&atchmnflSeqNo=2043083&atchmnflSn=2",
-      "trade_status": "checked",
-      "dong": "서초동"
-    },
-    {
-      "id": "2026000595",
-      "name": "용인반도체클러스터 라온프라이빗 파크원",
-      "area": "경기",
-      "kind": "apt",
-      "supply": "아파트 분양",
-      "steps": [
-        {
-          "label": "특별공급",
-          "start": "2026-12-14",
-          "end": "2026-12-15"
-        },
-        {
-          "label": "1순위",
-          "start": "2026-12-16",
-          "end": "2026-12-16"
-        },
-        {
-          "label": "2순위",
-          "start": "2026-12-17",
-          "end": "2026-12-17"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000595&pblancNo=2026000595",
-      "detail": "checked",
-      "checked_at": "2026-12-15T03:31:08.267929+09:00",
-      "district": "용인시 처인구",
-      "units": 564,
-      "area_min": 59.98,
-      "area_max": 84.98,
-      "price_min": 43000,
-      "price_max": 56130,
-      "move_in": "2029-08",
-      "regulation": [
-        "분양가상한제"
-      ],
-      "announce": "2026-12-23",
-      "contract_start": "2027-01-04",
-      "contract_end": "2027-01-06",
-      "notice_date": "2026-12-04",
-      "types": [
-        {
-          "label": "59A",
-          "area": 59.98,
-          "pyeong": 24,
-          "general": 9,
-          "special": 201,
-          "price": 43950,
-          "trade": null
-        },
-        {
-          "label": "59B",
-          "area": 59.98,
-          "pyeong": 24,
-          "general": 3,
-          "special": 133,
-          "price": 43000,
-          "trade": null
-        },
-        {
-          "label": "84",
-          "area": 84.98,
-          "pyeong": 34,
-          "general": 8,
-          "special": 210,
-          "price": 56130,
-          "trade": null
-        }
-      ],
-      "special_kinds": [
-        {
-          "name": "이전기관",
-          "count": 170
-        },
-        {
-          "name": "생애최초",
-          "count": 98
-        },
-        {
-          "name": "신혼부부",
-          "count": 86
-        },
-        {
-          "name": "다자녀가구",
-          "count": 57
-        },
-        {
-          "name": "신생아",
-          "count": 57
-        },
-        {
-          "name": "기관추천",
-          "count": 57
-        },
-        {
-          "name": "노부모부양",
-          "count": 19
-        }
-      ],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000595&pblancNo=2026000595&atchmnflSeqNo=2044045&atchmnflSn=2",
-      "trade_status": "checked"
-    },
-    {
-      "id": "2026000618",
-      "name": "의왕역 한신더휴(조합원 취소분)",
-      "area": "경기",
-      "kind": "apt",
-      "supply": "아파트 분양",
-      "steps": [
-        {
-          "label": "특별공급",
-          "start": "2026-12-14",
-          "end": "2026-12-14"
-        },
-        {
-          "label": "1순위",
-          "start": "2026-12-15",
-          "end": "2026-12-16"
-        },
-        {
-          "label": "2순위",
-          "start": "2026-12-17",
-          "end": "2026-12-17"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000618&pblancNo=2026000618",
-      "detail": "checked",
-      "checked_at": "2026-12-15T03:31:08.267929+09:00",
-      "district": "의왕시",
-      "units": 16,
-      "area_min": 49.99,
-      "area_max": 85.0,
-      "price_min": 55700,
-      "price_max": 96200,
-      "move_in": "2029-06",
-      "regulation": [
-        "투기과열지구",
-        "청약과열지역"
-      ],
-      "announce": "2026-12-23",
-      "contract_start": "2027-01-04",
-      "contract_end": "2027-01-06",
-      "notice_date": "2026-12-02",
-      "types": [
-        {
-          "label": "49",
-          "area": 49.99,
-          "pyeong": 21,
-          "general": 1,
-          "special": 2,
-          "price": 55700,
-          "trade": null
-        },
-        {
-          "label": "59A",
-          "area": 59.99,
-          "pyeong": 25,
-          "general": 2,
-          "special": 2,
-          "price": 73500,
-          "trade": null
-        },
-        {
-          "label": "74",
-          "area": 74.99,
-          "pyeong": 31,
-          "general": 2,
-          "special": 1,
-          "price": 86200,
-          "trade": null
-        },
-        {
-          "label": "84A",
-          "area": 85.0,
-          "pyeong": 35,
-          "general": 5,
-          "special": 1,
-          "price": 96200,
-          "trade": null
-        }
-      ],
-      "special_kinds": [
-        {
-          "name": "다자녀가구",
-          "count": 1
-        },
-        {
-          "name": "신혼부부",
-          "count": 1
-        },
-        {
-          "name": "생애최초",
-          "count": 1
-        },
-        {
-          "name": "노부모부양",
-          "count": 1
-        },
-        {
-          "name": "신생아",
-          "count": 1
-        },
-        {
-          "name": "기관추천",
-          "count": 1
-        }
-      ],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000618&pblancNo=2026000618&atchmnflSeqNo=2042118&atchmnflSn=5",
-      "trade_status": "checked",
-      "dong": "삼동"
-    },
     {
       "id": "2026000610",
       "name": "남한산성입구역 한신더휴 아르크엘",
@@ -547,17 +208,6 @@
             "amount": 41000,
             "month": "2026-11",
             "kind": "입주권"
-          },
-          "nearby": {
-            "median": 54000,
-            "count": 18,
-            "complexes": 2,
-            "names": [
-              "네이처포레",
-              "은계파크자이"
-            ],
-            "start": "2026-07-01",
-            "end": "2026-12-17"
           }
         }
       ],
@@ -565,6 +215,376 @@
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000635&pblancNo=2026000635&atchmnflSeqNo=2048067&atchmnflSn=5",
       "trade_status": "checked",
       "dong": "은행동"
+    },
+    {
+      "id": "2026000640",
+      "name": "힐스테이트 고덕엘리스트 A31BL",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "label": "1순위",
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "label": "2순위",
+          "start": "2026-12-24",
+          "end": "2026-12-24"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000640&pblancNo=2026000640",
+      "detail": "checked",
+      "checked_at": "2026-12-18T03:31:00.791620+09:00",
+      "district": "평택시",
+      "units": 690,
+      "area_min": 84.97,
+      "area_max": 84.97,
+      "price_min": 56578,
+      "price_max": 57146,
+      "move_in": "2029-07",
+      "regulation": [
+        "분양가상한제"
+      ],
+      "announce": "2027-01-06",
+      "contract_start": "2027-02-15",
+      "contract_end": "2027-02-18",
+      "notice_date": "2026-12-17",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.97,
+          "pyeong": 33,
+          "general": 116,
+          "special": 346,
+          "price": 57146,
+          "trade": null
+        },
+        {
+          "label": "84B",
+          "area": 84.97,
+          "pyeong": 33,
+          "general": 36,
+          "special": 117,
+          "price": 56578,
+          "trade": null
+        },
+        {
+          "label": "84C",
+          "area": 84.97,
+          "pyeong": 33,
+          "general": 27,
+          "special": 48,
+          "price": 56657,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "신생아",
+          "count": 136
+        },
+        {
+          "name": "생애최초",
+          "count": 103
+        },
+        {
+          "name": "기관추천",
+          "count": 102
+        },
+        {
+          "name": "다자녀가구",
+          "count": 68
+        },
+        {
+          "name": "신혼부부",
+          "count": 68
+        },
+        {
+          "name": "노부모부양",
+          "count": 21
+        },
+        {
+          "name": "기타",
+          "count": 13
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000640&pblancNo=2026000640&atchmnflSeqNo=2061012&atchmnflSn=4",
+      "trade_status": "checked",
+      "dong": "고덕동"
+    },
+    {
+      "id": "2026000645",
+      "name": "힐스테이트 고덕엘리스트 A34BL",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "label": "1순위",
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "label": "2순위",
+          "start": "2026-12-24",
+          "end": "2026-12-24"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000645&pblancNo=2026000645",
+      "detail": "checked",
+      "checked_at": "2026-12-18T03:31:00.791620+09:00",
+      "district": "평택시",
+      "units": 679,
+      "area_min": 58.14,
+      "area_max": 58.49,
+      "price_min": 44725,
+      "price_max": 45398,
+      "move_in": "2030-06",
+      "regulation": [
+        "분양가상한제"
+      ],
+      "announce": "2027-01-05",
+      "contract_start": "2027-02-15",
+      "contract_end": "2027-02-18",
+      "notice_date": "2026-12-17",
+      "types": [
+        {
+          "label": "58A",
+          "area": 58.14,
+          "pyeong": 24,
+          "general": 116,
+          "special": 330,
+          "price": 45398,
+          "trade": null
+        },
+        {
+          "label": "58B",
+          "area": 58.49,
+          "pyeong": 24,
+          "general": 37,
+          "special": 92,
+          "price": 44989,
+          "trade": null
+        },
+        {
+          "label": "58C",
+          "area": 58.16,
+          "pyeong": 24,
+          "general": 29,
+          "special": 75,
+          "price": 44725,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "신생아",
+          "count": 132
+        },
+        {
+          "name": "생애최초",
+          "count": 101
+        },
+        {
+          "name": "기관추천",
+          "count": 99
+        },
+        {
+          "name": "다자녀가구",
+          "count": 66
+        },
+        {
+          "name": "신혼부부",
+          "count": 66
+        },
+        {
+          "name": "노부모부양",
+          "count": 20
+        },
+        {
+          "name": "기타",
+          "count": 13
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000645&pblancNo=2026000645&atchmnflSeqNo=2059136&atchmnflSn=3",
+      "trade_status": "checked",
+      "dong": "고덕동"
+    },
+    {
+      "id": "2026000646",
+      "name": "힐스테이트 고덕엘리스트 A35BL",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "label": "1순위",
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "label": "2순위",
+          "start": "2026-12-24",
+          "end": "2026-12-24"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000646&pblancNo=2026000646",
+      "detail": "checked",
+      "checked_at": "2026-12-18T03:31:00.791620+09:00",
+      "district": "평택시",
+      "units": 753,
+      "area_min": 84.97,
+      "area_max": 84.97,
+      "price_min": 57261,
+      "price_max": 57936,
+      "move_in": "2030-06",
+      "regulation": [
+        "분양가상한제"
+      ],
+      "announce": "2027-01-04",
+      "contract_start": "2027-02-15",
+      "contract_end": "2027-02-18",
+      "notice_date": "2026-12-17",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.97,
+          "pyeong": 33,
+          "general": 127,
+          "special": 388,
+          "price": 57936,
+          "trade": null
+        },
+        {
+          "label": "84B",
+          "area": 84.97,
+          "pyeong": 33,
+          "general": 41,
+          "special": 118,
+          "price": 57261,
+          "trade": null
+        },
+        {
+          "label": "84C",
+          "area": 84.97,
+          "pyeong": 33,
+          "general": 21,
+          "special": 58,
+          "price": 57267,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "신생아",
+          "count": 152
+        },
+        {
+          "name": "생애최초",
+          "count": 112
+        },
+        {
+          "name": "기관추천",
+          "count": 111
+        },
+        {
+          "name": "다자녀가구",
+          "count": 76
+        },
+        {
+          "name": "신혼부부",
+          "count": 76
+        },
+        {
+          "name": "노부모부양",
+          "count": 22
+        },
+        {
+          "name": "기타",
+          "count": 15
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000646&pblancNo=2026000646&atchmnflSeqNo=2059141&atchmnflSn=3",
+      "trade_status": "checked",
+      "dong": "고덕동"
+    },
+    {
+      "id": "2026910323",
+      "name": "동탄신도시 금강펜테리움 6차 센트럴파크(A59BL)(4차)",
+      "area": "경기",
+      "kind": "remain",
+      "supply": "무순위(사후접수)",
+      "steps": [
+        {
+          "label": "무순위 접수",
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-18T03:31:00.791620+09:00",
+      "district": "화성시 동탄구",
+      "units": 7,
+      "area_min": 84.76,
+      "area_max": 100.83,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2027-02",
+      "regulation": [],
+      "announce": "2026-12-29",
+      "contract_start": "2027-01-11",
+      "contract_end": "2027-01-12",
+      "notice_date": "2026-12-18",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.76,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        },
+        {
+          "label": "84B",
+          "area": 84.99,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        },
+        {
+          "label": "100A",
+          "area": 100.83,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910323&pblancNo=2026910323&atchmnflSeqNo=2050346&atchmnflSn=3",
+      "trade_status": "checked"
     }
   ]
 }
