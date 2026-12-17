@@ -9,6 +9,7 @@
 - [실행 구조 — 매일 갱신 흐름·워크플로·데이터 저장소를 그림으로](docs/architecture.md)
 - [수동 한 사이클 재실행(수집 → AI 조사·정리·최종본 → 페이지 게시)](docs/manual-cycle.md)
 - [4단계 AI 파이프라인 설계안(수집 보강 → 검증 → 추천 → 게시, 구현 전)](docs/ai/pipeline-v2-plan.md)
+- [제품 개선 로드맵 — 콘텐츠 품질부터 재방문 경험까지 7단계](ROADMAP.md)
 - [개선 단계와 완료 기준](docs/ai/improvement-phases.md)
 - [현재 진행·검증 기록](docs/ai/progress.md)
 - [브라우저 저장 범위(즐겨찾기·내 지역·방문 기록)](docs/ai/personalization.md)
