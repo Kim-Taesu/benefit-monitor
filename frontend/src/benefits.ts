@@ -1,6 +1,25 @@
 import policy from './source-policy.json' with { type: 'json' };
 
 export const categories=['할인·적립','생활지원','문화·체험','교육·강좌','공모·참여','기타'];
+
+// 공개 심사 뒤의 탐색용 분류다. 원본 labels와 주제 카드의 대조 근거는 변경하지 않는다.
+const categoryHints: [string, RegExp][] = [
+  ['할인·적립', /할인전(?:을|이|\s*개최)|\d+\s*%\s*할인|\d+\s*포인트(?:를)?\s*(?:받|제공|적립|지급)/],
+  ['생활지원', /장기안심주택|(?:임대보증금|주거비|월세|생계비)\s*지원/],
+  ['교육·강좌', /강좌|수강생|수강료|원데이.{0,12}클래스|클래스\s*수강/],
+  ['문화·체험', /야간\s*(?:개장|관람)|전망대.{0,8}개방|도슨트|전시\s*관람|겨울\s*마켓|크리스마스\s*마켓|스케이트장.{0,30}운영/],
+  ['공모·참여', /공모전|작품\s*공모|시민참여단/],
+];
+
+function displayCategory(approved: string | undefined, source: string, title: string, summary: string): string {
+  if (approved) return categories.includes(approved) ? approved : '기타';
+  // 공유누리 수집 범위는 교육·강좌 목록으로 한정된다.
+  if (source === 'eshare') return '교육·강좌';
+  if (/(?:할인|적립|지급|지원)\s*(?:없|불가|제외|종료|중단)/.test(title + ' ' + summary)) return '기타';
+  const matches = categoryHints.filter(([, pattern]) => pattern.test(title) || pattern.test(summary));
+  return matches.length === 1 ? matches[0][0] : '기타';
+}
+
 // Emoji before the category name on cards (2026-11-18). An unknown name gets the 기타 mark.
 export const CATEGORY_EMOJI:Record<string,string>={'할인·적립':'💸','생활지원':'🤝','문화·체험':'🎨','교육·강좌':'📚','공모·참여':'🙋','기타':'📌'};
 export function categoryEmoji(category:string):string{return CATEGORY_EMOJI[category]??CATEGORY_EMOJI['기타'];}
@@ -169,7 +188,7 @@ export function adapt(value:unknown,now=Date.now()):Briefing {
   const payment=object(i.payment_terms);const paymentTerms:Record<string,string>={};
   for(const k of ['method','funding_source','excluded_methods','minimum_spend','limit'])if(typeof payment[k]==='string')paymentTerms[k]=payment[k];
   if(safeOfficial(payment.evidence_url,source))paymentTerms.evidence_url=text(payment.evidence_url);
-  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:categories.includes(labels.category)?labels.category:'기타',labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
+  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:displayCategory(labels.category,source,text(i.title),text(i.summary)),labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
  }
  return result;
 }
@@ -180,7 +199,7 @@ export function matchesRegion(i:Benefit,region:string):boolean {
 }
 export function select(items:Benefit[],f:Filters,now=Date.now()):Benefit[] {
  const terms=f.q.toLocaleLowerCase('ko').trim().split(/\s+/).filter(Boolean);
- return items.filter(i=>matchesRegion(i,f.region)&&(!f.category||i.category===f.category)&&(!f.status||(f.status==='urgent'?timing(i,now).urgent:now-timestamp(i.verified_at)<=DAY))&&terms.every(t=>[i.title,i.summary,i.conditions,i.sourceName,...i.regions,...Object.values(i.labels)].join(' ').toLocaleLowerCase('ko').includes(t))).sort((a,b)=>{
+ return items.filter(i=>matchesRegion(i,f.region)&&(!f.category||i.category===f.category)&&(!f.status||(f.status==='urgent'?timing(i,now).urgent:now-timestamp(i.verified_at)<=DAY))&&terms.every(t=>[i.title,i.summary,i.conditions,i.sourceName,i.category,...i.regions,...Object.values(i.labels)].join(' ').toLocaleLowerCase('ko').includes(t))).sort((a,b)=>{
   // The card headline is summary; title is the original official notice headline.
   const title=a.summary.localeCompare(b.summary,'ko');
   if(f.sort==='title')return title;

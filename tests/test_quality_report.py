@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime
 from pathlib import Path
 
@@ -129,6 +130,16 @@ class StageAndStateTests(unittest.TestCase):
 
 
 class CommandTests(unittest.TestCase):
+    def test_screen_failure_is_not_an_empty_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'briefing.json'
+            path.write_text(json.dumps(dict(status='partial', generated_at=GENERATED, items=[])))
+            with patch.object(qr, 'report', return_value=([], [])), \
+                    patch.object(qr, 'card_facts', side_effect=FileNotFoundError):
+                args = ['--briefing', str(path), '--now', NOW.isoformat()]
+                self.assertEqual(qr.main(args), 0)
+                self.assertEqual(qr.main(args + ['--screen']), 1)
+
     def test_exit_code_and_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'briefing.json'

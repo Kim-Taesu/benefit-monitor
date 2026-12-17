@@ -433,6 +433,17 @@ def from_git(ref):
     return data, None
 
 
+def card_facts(data, now):
+    """브라우저와 같은 변환·지역 필터·그룹화를 실행한다. Node 22.18 이상 필요."""
+    script = Path(__file__).resolve().parents[1] / 'frontend/scripts/card-quality.mjs'
+    output = subprocess.run(
+        ['node', str(script), now.isoformat()],
+        input=json.dumps(data, ensure_ascii=False), encoding='utf-8',
+        capture_output=True, check=True, timeout=15,
+    )
+    return json.loads(output.stdout)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='공개 briefing.json 결과물 품질 리포트')
     ap.add_argument('--briefing', help='공개 briefing.json 파일')
@@ -442,6 +453,7 @@ def main(argv=None):
     ap.add_argument('--now', help='기준 시각 ISO (기본: 지금)')
     ap.add_argument('--stage', choices=('final', 'collection'), default='final',
                     help='collection: 수집 직후(AI 실행 전) — AI 추천·주제 카드 검사를 뺀다')
+    ap.add_argument('--screen', action='store_true', help='프런트엔드 카드 품질도 검사한다 (Node 22.18 이상)')
     args = ap.parse_args(argv)
     try:
         usage, sizes = None, None
@@ -462,8 +474,13 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
         print(f'briefing 을 읽지 못했습니다: {type(error).__name__}')
         return 1
-    now = datetime.fromisoformat(args.now) if args.now else None
+    now = datetime.fromisoformat(args.now) if args.now else datetime.now(timezone.utc)
     findings, facts = report(data, now, previous, usage, sizes, args.stage)
+    if args.screen:
+        try:
+            facts += card_facts(data, now)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            findings.append(Finding('error', '화면', f'카드 집계 실패 (Node 22.18 이상 필요) · {type(error).__name__}'))
     text = markdown(findings, facts)
     print(text)
     summary = os.environ.get('GITHUB_STEP_SUMMARY')

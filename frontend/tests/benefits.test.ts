@@ -178,3 +178,42 @@ test('분 단위 마감은 해당 분 정각에 닫고 검증 시각과 잘못�
   assert.equal(adapt(snapshot([item({deadline_at})]),NOW).items.length,0);
  assert.equal(adapt(snapshot([item({verified_at:'2026-11-04T09:00+09:00'})]),NOW).items.length,0);
 });
+
+test('화면 분류는 승인값과 미등록 값을 덮어쓰지 않고 빈 분류만 보완한다', () => {
+  const row = (labels: Record<string,string>, review?: unknown) =>
+    adapt(snapshot([item({ title:'야간개장', summary:'식물원 야간 관람', labels, review })]), NOW).items[0];
+  assert.equal(row({category:'공모·참여'}).category, '공모·참여');
+  assert.equal(row({category:'기타'}).category, '기타');
+  assert.equal(row({category:'미등록'}).category, '기타');
+  for (const review of [undefined, aiReview()]) {
+    const card = row({}, review);
+    assert.deepEqual(card.labels, {});
+    assert.equal(card.category, '문화·체험');
+    assert.deepEqual(select([card], readFilters('?q=문화'), NOW), [card]);
+  }
+});
+
+test('분류 단서가 모호하거나 충돌하면 추정하지 않고 비용에 따라 분류하지 않는다', () => {
+  const cases = [
+    ['잡곡밥 인증 시 2,000포인트를 받는 사업','할인·적립'],
+    ['보증금지원형 장기안심주택 모집','생활지원'],
+    ['원데이 가드닝 클래스','교육·강좌'],
+    ['전시 연계 도슨트 해설','문화·체험'],
+    ['사진 공모전','공모·참여'],
+    ['회원 10% 할인 종료','기타'], ['할인율 분석 강좌','교육·강좌'],
+    ['전시 관람 및 수강생 모집','기타'], ['주민 대상 안내','기타'],
+  ];
+  for (const [summary, expected] of cases) {
+    for (const fee_status of ['free','paid','unknown']) {
+      const card = adapt(snapshot([item({title:'안내',summary,labels:{},fee_status})]), NOW).items[0];
+      assert.equal(card.category, expected, summary);
+    }
+  }
+});
+
+test('공유누리 교육·강좌 범위와 명시적 승인 분류를 구분한다', () => {
+  const course = {source:'eshare',url:'https://www.eshare.go.kr/UserPortal/Upv/UprResrcFacl/index.do?rsrc_no=TEST',title:'사군자',summary:'사군자'};
+  const category = (labels:Record<string,string>) => adapt(snapshot([item({...course,labels})]),NOW).items[0].category;
+  assert.equal(category({}), '교육·강좌');
+  assert.equal(category({category:'문화·체험'}), '문화·체험');
+});

@@ -48,3 +48,19 @@ test('invalid data never starts a visit record',async({page})=>{
  await expect(page.locator('.intro')).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem('benefit-monitor:visit:v1'))).toBeNull();
 });
+
+test('분류가 비어 있는 저장 혜택과 같은 분야의 새 카드만 모은다', async ({page}) => {
+  await page.clock.install({time:new Date(NOW)});
+  const rows = [item({labels:{}, title:'야간개장', summary:'정원 야간 관람'})];
+  await page.route('**/briefing.json', route => route.fulfill({json:snapshot(rows)}));
+  await page.goto('./');
+  await expect(page.locator('.bcard .category')).toHaveText('🎨 문화·체험');
+  await page.locator('.favorite-toggle').click();
+  await page.clock.fastForward(7*3600000);
+  rows.push(item({labels:{}, url:'https://mediahub.seoul.go.kr/archives/2', summary:'전시 관람'}),
+            item({labels:{}, url:'https://mediahub.seoul.go.kr/archives/3', summary:'주거비 지원'}));
+  await page.reload();
+  await page.getByRole('button',{name:/저장한 분야의 새 혜택 1/}).click();
+  await expect(page.locator('#results article')).toHaveCount(1);
+  await expect(page.locator('#results article')).toContainText('전시 관람');
+});
