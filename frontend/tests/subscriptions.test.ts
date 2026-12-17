@@ -161,7 +161,7 @@ test('주목할 청약은 7일 안의 내 지역을 우선하고 기간 밖 공�
  assert.equal(spotlight([local],'2026-11-16',''),undefined);
 });
 
-import {priceEvidence} from '../src/subscriptionTools.ts';
+import {nearbyReason,priceEvidence} from '../src/subscriptionTools.ts';
 test('거래 부재·조회 실패·권리 거래와 참고 매매를 서로 구분한다',()=>{
  const i=parseSubscriptions(raw([item()]),NOW)!.items[0];
  assert.match(priceEvidence(i),/매매 한 건/);
@@ -189,4 +189,15 @@ test('이전 청약 자료와 PDF 및 같은 동 비교 자료가 섞여도 검�
  for(const bad of [{count:2},{names:['가','가']},{median:-1},{start:'2026-05-01'},{end:'2026-11-18'},{extra:1}]){
   assert.equal(parseSubscriptions(raw([enriched(bad)]),NOW),null);
  }
+});
+
+test('주변 매매 비교를 보류할 때 확인 가능한 사유만 표시한다',()=>{
+ const i={...parseSubscriptions(raw([item()]),NOW)!.items[0],dong:'중화동'};
+ assert.match(nearbyReason({...i,kind:'rental'}),/아파트 분양·잔여/);
+ assert.match(nearbyReason({...i,detail:'failed'}),/상세 미확인/);
+ assert.match(nearbyReason({...i,types:[]}),/전용면적/);
+ assert.match(nearbyReason(i,{...i.types[0],price:null}),/공급금액 미확인/);
+ assert.match(nearbyReason({...i,dong:undefined}),/법정동 미확인/);
+ assert.match(nearbyReason({...i,tradeStatus:'unavailable'}),/조회 미확인/);
+ assert.match(nearbyReason(i),/최근 6개월.*미확인.*2개 단지·3건/);
 });

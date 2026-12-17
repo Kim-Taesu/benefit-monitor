@@ -408,3 +408,8 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
  #panel-benefits .tools .field:not(.grow){flex:1;justify-content:space-between}
  #panel-benefits .tools .field select{min-width:0}
 }
+
+.subs .today-filter{flex:none;font-weight:700;border-color:var(--accent-ink)}
+.subs .today-filter[aria-pressed=false]{color:var(--accent-ink)}
+.subs .supply-badge{background:#dfefec;color:#075d53;font-weight:700}
+.subs .comparison-note{border-left:3px solid #98acb6;padding:4px 9px;font-size:13px;color:#405760;background:#f4f7f9;line-height:1.5}

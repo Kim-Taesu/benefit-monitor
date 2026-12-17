@@ -217,6 +217,9 @@ test('공고 PDF와 주변 매매의 근거와 비용 한계를 함께 표시한
  await page.getByRole('tab',{name:/청약/}).click();
  await expect(page.getByText(/모집공고 PDF의 주택형별/)).toBeVisible();
  await expect(page.locator('.price-pair')).toContainText('8억 2,000만원');
+ await expect(page.locator('.price-pair')).toContainText('전용 84.5㎡');
+ await expect(page.locator('.spotlight')).toContainText('2026-06-01 ~ 2026-11-04 · 2개 단지');
+ await expect(page.locator('.spotlight')).toContainText('매매 중앙값 · 4건');
  await expect(page.locator('.nearby-sales')).toContainText('중앙값보다 3,000만원 낮음');
  await expect(page.locator('.nearby-sales')).toContainText('2개 단지 4건');
  await expect(page.locator('.nearby-sales')).toContainText('첫단지 · 둘째단지');
@@ -320,4 +323,28 @@ test('관심 청약 변경 요약은 변경된 공고만 열고 확인한 뒤 �
  await page.locator('#sub-2026000497').getByRole('button',{name:'변경 확인'}).click();
  await page.getByRole('tab',{name:/혜택/}).click();
  await expect(brief).toHaveCount(0);
+});
+
+test('오늘 접수는 기간 중인 단지만 세고 검색과 공급 유형 선택을 유지한다',async({page})=>{
+ await page.setViewportSize({width:360,height:820});
+ const ongoing=sub({id:'2026910276',kind:'remain',supply:'임의공급',url:CAL,
+  steps:[{label:'임의공급 접수',start:'2026-11-03',end:'2026-11-06'}]});
+ await open(page,snapshot(undefined,{subscriptions:bundle([ITEMS[0],{...ITEMS[1],supply:'무순위'},ITEMS[2],ongoing])}));
+ await page.getByRole('tab',{name:/청약/}).click();
+ const today=page.locator('.today-filter'),cards=page.locator('.subs-card');
+ await expect(today).toContainText('2곳');
+ await today.click();
+ await expect(cards).toHaveCount(2);
+ await expect(page.locator('.subs')).toContainText('실제 접수 시간과 신청 자격');
+ await page.getByRole('button',{name:/무순위·잔여/}).click();
+ await expect(cards.locator('.supply-badge')).toHaveText('임의공급');
+ await page.getByRole('group',{name:'잔여 공급 유형'}).getByText('무순위').click();
+ await expect(today).toContainText('0곳');
+ await expect(cards).toHaveCount(0);
+ await page.getByRole('button',{name:'다른 날짜도 보기'}).click();
+ await expect(cards).toHaveCount(1);
+ await expect(cards).toContainText('공고 상세 미확인');
+ await page.locator('#subs-q').fill('분당');
+ await expect(today).toContainText('0곳');
+ await expect(today).toHaveAttribute('aria-pressed','false');
 });

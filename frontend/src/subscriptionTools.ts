@@ -1,4 +1,4 @@
-import type {Subscription,SubStep} from './subscriptions.ts';
+import type {Subscription,SubStep,SubType} from './subscriptions.ts';
 import {fingerprint} from './visit.ts';
 
 export const WATCH_KEY='benefit-monitor:subscriptions:v1';
@@ -117,4 +117,16 @@ export function priceEvidence(i:Subscription){
  if(i.types.some(t=>t.price&&t.trade?.kind==='매매'))return '같은 단지의 면적별 최신 매매 한 건과 주택형별 최고 공급금액입니다. 층·호와 옵션이 달라 시세 판단은 보류해요.';
  if(i.types.some(t=>t.trade&&t.trade.kind!=='매매'))return '분양권·입주권은 아파트 매매와 거래 조건이 달라 가격 비교를 보류해요.';
  return '분양가와 매매가가 함께 확인된 주택형이 없어 가격 비교를 보류해요.';
+}
+
+// 공개본에는 주변 매매의 월별 수집 결과와 탈락한 표본 수가 없다.
+export function nearbyReason(i:Subscription,t?:SubType){
+ if(t?.nearby)return '';
+ if(i.kind!=='apt'&&i.kind!=='remain')return '아파트 분양·잔여 공급만 비교해요.';
+ if(i.detail!=='checked')return '공고 상세 미확인';
+ if(!i.types.length)return '주택형별 전용면적·공급금액 자료 없음';
+ if(t ? !t.price : !i.types.some(row=>row.price))return '주택형 공급금액 미확인';
+ if(!i.dong)return '비교할 법정동 미확인';
+ if(i.tradeStatus!=='checked')return '실거래 조회 미확인';
+ return '최근 6개월 비교 자료 미확인 · 같은 법정동과 전용면적(㎡ 정수) 기준으로 최소 2개 단지·3건 필요';
 }
