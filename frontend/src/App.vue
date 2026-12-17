@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import BenefitCard from './BenefitCard.vue';
 import FestivalSection from './FestivalSection.vue';
 import HealthSection from './HealthSection.vue';
@@ -15,43 +15,17 @@ import {DISTRICTS,isSeoulCandidate,matchesHome,topicsFor,TOPIC_ICONS,TOPIC_ICON_
 import {parseBenefitPick,parseSubscriptionPick} from './picks';
 import {loadVisit,saveVisit,clearVisit,nextVisit,visitKey} from './visit';
 import type {Visit} from './visit';
-// 탭(2026-11-10): 혜택·장보기·축제, 2026-11-11 보건소 추가. 주소의 #groceries·#festivals·#health로 바로 열고, 바꿀 때 검색 조건은 그대로 둔다.
-type Tab='benefits'|'subscriptions'|'groceries'|'festivals'|'health';
-const TABS:{id:Tab;label:string}[]=[{id:'benefits',label:'혜택'},{id:'subscriptions',label:'청약'},{id:'groceries',label:'장보기'},{id:'festivals',label:'축제'},{id:'health',label:'보건소'}];
-const tabFromHash=(hash:string):Tab=>/^#subscriptions(?:\/\d{6,12})?$/.test(hash)?'subscriptions':hash==='#groceries'?'groceries':hash==='#festivals'?'festivals':hash==='#health'?'health':'benefits';
-const initialDetail=location.pathname.slice(import.meta.env.BASE_URL.length).match(/^benefits\/([a-f0-9]{16})\/?$/);
-const route=ref(location.hash||(initialDetail?'#benefits/'+initialDetail[1]:''));
-const sharedBenefit=computed(()=>route.value.match(/^#benefits\/([a-f0-9]{16})$/)?.[1]);
-const sharedSub=computed(()=>route.value.match(/^#subscriptions\/(\d{6,12})$/)?.[1]);
-function readRoute(){
- if(chip.value==='saved')chip.value='all';
- route.value=location.hash;
- tab.value=tabFromHash(route.value);
-}
-onMounted(()=>window.addEventListener('hashchange',readRoute));
-onUnmounted(()=>window.removeEventListener('hashchange',readRoute));
-const tab=ref<Tab>(tabFromHash(location.hash));
-function setTab(next:Tab,scroll=false){
- if(chip.value==='saved')chip.value='all';
- tab.value=next;
- const url=new URL(location.href);if(initialDetail)url.pathname=import.meta.env.BASE_URL;url.hash=next==='benefits'?'':next;
- if(url.href!==location.href)history.replaceState(history.state,'',url);
- route.value=url.hash;
- if(scroll)nextTick(()=>document.getElementById('site-tabs')?.scrollIntoView({block:'start'}));
-}
-function tabKey(event:KeyboardEvent,index:number){
- const step=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;if(!step)return;
- event.preventDefault();const next=TABS[(index+step+TABS.length)%TABS.length].id;setTab(next);
- nextTick(()=>document.getElementById('tab-'+next)?.focus());
-}
 import type {Benefit} from './benefits';
 import {comparisonsFor} from './benefitGroups';
-import {benefitKey,loadFavorites,saveFavorites,clearFavorites} from './favorites';
-import {loadInterests,saveInterests,clearInterests,initialInterests} from './preferences';
-import { groupBenefits, adapt, select, timing, coverageLabels, readFilters, filterUrl, formatDate, updatedLabel, minutesLabel, kstDay, monthDay } from './benefits';
-const raw=ref<unknown>(undefined),loading=ref(true),error=ref(''),now=ref(Date.now());
-// Parsed once per minute, not on every 1-second tick. Rounding down stays within the 5-minute
-// future tolerance, so data collected minutes ago is not mistaken for future data (an hour key did that).
+import {useBenefitFavorites} from './useBenefitFavorites';
+import {benefitKey,clearFavorites} from './favorites';
+import {clearInterests} from './preferences';
+import { groupBenefits, select, timing, coverageLabels, formatDate, updatedLabel, minutesLabel, kstDay, monthDay } from './benefits';
+import {useBriefing} from './useBriefing';
+import {useBenefitFilters} from './useBenefitFilters';
+import {useTabNavigation, TABS, type Tab} from './useTabNavigation';
+
+const {raw, now, data, loading, error, load} = useBriefing();
 const groceryMinute=computed(()=>Math.floor(now.value/60000)*60000);
 const groceries=computed(()=>parseGroceries(raw.value,groceryMinute.value));
 const basket=computed(()=>parseBaselines(raw.value,groceryMinute.value));
@@ -60,28 +34,20 @@ const groceryPick=computed(()=>groceries.value?parsePick(raw.value,groceries.val
 // 서울·경기 청약 일정(2026-11-17): 혜택과 같은 레벨의 '청약' 탭(#subscriptions).
 const subs=computed(()=>parseSubscriptions(raw.value,groceryMinute.value));
 const subsPick=computed(()=>subs.value?parseSubscriptionPick(raw.value,subs.value):null);
-function pageFilters(search:string){const value=readFilters(search);return {...value,category:'',region:DISTRICTS.includes(value.region)?value.region:''};}
-const filters=reactive(pageFilters(location.search));
 let localStore:Storage|null=null;
 try{localStore=window.localStorage;}catch{/* Storage may be unavailable in private/restricted contexts. */}
 // 2026-11-15 개편으로 없앤 개인화 설정·행동 기록은 남겨 두지 않고 지운다.
 try{localStore?.removeItem('benefit-monitor:beta:v1');}catch{/* 지우지 못해도 화면은 그대로 쓴다. */}
-// 한 줄 필터: 전체·곧 끝남·새로 올라옴·추천·저장한 것·주제(t:<id>) 가운데 하나만 고른다.
-const chip=ref<string>(filters.status==='urgent'?'urgent':'all'),showTopics=ref(false);
+const {filters, chip, draft, reset} = useBenefitFilters(localStore);
+const {tab, sharedBenefit, sharedSub, setTab, tabKey} = useTabNavigation(chip);
+const showTopics=ref(false);
+const validItems=computed(()=>(data.value?.items||[]).filter(isSeoulCandidate));
+const groups=computed(()=>groupBenefits(validItems.value));
+const all=computed(()=>groups.value.map(group=>group[0]));
+const {favorites, favoriteNotice, related, favoriteOf, savedItems, unavailableFavorites,
+  toggleFavorite, clearSaved} = useBenefitFavorites(localStore, groups, chip);
 const watches=ref(readWatches(localStore));
 const watchChanges=computed(()=>subs.value?.items.filter(i=>changed(i,watches.value[i.id])).length||0);
-const favorites=ref(loadFavorites(localStore)),favoriteNotice=ref('');
-async function toggleFavorite(item:Benefit){
- const id=benefitKey(item),removing=!!favoriteOf(item);
- const next=removing?favorites.value.filter(value=>!related.value.get(id)?.some(i=>benefitKey(i)===value)):[...favorites.value,id];
- if(!saveFavorites(localStore,next)){favoriteNotice.value='저장하지 못했습니다. 최대 200개 한도와 브라우저 저장소 설정을 확인하세요.';return;}
- favorites.value=next;favoriteNotice.value=removing?'즐겨찾기에서 해제했습니다.':'이 브라우저의 즐겨찾기에 저장했습니다.';
- if(removing&&chip.value==='saved'){await nextTick();document.getElementById('results')?.focus();}
-}
-function clearSaved(){
- if(clearFavorites(localStore)){favorites.value=[];favoriteNotice.value='이 브라우저의 즐겨찾기를 모두 해제했습니다.';}
- else favoriteNotice.value='즐겨찾기를 삭제하지 못했습니다. 브라우저 저장소 설정을 확인하세요.';
-}
 const savedScope=ref<'all'|'benefits'|'subscriptions'>('all');
 const inSaved=computed(()=>tab.value==='benefits'&&chip.value==='saved'&&!sharedBenefit.value);
 const savedSubs=computed(()=>{
@@ -106,9 +72,6 @@ function toggleSaved(){
  });
 }
 const showTiming=ref(false);
-// 내 지역: 주소의 조건이 먼저이고, 없으면 이 브라우저에 기억한 구를 쓴다. 바꾸면 바로 기억한다.
-const initial=initialInterests(location.search,loadInterests(localStore));
-if(initial)Object.assign(filters,{region:DISTRICTS.includes(initial.region)?initial.region:'',category:''});
 const storageNotice=ref('');
 function forgetAll(){
  watches.value={};
@@ -116,20 +79,12 @@ function forgetAll(){
  favorites.value=[];visit.value=null;if(['saved','new','related','closing'].includes(chip.value))chip.value='all';
  storageNotice.value=ok?'이 브라우저에 저장한 즐겨찾기·관심 청약·내 지역·방문 기록을 지웠습니다.':'일부를 지우지 못했습니다. 브라우저 사이트 데이터를 삭제해 주세요.';
 }
-const draft=ref(filters.q);let debounce:ReturnType<typeof setTimeout>|undefined;
-let interval:ReturnType<typeof setInterval>|undefined;let controller:AbortController|undefined;let navigation=false;
-const data=computed(()=>{if(raw.value===undefined)return null;try{return adapt(raw.value,now.value);}catch{return null;}});
-const validItems=computed(()=>(data.value?.items||[]).filter(isSeoulCandidate));
-const groups=computed(()=>groupBenefits(validItems.value));
-const all=computed(()=>groups.value.map(group=>group[0]));
-const related=computed(()=>new Map(groups.value.flatMap(group=>group.map(item=>[benefitKey(item),group] as const))));
-function favoriteOf(item:Benefit){
- return related.value.get(benefitKey(item))?.find(i=>favorites.value.includes(benefitKey(i)));
-}
 const comparisons=computed(()=>comparisonsFor(all.value));
 const unclearRegion=(item:Benefit)=>comparisons.value.get(item)?.some(c=>c.differences.includes('지역'));
 const pool=computed(()=>all.value.filter(item=>!filters.region||(!unclearRegion(item)&&matchesHome(item,filters.region))));
+// 1·2·3열 모두 행이 끝나는 여섯 번째 카드 뒤에 배치한다.
 const homeSub=computed(()=>{
+ if(inSaved.value||sharedBenefit.value||watchChanges.value||active.value||draft.value)return null;
  const items=subs.value?.items||[];
  const saved=items.filter(i=>watches.value[i.id]);
  const day=kstDate(groceryMinute.value);
@@ -137,11 +92,9 @@ const homeSub=computed(()=>{
  if(!featured)return null;
  return {item:featured.item,label:saved.length?'관심 청약':'이번 주 주목할 청약',timing:subBadge(featured.item,day).text};
 });
-const savedItems=computed(()=>all.value.filter(favoriteOf));
 const savedCategories=computed(()=>new Set(savedItems.value.map(i=>i.category).filter(c=>c!=='기타')));
 const relatedFresh=computed(()=>pool.value.filter(i=>isFresh(i)&&!favoriteOf(i)&&savedCategories.value.has(i.category)));
 const savedClosing=computed(()=>savedItems.value.filter(isUrgent));
-const unavailableFavorites=computed(()=>favorites.value.filter(key=>!related.value.has(key)).length);
 const regions=DISTRICTS;
 const isUrgent=(item:Benefit)=>timing(item,now.value).urgent;
 const urgent=computed(()=>pool.value.filter(isUrgent).length);
@@ -210,7 +163,7 @@ const refresh=computed(()=>{
 });
 // 탭 옆 건수. 각 탭이 처음 보여 주는 목록의 건수와 같다.
 // 탭 숫자는 화면에 기본으로 보이는 건수: 접은 행정 공지와 취소·연기 축제는 뺀다(2026-11-20).
-function countFestivals(){const f=parseFestivals(raw.value,groceryMinute.value);if(!f)return null;const c=parseTabChecks(raw.value).festivals;return f.items.filter(i=>c.get(i.id)?.note!=='cancelled').length;}
+function countFestivals(){const f=parseFestivals(raw.value,now.value);if(!f)return null;const c=parseTabChecks(raw.value).festivals;return f.items.filter(i=>c.get(i.id)?.note!=='cancelled').length;}
 function countHealth(){const h=parseHealth(raw.value,groceryMinute.value);if(!h)return null;const c=parseTabChecks(raw.value).notices;return h.items.filter(i=>!c.has(i.url)).length;}
 const counts=computed<Record<Tab,number|null>>(()=>({benefits:all.value.length,subscriptions:subs.value?.items.length??null,groceries:groceries.value?featuredRows(groceries.value.rows).length:null,festivals:countFestivals(),health:countHealth()}));
 // 보건소 탭의 지역은 내 지역과 함께 움직인다. 서울 25개 구가 아닌 곳(성남시)은 그 탭 안에서만 쓴다.
@@ -218,33 +171,14 @@ const healthDistrict=ref(filters.region);
 watch(()=>filters.region,value=>{healthDistrict.value=value;});
 watch(healthDistrict,value=>{if(value===''||DISTRICTS.includes(value))filters.region=value;});
 const statusIcon:Record<string,string>={failed:'⚠️ ',not_connected:'🔌 '};
-async function load(){
- controller?.abort();const request=new AbortController();controller=request;loading.value=true;error.value='';raw.value=undefined;
- const timeout=setTimeout(()=>request.abort(),15000);
- const file=import.meta.env.MODE==='cloudflare'?'screen.json':'briefing.json';
- try{const response=await fetch(import.meta.env.BASE_URL+file,{signal:request.signal,cache:'no-store',credentials:'omit'});if(!response.ok)throw new Error('HTTP');const body=await response.text();if(body.length>2*1024*1024)throw new Error('Size');const parsed:unknown=JSON.parse(body);if(controller!==request)return;raw.value=parsed;now.value=Date.now();}
- catch{if(controller===request)error.value='공개 데이터를 불러오지 못했습니다';}
- finally{clearTimeout(timeout);if(controller===request)loading.value=false;}
-}
-// 초기화는 검색·필터만 되돌린다. 기억해 둔 내 지역은 그대로 둔다.
-function reset(){chip.value='all';clearTimeout(debounce);draft.value='';Object.assign(filters,{...pageFilters(''),region:filters.region});}
-function pop(){const next=pageFilters(location.search);if(Object.entries(next).every(([key,value])=>filters[key as keyof typeof filters]===value))return;navigation=true;clearTimeout(debounce);Object.assign(filters,pageFilters(location.search));draft.value=filters.q;queueMicrotask(()=>navigation=false);}
-function tick(){now.value=Date.now();}
-watch(draft,value=>{clearTimeout(debounce);if(value===filters.q)return;debounce=setTimeout(()=>filters.q=value,200);});
-watch(filters,()=>{if(navigation)return;const url=filterUrl(new URL(location.href),filters);if(url.href!==location.href)history.pushState(null,'',url);});
-watch(chip,value=>{filters.status=value==='urgent'?'urgent':'';});
-watch(()=>filters.status,value=>{if(value==='urgent')chip.value='urgent';else if(chip.value==='urgent')chip.value='all';});
-watch(()=>filters.region,value=>{if(!navigation)saveInterests(localStore,{region:value,category:''});});
 watch(topics,()=>{if(chip.value.startsWith('t:')&&!selectedTopic.value&&!loading.value)chip.value='all';});
-onMounted(()=>{history.replaceState(null,'',filterUrl(new URL(location.href),filters));void load();interval=setInterval(tick,1000);window.addEventListener('popstate',pop);window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick);});
-onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(debounce);window.removeEventListener('popstate',pop);window.removeEventListener('focus',tick);document.removeEventListener('visibilitychange',tick);});
 </script>
 <template>
   <a class="skip-link" href="#results">혜택 목록으로 건너뛰기</a>
   <header class="site-header"><div class="header-inner"><a class="brand" href="./" aria-label="Benefit Monitor 홈"><span class="brand-mark" aria-hidden="true">b<span>m</span></span>Benefit Monitor</a><button v-if="!loading&&updated&&refresh?.kind==='timing'" class="updated timing-toggle" :aria-expanded="showTiming" @click="showTiming=!showTiming">{{ updatedLabel(updated,now) }} {{ showTiming?'▴':'▾' }}</button><span v-else-if="!loading&&updated" class="updated">{{ updatedLabel(updated,now) }}</span><button type="button" class="saved-button" :aria-pressed="inSaved" @click="toggleSaved"><span aria-hidden="true">{{ inSaved?'★':'☆' }}</span> 저장함 <b>{{ savedCount }}</b></button></div></header>
   <main class="container">
     <h1 id="hero-title" class="sr-only">Benefit Monitor · 서울 생활 혜택</h1>
-    <section v-if="showIntro&&tab==='benefits'&&!sharedBenefit&&!inSaved" class="intro" aria-label="서비스 소개"><div><strong>매일 확인하는 서울 생활 혜택</strong></div><button type="button" @click="closeIntro">닫기</button></section>
+    <section v-if="showIntro&&tab==='benefits'&&!sharedBenefit&&!inSaved" class="intro" aria-label="서비스 소개"><div><strong><span class="intro-prefix">매일 확인하는 </span>서울 생활 혜택</strong></div><button type="button" @click="closeIntro">닫기</button></section>
     <p v-else-if="since&&tab==='benefits'&&!sharedBenefit&&!inSaved&&state==='partial'" class="since">
       <span>{{ since }} 방문 이후{{ freshCount?'':' 새 혜택 없음' }}</span>
       <button v-if="freshCount" type="button" class="chip" @click="goChip('new')">새 혜택<small>{{ freshCount }}</small></button>
@@ -276,10 +210,6 @@ onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(deboun
       <button v-if="savedClosing.length||chip==='closing'" class="chip" :aria-pressed="chip==='closing'" @click="chip=chip==='closing'?'all':'closing'">저장한 혜택 중 곧 끝남 <small>{{ savedClosing.length }}</small></button>
       <button v-if="relatedFresh.length||chip==='related'" class="chip" :aria-pressed="chip==='related'" @click="chip=chip==='related'?'all':'related'">저장한 분야의 새 혜택 <small>{{ relatedFresh.length }}</small></button>
     </div>
-    <a v-if="homeSub&&!inSaved&&!sharedBenefit&&!watchChanges&&!active&&!draft" class="home-sub" :href="'#subscriptions/'+homeSub.item.id">
-      <strong>{{ homeSub.label }} · {{ homeSub.timing }}</strong>
-      <span>{{ homeSub.item.name }} →</span>
-    </a>
     <button v-if="watchChanges&&!inSaved&&!sharedBenefit&&!active" type="button" class="chip" @click="toggleSaved();savedScope='subscriptions'">관심 청약 변경 {{ watchChanges }}건 확인</button>
     <div v-if="loading" class="notice" role="status"><span class="status-dot" aria-hidden="true"></span><div><strong>공개 데이터를 확인하고 있어요</strong><p>검증 시각과 표시기한을 함께 확인합니다.</p></div></div>
     <div v-else-if="notice" class="notice warning" role="status"><span aria-hidden="true">!</span><div><strong>{{ notice.title }}</strong><p>{{ notice.body }}</p><button type="button" @click="load">다시 불러오기</button></div></div>
@@ -303,7 +233,15 @@ onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(deboun
         <p v-if="savedScope!=='subscriptions'&&favorites.length" class="fine-print">저장한 혜택 · {{ savedItems.length }}건 표시 <button type="button" class="link-button" @click="clearSaved">즐겨찾기 모두 해제</button></p>
       </template>
       <p role="status" aria-live="polite" class="action-notice">{{ favoriteNotice }}</p>
-      <div v-if="results.length" class="card-grid"><BenefitCard v-for="item in results" :featured="item===primaryPick" :weekly-summary="item===primaryPick?benefitPick?.summary:null" :key="item.source+'\n'+item.url" :item="item" :linked="!!targetBenefit" :now="now" :sources="related.get(benefitKey(item))" :comparisons="comparisons.get(item)" :saved="!!favoriteOf(item)" :failures="data?.sourceFailures" :pick="pickOf.get(benefitKey(item))" :fresh="isFresh(item)" @toggle-favorite="toggleFavorite(item)" /></div>
+      <div v-if="results.length" class="card-grid">
+        <template v-for="(item,index) in results" :key="benefitKey(item)">
+          <BenefitCard :featured="item===primaryPick" :weekly-summary="item===primaryPick?benefitPick?.summary:null" :item="item" :linked="!!targetBenefit" :now="now" :sources="related.get(benefitKey(item))" :comparisons="comparisons.get(item)" :saved="!!favoriteOf(item)" :failures="data?.sourceFailures" :pick="pickOf.get(benefitKey(item))" :fresh="isFresh(item)" @toggle-favorite="toggleFavorite(item)" />
+          <a v-if="index===Math.min(6,results.length)-1&&homeSub" class="home-sub" :href="'#subscriptions/'+homeSub.item.id">
+            <strong>{{ homeSub.label }} · {{ homeSub.timing }}</strong>
+            <span>{{ homeSub.item.name }} →</span>
+          </a>
+        </template>
+      </div>
       <div v-else-if="inSaved&&!loading" class="empty-state" v-show="savedScope==='benefits'||!savedSubs.length">
         <h3>{{ savedScope==='subscriptions'?'표시할 관심 청약이 없어요':savedScope==='benefits'?'표시할 저장 혜택이 없어요':'현재 표시할 저장 항목이 없어요' }}</h3>
         <button type="button" class="primary-button" @click="toggleSaved">혜택 둘러보기</button>
@@ -311,6 +249,10 @@ onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(deboun
       </div>
       <div v-else-if="!loading" class="empty-state"><span class="empty-symbol" aria-hidden="true">⌕</span><h3>{{ all.length?'조건에 맞는 검증 항목이 없어요':state==='partial'?'현재 표시 가능한 검증 항목이 없어요':'확인된 목록이 준비되면 여기에 표시됩니다' }}</h3><p>{{ all.length?'다른 검색어나 지역으로 찾아보세요.':'개별 표시기한 경과 또는 검증 보류일 수 있습니다. 실제 혜택이 없거나 행사가 종료됐다는 뜻은 아닙니다.' }}</p><button v-if="active" type="button" class="primary-button" @click="reset">필터 초기화</button></div>
     </section>
+    <a v-if="!results.length&&homeSub" class="home-sub" :href="'#subscriptions/'+homeSub.item.id">
+      <strong>{{ homeSub.label }} · {{ homeSub.timing }}</strong>
+      <span>{{ homeSub.item.name }} →</span>
+    </a>
     </div>
     <div id="panel-subscriptions" v-show="tab==='subscriptions'" role="tabpanel" aria-labelledby="tab-subscriptions">
       <SubscriptionSection v-if="subs" v-model:watches="watches" :target="sharedSub" :store="localStore" v-model:region="filters.region" :bundle="subs" :now="groceryMinute" :pick="subsPick" />

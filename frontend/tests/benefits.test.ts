@@ -217,3 +217,20 @@ test('공유누리 교육·강좌 범위와 명시적 승인 분류를 구분한
   assert.equal(category({}), '교육·강좌');
   assert.equal(category({category:'문화·체험'}), '문화·체험');
 });
+
+import {nextBriefingUpdate} from '../src/benefits.ts';
+
+test('다음 갱신은 분 경계와 표시·신청·검증·공개본 만료 중 가장 이른 시각이다',()=>{
+ const iso=(ms:number)=>new Date(NOW+ms).toISOString();
+ const check=(props:Record<string,string>,expected:number,bundle={})=>{
+   const data=adapt(snapshot([item(props)],bundle),NOW);
+   assert.equal(data.items.length,1);
+   assert.equal(nextBriefingUpdate(data,NOW),NOW+expected);
+ };
+ check({},60000);
+ check({display_until:iso(1550),deadline_at:iso(2050)},1550);
+ check({deadline_at:iso(2000)},2000);
+ check({verified_at:iso(3500-14*86400000)},3500);
+ check({},1000,{valid_through:iso(1000)});
+ assert.equal(nextBriefingUpdate(null,NOW+500),NOW+60000);
+});

@@ -26,12 +26,17 @@ function parseItem(v:unknown):Festival|null{
  const region=v.region as string;
  return {...(v as unknown as Festival),modified:modified as string|null,province:region.split(' ')[0]||'지역 미확인'};
 }
+const MAX_AGE = 30 * 3600000;
+export function festivalExpiry(raw:unknown):number {
+ if(!record(raw)||!record(raw.festivals)||typeof raw.festivals.fetched_at!=='string')return Infinity;
+ return Date.parse(raw.festivals.fetched_at)+MAX_AGE+1;
+}
 export function parseFestivals(raw:unknown,now:number):FestivalBundle|null{
  if(!record(raw)||!record(raw.festivals))return null;
  const f=raw.festivals;
  if(f.schema_version!==1||f.source!=='kfes'||typeof f.fetched_at!=='string'||typeof f.notice!=='string'||!Array.isArray(f.items)||f.items.length>200)return null;
  const fetched=Date.parse(f.fetched_at);
- if(!Number.isFinite(fetched)||fetched>now+5*60000||now-fetched>30*3600000)return null;
+ if(!Number.isFinite(fetched)||fetched>now+5*60000||now-fetched>MAX_AGE)return null;
  const today=kstDate(now),seen=new Set<string>(),items:Festival[]=[];
  for(const row of f.items){const item=parseItem(row);if(item&&item.end>=today&&!seen.has(item.id)){seen.add(item.id);items.push(item);}}
  items.sort((a,b)=>(a.start<=today?a.end:a.start).localeCompare(b.start<=today?b.end:b.start)||a.name.localeCompare(b.name));

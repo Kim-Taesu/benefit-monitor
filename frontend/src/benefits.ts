@@ -243,3 +243,20 @@ export function updatedLabel(v:string|null|undefined,now:number):string {
 }
 
 export {groupBenefits} from './benefitGroups.ts';
+
+// 날짜·갱신 시각은 분 경계에서, 그보다 이른 공개 만료는 해당 시각에 갱신한다.
+export function nextBriefingUpdate(data: Briefing | null, now: number): number {
+  let next = (Math.floor(now / 60000) + 1) * 60000;
+  const consider = (at: number) => {
+    if (at > now && at < next) next = at;
+  };
+  if (data) {
+    consider(timestamp(data.validThrough));
+    for (const item of data.items) {
+      consider(timestamp(item.display_until));
+      consider(timestamp(item.verified_at) + policy.maxAgeDays * DAY);
+      consider(timing(item, now).cutoff);
+    }
+  }
+  return next;
+}

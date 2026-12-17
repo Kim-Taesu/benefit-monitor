@@ -280,3 +280,20 @@ test('추천에서 바로 저장하고 통합 저장함에서 변경된 청약�
  await page.locator('#sub-2026000497').getByRole('button',{name:/관심 해제/}).click();
  await expect(page.locator('.saved-button')).toContainText('저장함 1');
 });
+
+test('모바일 첫 화면에 혜택과 기한을 먼저 표시하고 청약 상세 링크를 유지한다',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await open(page,snapshot(undefined,{subscriptions:bundle(ITEMS)}));
+ const card=page.locator('#results .bcard').first();
+ const link=page.locator('.home-sub');
+ await expect(link).toBeVisible();
+ const box=await card.boundingBox();
+ expect((await page.locator('#search').boundingBox())!.y).toBeLessThan(231);
+ expect(box!.y).toBeLessThan(467);
+ expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(box!.y+box!.height);
+ await expect(card.locator('.timing')).toBeInViewport({ratio:1});
+ await expect(card.locator('.card-open')).toBeInViewport({ratio:1});
+ await link.click();
+ await expect(page).toHaveURL(/#subscriptions\/\d+$/);
+ await expect(page.getByRole('tab',{name:/청약/})).toHaveAttribute('aria-selected','true');
+});

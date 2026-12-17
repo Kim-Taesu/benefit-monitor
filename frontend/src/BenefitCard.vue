@@ -48,17 +48,26 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
 </script>
 <template>
   <article class="benefit-card bcard" :class="{'benefit-pick':featured}">
-    <p v-if="featured" class="featured-label">이번 주 주목할 혜택</p>
-    <p class="bcard-top"><span class="category">{{ categoryLabel(item.category) }}</span><span class="badge timing" :class="{urgent:badge.urgent}">{{ badge.label }}</span><span v-if="fresh" class="badge new">새로 올라옴</span><span v-if="pick" class="badge pick-badge" :class="pick.source==='ai'&&pick.line?'ai':''">{{ pick.source==='ai'&&pick.line?'AI 작성':'자동 선정' }}</span><span v-if="aiReview" class="badge ai-badge">AI 정리</span><span v-if="trust.grade==='C'" class="badge urgent recheck" :title="trust.reason">⚠️ 재확인 필요</span></p>
-    <h3 class="bcard-title"><button ref="opener" class="card-open" type="button" aria-haspopup="dialog" @click="openDetails">{{ content.heading }}</button></h3>
+    <div class="bcard-top">
+      <span class="category">{{ categoryLabel(item.category) }}</span>
+      <span class="badge timing" :class="{urgent:badge.urgent}">{{ badge.label }}</span>
+    </div>
     <div v-if="item.benefitValue" class="card-value">
       <p class="money-lead">{{ benefitValueLabel(item.benefitValue) }}</p>
       <p>{{ item.benefitValue.conditions }}</p>
     </div>
+    <h3 class="bcard-title"><button ref="opener" class="card-open" type="button" aria-haspopup="dialog" @click="openDetails">{{ content.heading }}</button></h3>
     <p v-if="content.description" class="bcard-lead">{{ content.description }}</p>
     <p v-if="costNote" class="bcard-lead">{{ costNote }}</p>
     <p v-if="pick?.line" class="bcard-lead pick-line">{{ pick.line }}</p>
     <p class="bcard-facts">{{ [region||'지역 조건 확인 필요',item.labels.audience,cost,item.labels.action].filter(Boolean).join(' · ') }}</p>
+    <p v-if="fresh || pick || aiReview || featured || trust.grade==='C'" class="card-notes">
+      <span v-if="featured" class="featured-label">이번 주 주목할 혜택</span>
+      <span v-if="fresh" class="badge new">새로 올라옴</span>
+      <span v-if="pick" class="pick-badge">{{ pick.source==='ai'&&pick.line?'AI 작성':'자동 선정' }}</span>
+      <span v-if="aiReview" class="ai-badge">AI 정리</span>
+      <span v-if="trust.grade==='C'" class="badge urgent recheck" :title="trust.reason">⚠️ 재확인 필요</span>
+    </p>
     <details v-if="featured&&weeklySummary" class="pick-context">
       <summary>이번 주 추천 요약 · AI 작성</summary>
       <p class="pick-summary">{{ weeklySummary }}</p>

@@ -300,3 +300,13 @@ test('참가비와 미확인 비용을 구분하고 숫자만으로 금액을 �
  await expect(detail.locator('h2')).toHaveText('주민 검진');
  await expect(detail.locator('.detail-list')).toContainText('비용 미확인');
 });
+
+test('백그라운드에서 마감된 항목은 화면 복귀 시 바로 제외한다',async({page})=>{
+ await setup(page,snapshot([item({deadline_at:'2026-11-04T12:00:30+09:00'})]));
+ await page.goto('./');
+ await expect(page.locator('#results article')).toHaveCount(1);
+ await page.clock.setSystemTime(new Date(NOW+31000));
+ await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await expect(page.locator('#results article')).toHaveCount(0);
+ await expect(page.getByText('현재 표시 가능한 검증 항목이 없어요',{exact:true})).toBeVisible();
+});

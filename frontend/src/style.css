@@ -293,7 +293,7 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 .panel{gap:10px;padding-top:12px}
 .bcard.benefit-pick{background:#f3fbf8;border:1px solid #78b8ab}
 .featured-label{font-size:13px;font-weight:750;color:#00635f}
-.bcard.benefit-pick .money-lead{font-size:1.65rem}
+
 .pick-context{position:relative;z-index:1;font-size:13px}
 .pick-context summary,.weekly-summary>summary{cursor:pointer;padding:11px 0;color:var(--accent);font-weight:650}
 #results{scroll-margin-top:68px}
@@ -318,7 +318,7 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
  .panel .field{padding-inline:9px}
  .panel .field input,.panel .field select{font-size:16px}
  .bcard.benefit-card{padding-right:16px}
- .bcard .bcard-top,.featured-label{padding-right:30px}
+ .festival-card .bcard-top{padding-right:30px}
 }
 
 /* 청약 검색, 주간 일정과 공고 */
@@ -384,4 +384,29 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:767px){
  .subs .sub-filters .chip{padding-inline:10px;font-size:13px}
  .subs .sub-filters{margin-right:-18px;padding-right:18px}
+}
+
+/* 혜택 목록에서 기한·금액의 위치를 고정하고 출처 표시는 카드 하단에 모은다. */
+#results .card-grid > .home-sub{grid-column:1/-1;margin:0}
+#results .bcard.benefit-card{padding:16px;gap:8px}
+#results .bcard-top{padding-right:36px;justify-content:space-between;min-height:22px;line-height:1.4}
+#results .bcard-top .category{font-size:13px}
+#results .timing,.card-value{font-variant-numeric:tabular-nums}
+#results .bcard-title{font-size:18px}
+#results .bcard-title .card-open{line-height:1.4}
+#results .bcard-facts{margin-top:auto;padding-top:4px;color:var(--accent-ink);font-weight:600}
+#results .card-notes{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12px;color:var(--muted)}
+#results .card-notes .ai-badge{color:var(--ai)}
+#results .card-notes .featured-label{padding:0}
+#results .bcard-foot{margin-top:0;border-top:1px solid var(--line-soft);padding-top:9px}
+#results .bcard .money-lead{font-size:22px}
+#panel-benefits .tools .field:focus-within{border-color:var(--accent)}
+@media(max-width:767px){
+ .intro-prefix{display:none}
+ .intro{margin:0;padding:0;border:0;background:none;color:var(--accent-ink)}
+ .intro+.site-tabs{margin-top:0}
+ #panel-benefits{padding-top:6px;gap:8px}
+ #panel-benefits .tools .field.grow{flex-basis:100%}
+ #panel-benefits .tools .field:not(.grow){flex:1;justify-content:space-between}
+ #panel-benefits .tools .field select{min-width:0}
 }
