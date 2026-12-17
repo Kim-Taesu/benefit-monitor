@@ -23,12 +23,15 @@ for(const width of [390,1440])test(`health notice tab shows hint notices first a
  await page.getByRole('tab',{name:'보건소'}).click();
  await expect(page).toHaveURL(/#health$/);
  const section=page.locator('#health');
- await expect(section.locator('h2')).toContainText('2건');
+ await section.getByRole('button',{name:'최근 공지'}).click();
+ await expect(section.locator('.health-notices-title')).toContainText('2건');
  await expect(section.locator('.health-row').first()).toContainText('독감 무료 접종 안내');
  await section.getByRole('button',{name:/검진·접종·프로그램만/}).click();
  await expect(section.locator('.health-row')).toHaveCount(1);
  await expect(section.locator('.health-programs').getByRole('link',{name:/대사증후군 관리/})).toBeHidden();
  await section.locator('#health-district').selectOption('강서구');
+ await section.getByRole('button',{name:'상시 프로그램'}).click();
+ await expect(section.locator('.health-row')).toHaveCount(0);
  await expect(section.locator('.health-programs').getByRole('link',{name:/대사증후군 관리/})).toHaveAttribute('href','https://www.gangseo.seoul.kr/health/ht020103');
  const aiToggle=section.locator('.health-programs details summary',{hasText:'AI 안내 보기'});
  await expect(section.locator('.health-programs .health-note')).toBeHidden();
@@ -139,8 +142,8 @@ test('administrative notices are folded and can be shown again',async({page})=>{
  });
  await page.goto('./#health');
  const section=page.locator('#health');
- await expect(page.getByRole('tab',{name:/보건소/})).toContainText('1');
- await expect(section.locator('h2')).toContainText('1건');
+ await expect(page.getByRole('tab',{name:/보건소/})).toHaveText('보건소');
+ await expect(section.locator('.health-notices-title')).toContainText('1건');
  await expect(section.locator('.health-row')).toHaveCount(1);
  const note=section.locator('.health-admin-note');
  await expect(note).toContainText('행정 공지 1건');
@@ -149,4 +152,46 @@ test('administrative notices are folded and can be shown again',async({page})=>{
  await expect(section.locator('.health-badge.admin')).toHaveText('행정 공지 · 채용');
  await note.getByRole('button',{name:'다시 접기'}).click();
  await expect(section.locator('.health-row')).toHaveCount(1);
+});
+
+test('상시 사업은 목적과 검색어로 좁히고 확인 지연·실패를 이용 가능으로 표시하지 않는다',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.clock.install({time:new Date(NOW)});
+ const programs=[
+  prog('강서구','대사증후군 관리','gs1'),
+  {...prog('강서구','B형간염검사','gs2'),checked_at:'2026-10-03T00:00:00+09:00'},
+  {...prog('강서구','C형간염검사','gs3'),status:'failed'},
+  {...prog('강서구','운동 상담','gs4'),status:'pending',checked_at:null},
+ ];
+ const raw=snapshot(undefined,{health_notices:{schema_version:1,source:'health_notices',fetched_at:'2026-11-04T00:07:00+09:00',
+  notice:'사람 검증 전',programs,boards:[board({items:[item(1)]})]}});
+ await page.route('**/briefing.json',route=>route.fulfill({json:raw}));
+ await page.goto('./#health');
+ await page.getByRole('button',{name:'상시 프로그램'}).click();
+ const list=page.locator('.health-programs'),purpose=page.getByLabel('목적',{exact:true});
+ await expect(list).toContainText('상시 사업 안내 4건');
+ await expect(list).toContainText('대상 · 비용 · 예약 방법');
+ await expect(list).toContainText('페이지 확인 대기');
+ await expect(list).toContainText('강서구보건소 · 페이지 확인 2026-11-04');
+ await purpose.selectOption('hepatitis');
+ await expect(list.locator('li')).toHaveCount(2);
+ await expect(list).toContainText('페이지 확인 지연');
+ await expect(list).toContainText('페이지 확인 실패');
+ await page.locator('#program-query').fill('b형');
+ await expect(list.locator('li')).toHaveCount(1);
+ await expect(list.locator('a')).toHaveAttribute('href',programs[1].url);
+ await page.getByRole('button',{name:'최근 공지'}).click();
+ await expect(page.locator('#health-q')).toHaveValue('');
+ await page.getByRole('button',{name:'상시 프로그램'}).click();
+ await expect(purpose).toHaveValue('hepatitis');
+ await expect(page.locator('#program-query')).toHaveValue('b형');
+ await page.locator('#program-query').fill('금연');
+ await expect(list).toContainText('안내 페이지가 없어요');
+ await page.getByRole('button',{name:'목적과 검색어 초기화'}).click();
+ await expect(list.locator('li')).toHaveCount(4);
+ await page.getByRole('button',{name:'최근 공지'}).click();
+ await expect(list).toHaveCount(0);
+ await expect(page.locator('.health-notices-title')).toContainText('최근 공지 1건');
+ await expect(page.locator('#health')).toContainText('공지 수는 신청 가능한 사업 수와 다릅니다');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
