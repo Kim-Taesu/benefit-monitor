@@ -134,7 +134,11 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
 .bcard-top .category{color:var(--accent-ink);font-weight:650}
 .bcard .bcard-title{font-size:17px;min-height:0;display:block;overflow:visible}
 .bcard .card-open{min-height:0;padding:0;line-height:1.35;letter-spacing:-.02em;font-weight:700}
-.bcard-lead{font-size:14px;color:#3d5260;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bcard-lead,.sheet-description{font-size:14px;color:#3d5260;line-height:1.55;overflow-wrap:anywhere}
+.card-value{border-left:3px solid var(--accent);padding-left:10px;font-size:14px;overflow-wrap:anywhere}
+.card-value .money-lead{line-height:1.3;margin-bottom:3px}
+.full-conditions p+p{margin-top:8px}
+.sheet-head h2{overflow-wrap:anywhere}
 .bcard-facts{font-size:13px;color:var(--muted)}
 .bcard-foot{margin-top:auto;padding-top:4px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
 .bcard-foot b{color:var(--accent-ink);font-weight:600;white-space:nowrap}

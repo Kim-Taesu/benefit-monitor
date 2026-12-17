@@ -1,6 +1,7 @@
 // 공개 JSON만 표준 입력으로 받는다. 개인 설정이 없는 첫 화면 기준.
 import { readFileSync } from 'node:fs';
 import { adapt, categories, groupBenefits } from '../src/benefits.ts';
+import { cardContent } from '../src/cardContent.ts';
 import { reviewPairs } from '../src/benefitGroups.ts';
 import { isSeoulCandidate } from '../src/topics.ts';
 
@@ -23,7 +24,7 @@ const facts = [
 if (cards.length) {
   const ratio = matches => `${count(cards, matches)}/${cards.length}`;
   facts.push(
-    `카드 품질 · 기타 ${ratio(other)} · 제목 60자 이상 ${ratio(row => [...row.summary].length >= 60)} · 결제 조건 있음 ${ratio(hasTerms)} · 혜택 수치 있음 ${ratio(hasValue)}`,
+    `카드 품질 · 기타 ${ratio(other)} · 표시 제목 60자 이상 ${ratio(row => [...cardContent(row).heading].length >= 60)} · 요약 60자 이상 ${ratio(row => [...row.summary].length >= 60)} · 결제 조건 있음 ${ratio(hasTerms)} · 혜택 수치 있음 ${ratio(hasValue)}`,
     `분류 · 원본 누락 ${ratio(missing)} · 미등록 ${ratio(unknown)} · 화면 보완 ${ratio(row => missing(row) && !other(row))}`,
   );
   for (const source of sources) {

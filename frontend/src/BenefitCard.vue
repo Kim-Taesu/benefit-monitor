@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {cardContent} from './cardContent';
 import {publicLink} from './publicLink';
 import ShareLink from './ShareLink.vue';
 import {visitKey} from './visit';
@@ -31,8 +32,14 @@ const aiReview=computed(()=>props.item.review.kind==='ai_auto'?props.item.review
 const differs=(field:string)=>props.comparisons?.some(c=>c.differences.includes(field));
 const cost=computed(()=>differs('비용')?'비용 확인 필요':fees[props.item.fee_status]);
 const region=computed(()=>differs('지역')?'지역 확인 필요':props.item.regions.filter((r,_,all)=>!all.some(other=>other!==r&&other.includes(r))).join(' · '));
-// AI 문장이 없으면 공식 조건의 첫 문장을 그대로 보인다(만들어 쓰지 않는다).
-const lead=computed(()=>props.pick?.line||props.item.conditions.split(/(?<=[.;])\s/)[0].replace(/[.;]$/,''));
+const content=computed(()=>cardContent(props.item));
+const conditions=computed(()=>props.item.conditions.split(/\s+(?=(?:비용|결제 조건):\s)/));
+// 문장형 비용은 전체 문구가 짧은 경우에만 함께 표시한다. 숫자를 혜택 수치로 재해석하지 않는다.
+const costNote=computed(()=>{
+  if (props.comparisons?.length || props.item.fee_status!=='paid') return '';
+  const note=conditions.value.find(line=>line.startsWith('비용: '));
+  return note && note.length<=56 && !props.item.summary.includes(note.slice(4)) ? note : '';
+});
 const paymentNames:Record<string,string>={method:'결제 방식',funding_source:'결제 재원',excluded_methods:'제외 수단',minimum_spend:'최소 지출',limit:'혜택 한도'};
 // Approved payment terms always carry all five fields; otherwise none are known.
 const paymentRows=computed(()=>Object.entries(paymentNames).filter(([key])=>props.item.payment_terms[key]).map(([key,label])=>({key,label,value:props.item.payment_terms[key]})));
@@ -43,9 +50,14 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
   <article class="benefit-card bcard" :class="{'benefit-pick':featured}">
     <p v-if="featured" class="featured-label">이번 주 주목할 혜택</p>
     <p class="bcard-top"><span class="category">{{ categoryLabel(item.category) }}</span><span class="badge timing" :class="{urgent:badge.urgent}">{{ badge.label }}</span><span v-if="fresh" class="badge new">새로 올라옴</span><span v-if="pick" class="badge pick-badge" :class="pick.source==='ai'&&pick.line?'ai':''">{{ pick.source==='ai'&&pick.line?'AI 작성':'자동 선정' }}</span><span v-if="aiReview" class="badge ai-badge">AI 정리</span><span v-if="trust.grade==='C'" class="badge urgent recheck" :title="trust.reason">⚠️ 재확인 필요</span></p>
-    <p v-if="item.benefitValue" class="money-lead">{{ benefitValueLabel(item.benefitValue) }} <small>조건 확인</small></p>
-    <h3 class="bcard-title"><button ref="opener" class="card-open" type="button" aria-haspopup="dialog" @click="openDetails">{{ item.summary }}</button></h3>
-    <p v-if="lead" class="bcard-lead" :class="{'pick-line':pick?.line}">{{ lead }}</p>
+    <h3 class="bcard-title"><button ref="opener" class="card-open" type="button" aria-haspopup="dialog" @click="openDetails">{{ content.heading }}</button></h3>
+    <div v-if="item.benefitValue" class="card-value">
+      <p class="money-lead">{{ benefitValueLabel(item.benefitValue) }}</p>
+      <p>{{ item.benefitValue.conditions }}</p>
+    </div>
+    <p v-if="content.description" class="bcard-lead">{{ content.description }}</p>
+    <p v-if="costNote" class="bcard-lead">{{ costNote }}</p>
+    <p v-if="pick?.line" class="bcard-lead pick-line">{{ pick.line }}</p>
     <p class="bcard-facts">{{ [region||'지역 조건 확인 필요',item.labels.audience,cost,item.labels.action].filter(Boolean).join(' · ') }}</p>
     <details v-if="featured&&weeklySummary" class="pick-context">
       <summary>이번 주 추천 요약 · AI 작성</summary>
@@ -53,11 +65,12 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
       <p class="fine-print">개인 정보 없이 공개된 혜택으로 작성한 공통 추천입니다.</p>
     </details>
     <p class="bcard-foot"><span>{{ item.sourceName }} · {{ age }}</span><b aria-hidden="true">자세히 ›</b></p>
-    <button class="favorite-toggle bcard-fav" type="button" :aria-pressed="Boolean(saved)" :aria-label="item.summary+' 즐겨찾기'" @click="emit('toggleFavorite')"><span aria-hidden="true">{{ saved?'★':'☆' }}</span></button>
+    <button class="favorite-toggle bcard-fav" type="button" :aria-pressed="Boolean(saved)" :aria-label="content.heading+' 즐겨찾기'" @click="emit('toggleFavorite')"><span aria-hidden="true">{{ saved?'★':'☆' }}</span></button>
     <dialog ref="dialog" class="benefit-modal sheet" :aria-labelledby="titleId" @cancel.prevent="closeDetails" @click="backdrop">
-      <div class="sheet-head"><h2 :id="titleId">{{ item.summary }}</h2><button type="button" class="modal-close sheet-close" aria-label="상세 조건 닫기" autofocus @click="closeDetails"><span aria-hidden="true">✕</span></button></div>
+      <div class="sheet-head"><h2 :id="titleId">{{ content.heading }}</h2><button type="button" class="modal-close sheet-close" aria-label="상세 조건 닫기" autofocus @click="closeDetails"><span aria-hidden="true">✕</span></button></div>
       <div class="sheet-body details-body">
         <p class="sheet-tags"><span class="badge">{{ categoryLabel(item.category) }}</span><span class="badge" :class="{urgent:badge.urgent}">{{ status.label }}</span><span v-if="pick" class="badge" :class="pick.source==='ai'&&pick.line?'ai':''">{{ pick.source==='ai'&&pick.line?'AI 작성':'자동 선정' }}</span></p>
+        <p v-if="content.description" class="sheet-description">{{ content.description }}</p>
         <p v-if="pick?.line" class="sheet-pick">{{ pick.line }}</p>
         <dl class="detail-list">
           <dt>적용기간</dt><dd>{{ period }}</dd>
@@ -67,6 +80,7 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
           <dt>지역</dt><dd>{{ region || '공식 안내 확인 필요' }}</dd>
           <template v-if="item.labels.action"><dt>이용 방법</dt><dd>{{ item.labels.action }}</dd></template>
         </dl>
+        <p class="fine-print">개인 자격과 잔여석·재고는 공식 안내에서 확인하세요.</p>
         <section v-if="comparisons?.length" class="payment-terms">
           <h3>비슷한 안내와 표기가 달라요</h3>
           <p>기사에 나온 장소와 신청 가능한 거주지는 다를 수 있어요. 참여 전 원문에서 이용 장소와 비용을 확인하세요.</p>
@@ -87,7 +101,7 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
           <p v-for="(source,n) in sources" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.sourceName }} 원문 {{ n+1 }}</a> · {{ formatDate(source.verified_at) }} 확인</p>
         </details>
         <ShareLink :url="shareUrl" :title="item.summary"/>
-        <section><h3>조건</h3><p class="full-conditions">{{ item.conditions || '공식 안내 확인 필요' }}</p>
+        <section><h3>조건</h3><div class="full-conditions"><p v-for="(line,index) in conditions" :key="index">{{ line || '공식 안내 확인 필요' }}</p></div>
           <p v-if="missing.length" class="fine-print">따로 정리되지 않은 항목: {{ missing.join('·') }}. 구체적 금액과 추가 비용을 포함해 공식 안내에서 확인하세요.</p></section>
         <section v-if="aiReview" class="ai-review" :aria-labelledby="titleId+'-ai'">
           <h3 :id="titleId+'-ai'">AI 정리 · 공식 원문 {{ aiReview.documentCount }}곳 대조</h3>
@@ -96,13 +110,13 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
         </section>
         <section class="sheet-trust">
           <p>{{ item.sourceName }} 공식 안내 · 공식 확인 {{ formatDate(item.verified_at) }} · <span class="grade-badge" :class="'grade-'+trust.grade">신뢰도 {{ trust.grade }}</span> {{ trust.title }}<template v-if="trust.reason"> · {{ trust.reason }}</template></p>
-          <p v-if="item.title!==item.summary" class="original-title">원문 제목: {{ item.title }}</p>
+          <p v-if="item.title!==content.heading && item.title!==item.summary" class="original-title">원문 제목: {{ item.title }}</p>
           <details class="grade-details"><summary>신뢰도 등급이란?</summary>
             <p>A·B·C는 <strong>지금도 유효한지 얼마나 확실하게 확인했는지</strong>를 나타내요. 혜택이 좋고 나쁨이나 신청 자격과는 관계없어요.</p>
             <dl class="grade-list"><template v-for="g in GRADES" :key="g.grade"><dt><span class="grade-badge" :class="'grade-'+g.grade">{{ g.grade }}</span> {{ g.title }}</dt><dd>{{ g.body }}</dd></template></dl>
             <p class="fine-print">등급은 공개 데이터의 날짜·확인 시각·출처 수집 상태만으로 코드가 매겨요. AI 문장으로 정하지 않아요.</p>
           </details>
-          <p class="fine-print">표시 유효기한 {{ formatDate(item.display_until) }} · 검증 유효기한이며 행사 종료와 다를 수 있습니다. 개인 자격·잔여석·재고·조기 마감은 확인하지 않았습니다. 신청 마감과 실제 이용 기간은 다를 수 있습니다.</p>
+          <p class="fine-print">표시 유효기한 {{ formatDate(item.display_until) }} · 검증 유효기한이며 행사 종료와 다를 수 있습니다. 조기 마감 여부는 확인하지 않았습니다. 신청 마감과 실제 이용 기간은 다를 수 있습니다.</p>
         </section>
       </div>
       <div class="sheet-foot"><button type="button" class="sheet-fav" :aria-pressed="Boolean(saved)" @click="emit('toggleFavorite')"><span aria-hidden="true">{{ saved?'★':'☆' }}</span> {{ saved?'저장됨':'저장' }}</button><a class="official-link" :href="item.url" target="_blank" rel="noopener noreferrer" :aria-label="item.summary+' 공식 안내 보기 (새 창)'">공식 안내 보기 <span aria-hidden="true">↗</span></a></div>

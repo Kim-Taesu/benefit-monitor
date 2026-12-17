@@ -244,3 +244,59 @@ test('공유 주소에 검색어·지역은 없고 새로 열면 해당 혜택 �
  await page.goto('./#benefits/0000000000000000');
  await expect(page.getByText(/공유받은 혜택의 유효성/)).toBeVisible();
 });
+
+test('한도와 혜택을 구분하고 긴 조건을 목록·상세·공유에서 보존한다',async({page})=>{
+ const title='지역상품권', summary='지역상품권 구매 시 최대 10% 할인, 누적 구매 한도 100만원, 예산 소진 시 조기 종료';
+ const conditions='지정 앱에서만 사용 가능. 다른 할인과 중복할 수 없으며 기업 구매는 제외합니다.';
+ const payment_terms={method:'앱 구매',funding_source:'충전금',excluded_methods:'기업 구매 제외',minimum_spend:'원문에 명시되지 않음',limit:'누적 구매 100만원',evidence_url:reviewedValue.evidence_url};
+ await page.setViewportSize({width:360,height:800});
+ await setup(page,snapshot([item({title,summary,payment_terms,benefit_value:{...reviewedValue,conditions}})]));
+ await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:async({url,title})=>{
+   document.body.dataset.shared=url;document.body.dataset.title=title;
+ }}));
+ await page.goto('./');
+ const card=page.locator('#results article');
+ await expect(card.locator('.card-open')).toHaveText(title);
+ await expect(card.locator('.money-lead')).toHaveText('최대 10% 할인');
+ await expect(card.locator('.card-value')).toContainText(conditions);
+ await expect(card.locator('.bcard-lead')).toHaveText(summary);
+ expect(await card.locator('.bcard-lead').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
+ await card.locator('.card-open').click();
+ const detail=page.getByRole('dialog');
+ for(let n=0;n<2;n++){
+   await expect(detail.locator('h2')).toHaveText(title);
+   await expect(detail.locator('.sheet-description')).toHaveText(summary);
+   await expect(detail.locator('.value-evidence strong')).toHaveText('최대 10% 할인');
+   await expect(detail.locator('.payment-terms dd')).toHaveText(Object.values(payment_terms).slice(0,5));
+   await expect(detail.locator('.detail-list')).toContainText('신청 마감');
+   await expect(detail.locator('.detail-list')).toContainText('적용기간');
+   if(!n){
+     await detail.getByRole('button',{name:/^공유/}).click();
+     await expect(page.locator('body')).toHaveAttribute('data-title',summary);
+     await page.goto((await page.locator('body').getAttribute('data-shared'))!);
+     await page.reload();
+   }
+ }
+});
+
+test('참가비와 미확인 비용을 구분하고 숫자만으로 금액을 강조하지 않는다',async({page})=>{
+ const summary='서울시민이 참여 가능한 야간 관람 행사로 사전 예약이 필요합니다.';
+ const note='비용: 1인 5,000원, 36개월 미만 무료';
+ await setup(page,snapshot([item({title:'야간 관람',summary,conditions:'예약 필수. '+note}),
+   item({title:'주민 검진',summary:'주민 대상 검진은 사전 예약이 필요하며 일부 항목의 비용은 확인되지 않았습니다.',url:items[1].url,fee_status:'unknown'})]));
+ await page.goto('./');
+ const results=page.locator('#results');
+ await expect(results.locator('.money-lead')).toHaveCount(0);
+ await expect(results.locator('article',{hasText:summary}).locator('.bcard-lead').last()).toHaveText(note);
+ const checkup=results.locator('article',{hasText:'주민 검진'});
+ await expect(checkup.locator('.bcard-facts')).toContainText('비용 미확인');
+ await page.evaluate(()=>Object.defineProperty(navigator,'share',{value:async({url})=>{document.body.dataset.shared=url;}}));
+ await checkup.locator('.card-open').click();
+ const detail=page.getByRole('dialog');
+ await expect(detail.locator('.detail-list')).toContainText('비용 미확인');
+ await detail.getByRole('button',{name:/^공유/}).click();
+ await page.goto((await page.locator('body').getAttribute('data-shared'))!);
+ await page.reload();
+ await expect(detail.locator('h2')).toHaveText('주민 검진');
+ await expect(detail.locator('.detail-list')).toContainText('비용 미확인');
+});
