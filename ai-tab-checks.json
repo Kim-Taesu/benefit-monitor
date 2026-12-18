@@ -2,6 +2,16 @@
   "schema_version": 1,
   "notices": [
     {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586438&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "성북구보건소 건강돌봄센터 기간제 근로자 최종합격자 안내 공고",
+      "reason": "result"
+    },
+    {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586435&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "성북구보건소 기간제근로자(금연상담사) 최종합격자 공고",
+      "reason": "result"
+    },
+    {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586408&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "성북구 어르신 건강주치의사업 기간제근로자(간호사) 최종합격자 공고",
       "reason": "result"
@@ -25,21 +35,6 @@
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586030&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "건강돌봄센터 기간제 근로자 채용 공고 (간호사, 운동사)",
       "reason": "recruitment"
-    },
-    {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585999&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "성북구보건소 어르신 건강주치의 사업 기간제 근로자(간호사) 채용 공고",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585978&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "성북구보건소 기간제근로자(금연상담사) 채용 공고",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9585899&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "서울체력장 성북센터 기간제근로자 최종합격자 안내 공고",
-      "reason": "result"
     },
     {
       "url": "https://www.gangseo.seoul.kr/health/ht060701/326731?srchCtgry=&srchStdg=&curPage=&srchKey=&srchText=&srchBeginDt=&srchEndDt=",
@@ -107,6 +102,11 @@
       "reason": "recruitment"
     },
     {
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413305",
+      "title": "2027년 심리상담 바우처 사업 기간제근로자 채용 최종합격자 공고",
+      "reason": "result"
+    },
+    {
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413284",
       "title": "건강증진팀 기간제근로자(운동사, 영양사) 채용 서류전형 합격자 및 면접시험 일정 안내",
       "reason": "result"
@@ -145,11 +145,6 @@
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413157",
       "title": "2027년 심리상담 바우처 사업 기간제근로자 서류합격자 및 면접일정 공고",
       "reason": "result"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413129",
-      "title": "2026년 서초구보건소 정신건강사업 기간제근로자 채용 재공고",
-      "reason": "recruitment"
     },
     {
       "url": "https://www.songpa.go.kr/ehealth/selectBbsNttView.do?bbsNo=179&nttNo=19280578&&pageUnit=10&key=4713&pageIndex=1",
