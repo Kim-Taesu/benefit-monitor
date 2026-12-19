@@ -3855,6 +3855,209 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-20",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002712,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001067,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000509,
+          "web_searches": 0
+        },
+        "health": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000545,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001852,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.06804,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 10,
+          "failed": 0,
+          "usd": 0.019252,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.00079,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001864,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 33,
+          "failed": 0,
+          "usd": 0.031999,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.12863,
+      "total_requests": 53,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 7,
+        "dropped": 0,
+        "records": 370,
+        "recorded_published": 58,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-20",
+        "unchanged": 370,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:8",
+            "field": "summary",
+            "issue": "duplicate",
+            "quote": "2026 광화문 마켓이 12월 11일부터 2027년 1월 10일까지 광화문광장 남측과 세종로공원 일대에서 열리며 입장료는 무료다"
+          },
+          {
+            "ref": "pick:benefit_pick",
+            "field": "lines",
+            "issue": "ended_or_stale",
+            "quote": "이마트 생필품과 먹거리를 할인가에 사는 행사"
+          },
+          {
+            "ref": "pick:festival_pick",
+            "field": "lines",
+            "issue": "ended_or_stale",
+            "quote": "초대형 미디어아트와 개막쇼 공연"
+          },
+          {
+            "ref": "pick:subscription_pick",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "경기 성남시 중원구 남한산성입구역 한신더휴 아르크엘은 특별공급과 1순위·2순위 일반공급을 열고"
+          },
+          {
+            "ref": "health:0",
+            "field": "sentence",
+            "issue": "misleading_text",
+            "quote": "광진구민 중 임신을 준비하는 20~49세 남녀는 가임력 검사비를 여성 최대 13만원, 남성 최대 5만원까지 지원받을 수 있어요."
+          }
+        ],
+        "total": 10,
+        "screened": {
+          "date_not_past": 5
+        }
+      },
+      "runtime": {
+        "packed": 6021548,
+        "files": 3937,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1861,
+            "bytes": 13930131,
+            "packed": 1947384
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 648,
+            "bytes": 7688207,
+            "packed": 1768680
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1354,
+            "bytes": 5291552,
+            "packed": 1203350
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1583903,
+            "packed": 148851
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1169919,
+            "packed": 119380
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 43,
+            "bytes": 1227254,
+            "packed": 106491
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 374811,
+            "packed": 93247
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 606973,
+            "packed": 61579
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 374,
+            "referenced": 214
+          },
+          "inputs": {
+            "stored": 648,
+            "referenced": 247
+          },
+          "documents": {
+            "stored": 448,
+            "referenced": 441
+          }
+        },
+        "retention": {
+          "runs": 61,
+          "inputs": 12,
+          "documents": 22,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 9,
+            "pages": 13,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
