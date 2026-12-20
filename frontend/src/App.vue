@@ -47,7 +47,7 @@ function tabKey(event:KeyboardEvent,index:number){
 import type {Benefit} from './benefits';
 import {benefitKey,loadFavorites,saveFavorites,clearFavorites} from './favorites';
 import {loadInterests,saveInterests,clearInterests,initialInterests} from './preferences';
-import { groupBenefits, adapt, select, timing, coverageLabels, readFilters, filterUrl, formatDate, updatedLabel, minutesLabel, kstDay, monthDay } from './benefits';
+import { isExhibition, groupBenefits, adapt, select, timing, coverageLabels, readFilters, filterUrl, formatDate, updatedLabel, minutesLabel, kstDay, monthDay } from './benefits';
 const raw=ref<unknown>(undefined),loading=ref(true),error=ref(''),now=ref(Date.now());
 // Parsed once per minute, not on every 1-second tick. Rounding down stays within the 5-minute
 // future tolerance, so data collected minutes ago is not mistaken for future data (an hour key did that).
@@ -145,6 +145,7 @@ const urgent=computed(()=>pool.value.filter(isUrgent).length);
 // 이번 주 추천: 줄마다 카드에 붙이고, 요약 문장은 목록 위에 한 번 보인다.
 const benefitPick=computed(()=>parseBenefitPick(raw.value,all.value));
 const pickOf=computed(()=>new Map((benefitPick.value?.picks||[]).map(p=>[benefitKey(p.item),{source:benefitPick.value!.source,line:p.line}])));
+const exhibitions=computed(()=>pool.value.filter(isExhibition));
 const picked=computed(()=>pool.value.filter(item=>pickOf.value.has(benefitKey(item))).length);
 // 방문 기록은 유효한 목록을 처음 받았을 때 한 번만 갱신한다.
 const visit=ref<Visit|null>(null);let visitDone=false;
@@ -170,7 +171,7 @@ const results=computed(()=>{
  if(targetBenefit.value)return [targetBenefit.value];
  if(inSaved.value&&savedScope.value==='subscriptions')return [];
  const c=chip.value,keys=selectedTopic.value?new Set(selectedTopic.value.items.map(benefitKey)):null;
- const base=c==='related'?relatedFresh.value:c==='closing'?savedClosing.value:c==='saved'?savedItems.value:c==='new'?pool.value.filter(isFresh):c==='pick'?pool.value.filter(item=>pickOf.value.has(benefitKey(item))):keys?pool.value.filter(item=>keys.has(benefitKey(item))):pool.value;
+ const base=c==='exhibitions'?exhibitions.value:c==='related'?relatedFresh.value:c==='closing'?savedClosing.value:c==='saved'?savedItems.value:c==='new'?pool.value.filter(isFresh):c==='pick'?pool.value.filter(item=>pickOf.value.has(benefitKey(item))):keys?pool.value.filter(item=>keys.has(benefitKey(item))):pool.value;
  const sorted=select(base,{...filters,region:'',category:''},now.value);
  const lead=primaryPick.value;
  return lead?[lead,...sorted.filter(i=>benefitKey(i)!==benefitKey(lead))]:sorted;
@@ -184,7 +185,7 @@ const primaryPick=computed(()=>{
  const keys=new Set(pool.value.map(benefitKey));
  return benefitPick.value?.picks.find(p=>keys.has(benefitKey(p.item)))?.item??null;
 });
-const heading=computed(()=>selectedTopic.value?selectedTopic.value.title:({related:'저장한 분야의 새 혜택',closing:'곧 끝나는 저장 혜택',urgent:'곧 끝나는 혜택',saved:'저장한 혜택',new:'새로 올라온 혜택',pick:'이번 주 추천 혜택'} as Record<string,string>)[chip.value]||'발견한 혜택');
+const heading=computed(()=>selectedTopic.value?selectedTopic.value.title:({exhibitions:'전시회',related:'저장한 분야의 새 혜택',closing:'곧 끝나는 저장 혜택',urgent:'곧 끝나는 혜택',saved:'저장한 혜택',new:'새로 올라온 혜택',pick:'이번 주 추천 혜택'} as Record<string,string>)[chip.value]||'발견한 혜택');
 const state=computed(()=>error.value?'load_error':raw.value!==undefined&&!data.value?'invalid':data.value?.state||'loading');
 const notices:Record<string,{title:string;body:string}>={
  load_error:{title:'공개 데이터를 불러오지 못했습니다',body:'연결 상태를 확인한 뒤 다시 시도하세요. 이전 자료를 현재 혜택으로 대신 표시하지 않습니다.'},
@@ -261,6 +262,7 @@ onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(deboun
       <button v-if="since&&freshCount" type="button" class="chip" :aria-pressed="chip==='new'" @click="chip=chip==='new'?'all':'new'">새로 올라옴<small>{{ freshCount }}</small></button>
       <button v-if="picked" type="button" class="chip" :aria-pressed="chip==='pick'" @click="chip=chip==='pick'?'all':'pick'">이번 주 추천<small>{{ picked }}</small></button>
       <button v-if="savedCount" type="button" class="chip" @click="toggleSaved">저장한 것<small>{{ savedCount }}</small></button>
+      <button v-if="exhibitions.length || chip==='exhibitions'" type="button" class="chip" :aria-pressed="chip==='exhibitions'" aria-controls="results" @click="chip=chip==='exhibitions'?'all':'exhibitions'">전시회<small>{{ exhibitions.length }}</small></button>
       <button v-for="t in majorTopics" :key="t.id" type="button" class="chip topic-chip" :data-topic="t.id" :aria-pressed="chip==='t:'+t.id" aria-controls="results" @click="chip=chip==='t:'+t.id?'all':'t:'+t.id">{{ topicLabel(t) }}<small>{{ t.items.length }}</small></button>
       <button v-if="minorTopics.length&&!showTopics" type="button" class="chip" aria-expanded="false" @click="showTopics=true">주제 더보기<small>{{ minorTopics.length }}</small></button>
       <template v-if="showTopics"><button v-for="t in minorTopics" :key="t.id" type="button" class="chip topic-chip" :data-topic="t.id" :aria-pressed="chip==='t:'+t.id" aria-controls="results" @click="chip=chip==='t:'+t.id?'all':'t:'+t.id">{{ topicLabel(t) }}<small>{{ t.items.length }}</small></button><button v-if="minorTopics.length" type="button" class="chip" aria-expanded="true" @click="foldTopics">주제 접기</button></template>
@@ -299,7 +301,12 @@ onUnmounted(()=>{controller?.abort();clearInterval(interval);clearTimeout(deboun
         <p v-if="savedScope!=='subscriptions'&&favorites.length" class="fine-print">저장한 혜택 · {{ savedItems.length }}건 표시 <button type="button" class="link-button" @click="clearSaved">즐겨찾기 모두 해제</button></p>
       </template>
       <p role="status" aria-live="polite" class="action-notice">{{ favoriteNotice }}</p>
-      <div v-if="results.length" class="card-grid"><BenefitCard v-for="item in results" :featured="item===primaryPick" :weekly-summary="item===primaryPick?benefitPick?.summary:null" :key="item.source+'\n'+item.url" :item="item" :linked="!!targetBenefit" :now="now" :sources="related.get(benefitKey(item))" :saved="!!favoriteOf(item)" :failures="data?.sourceFailures" :pick="pickOf.get(benefitKey(item))" :fresh="isFresh(item)" @toggle-favorite="toggleFavorite(item)" /></div>
+      <details v-if="chip==='pick' && !sharedBenefit && benefitPick?.summary && results.length===benefitPick.picks.length" class="pick-context">
+        <summary>이번 주 추천 전체 요약 · AI 작성</summary>
+        <p class="pick-summary">{{ benefitPick.summary }}</p>
+        <p class="fine-print">개인 정보 없이 공개된 혜택으로 작성한 공통 추천입니다.</p>
+      </details>
+      <div v-if="results.length" class="card-grid"><BenefitCard v-for="item in results" :featured="item===primaryPick" :key="item.source+'\n'+item.url" :item="item" :linked="!!targetBenefit" :now="now" :sources="related.get(benefitKey(item))" :saved="!!favoriteOf(item)" :failures="data?.sourceFailures" :pick="pickOf.get(benefitKey(item))" :fresh="isFresh(item)" @toggle-favorite="toggleFavorite(item)" /></div>
       <div v-else-if="inSaved&&!loading" class="empty-state" v-show="savedScope==='benefits'||!savedSubs.length">
         <h3>{{ savedScope==='subscriptions'?'표시할 관심 청약이 없어요':savedScope==='benefits'?'표시할 저장 혜택이 없어요':'현재 표시할 저장 항목이 없어요' }}</h3>
         <button type="button" class="primary-button" @click="toggleSaved">혜택 둘러보기</button>

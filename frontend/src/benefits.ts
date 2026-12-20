@@ -1,6 +1,15 @@
 import policy from './source-policy.json' with { type: 'json' };
 
 export const categories=['할인·적립','생활지원','문화·체험','교육·강좌','공모·참여','기타'];
+export function isExhibition({title,summary}:Pick<Benefit,'title'|'summary'>):boolean {
+  const text = title+' '+summary;
+  if (/(?<![안대])전시(?!장비|차량|품목)|사진전|미술전|회고전|상설전/.test(text)) return true;
+  // 판매 기획전과 스포츠 개인전은 관람 전시와 구별한다.
+  return /개인전|특별전|기획전/.test(text) &&
+    (/미술관|박물관|갤러리|관람|도슨트|작가/.test(text) ||
+     !/할인|특가|판매|쇼핑|상품|경기대회|선수권|단체전/.test(text));
+}
+
 // Emoji before the category name on cards (2026-11-18). An unknown name gets the 기타 mark.
 export const CATEGORY_EMOJI:Record<string,string>={'할인·적립':'💸','생활지원':'🤝','문화·체험':'🎨','교육·강좌':'📚','공모·참여':'🙋','기타':'📌'};
 export function categoryEmoji(category:string):string{return CATEGORY_EMOJI[category]??CATEGORY_EMOJI['기타'];}
@@ -169,7 +178,7 @@ export function adapt(value:unknown,now=Date.now()):Briefing {
   const payment=object(i.payment_terms);const paymentTerms:Record<string,string>={};
   for(const k of ['method','funding_source','excluded_methods','minimum_spend','limit'])if(typeof payment[k]==='string')paymentTerms[k]=payment[k];
   if(safeOfficial(payment.evidence_url,source))paymentTerms.evidence_url=text(payment.evidence_url);
-  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:categories.includes(labels.category)?labels.category:'기타',labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
+  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:categories.includes(labels.category)?labels.category:!labels.category&&isExhibition({title:text(i.title),summary:text(i.summary)})?'문화·체험':'기타',labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
  }
  return result;
 }

@@ -7,7 +7,7 @@ import type { Benefit } from './benefits';
 import { fees, timing, timingBadge, verifiedAge, formatDate, benefitValueLabel, categoryLabel } from './benefits';
 import { grade, GRADES } from './grade';
 // pick: 이번 주 추천에 든 항목. line은 AI가 쓴 한 줄(검증 통과분)이고 없으면 규칙으로 고른 항목이다.
-const props=defineProps<{item:Benefit;featured?:boolean;weeklySummary?:string|null;sources?:Benefit[];linked?:boolean;now:number;saved?:boolean;failures?:Record<string,number>;pick?:{source:'ai'|'rule';line:string|null}|null;fresh?:boolean}>();
+const props=defineProps<{item:Benefit;featured?:boolean;sources?:Benefit[];linked?:boolean;now:number;saved?:boolean;failures?:Record<string,number>;pick?:{source:'ai'|'rule';line:string|null}|null;fresh?:boolean}>();
 const emit=defineEmits<{toggleFavorite:[]}>();
 const dialog=ref<HTMLDialogElement|null>(null),titleId=useId();
 const opener=ref<HTMLButtonElement|null>(null);
@@ -44,11 +44,6 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
     <h3 class="bcard-title"><button ref="opener" class="card-open" type="button" aria-haspopup="dialog" @click="openDetails">{{ item.summary }}</button></h3>
     <p v-if="lead" class="bcard-lead" :class="{'pick-line':pick?.line}">{{ lead }}</p>
     <p class="bcard-facts">{{ [region||'지역 조건 확인 필요',item.labels.audience,fees[item.fee_status],item.labels.action].filter(Boolean).join(' · ') }}</p>
-    <details v-if="featured&&weeklySummary" class="pick-context">
-      <summary>이번 주 추천 요약 · AI 작성</summary>
-      <p class="pick-summary">{{ weeklySummary }}</p>
-      <p class="fine-print">개인 정보 없이 공개된 혜택으로 작성한 공통 추천입니다.</p>
-    </details>
     <p class="bcard-foot"><span>{{ item.sourceName }} · {{ age }}</span><b aria-hidden="true">자세히 ›</b></p>
     <button class="favorite-toggle bcard-fav" type="button" :aria-pressed="Boolean(saved)" :aria-label="item.summary+' 즐겨찾기'" @click="emit('toggleFavorite')"><span aria-hidden="true">{{ saved?'★':'☆' }}</span></button>
     <dialog ref="dialog" class="benefit-modal sheet" :aria-labelledby="titleId" @cancel.prevent="closeDetails" @click="backdrop">

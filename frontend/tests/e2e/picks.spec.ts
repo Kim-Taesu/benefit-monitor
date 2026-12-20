@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {snapshot,item,NOW} from '../fixtures';
 import {FESTIVAL_DETAIL} from '../../src/festivals';
 
-const SHOTS='../.superpowers/sdd/2026-11-14-tab-ai-picks-plan/shots';
+const SHOTS=process.env.BENEFIT_SCREENSHOT_DIR||'../.superpowers/sdd/2026-11-14-tab-ai-picks-plan/shots';
 const fid=(n:number)=>`00000000-0000-4000-8000-00000000000${n}`;
 function festival(n:number,over:Record<string,unknown>={}){
  return {id:fid(n),name:`[테스트] 축제 ${n}`,start:'2026-11-07',end:'2026-11-08',region:'경상북도 구미시',place:'역 앞',organizer:'[테스트] 시청',
@@ -63,15 +63,12 @@ test('festival rule pick shows the auto badge and no summary',async({page})=>{
  await expect(page.locator('#festivals .festival-pick-note')).toHaveText('추천 표시는 수도권 먼저, 가까운 날짜 순으로 자동 선정했어요.');
 });
 
-for(const width of [390,1440])test(`검색 뒤 첫 카드에 대표 혜택 한 건과 접힌 AI 요약 표시 ${width}`,async({page})=>{
+for(const width of [390,1440])test(`카드별 추천과 전체 목록 AI 요약을 분리 ${width}`,async({page})=>{
  await open(page,width,{benefit_pick:benefitPick()});
  const lead=page.locator('.benefit-pick');
  await expect(lead).toHaveCount(1);
  await expect(lead.locator('.featured-label')).toHaveText('이번 주 주목할 혜택');
- await expect(lead.locator('.pick-summary')).toBeHidden();
- await lead.locator('.pick-context summary').click();
- await expect(lead.locator('.pick-summary')).toHaveText('[테스트] 마감이 가까운 혜택을 골랐어요.');
- await expect(lead.locator('.pick-context .fine-print')).toContainText('공통 추천');
+ await expect(page.locator('#results .pick-context')).toHaveCount(0);
  const [t,c,d]=await Promise.all([page.locator('#site-tabs').boundingBox(),lead.boundingBox(),page.locator('.tools').first().boundingBox()]);
  expect(d!.y).toBeGreaterThan(t!.y);expect(c!.y).toBeGreaterThan(d!.y);
  expect(c!.y).toBeLessThan(650);
@@ -89,8 +86,17 @@ for(const width of [390,1440])test(`검색 뒤 첫 카드에 대표 혜택 한 �
  const chip=page.getByRole('button',{name:/이번 주 추천/});
  await expect(chip).toContainText('7');expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
  await chip.click();await expect(page.locator('#results article')).toHaveCount(7);await expect(lead).toHaveCount(0);
+ await expect(page.locator('.pick-summary')).toBeHidden();
+ await page.locator('.pick-context summary').click();
+ await expect(page.locator('.pick-summary')).toHaveText('[테스트] 마감이 가까운 혜택을 골랐어요.');
+ await expect(page.locator('.pick-context .fine-print')).toContainText('공통 추천');
+ await expect(page.locator('article .pick-summary')).toHaveCount(0);
  await noOverflow(page);
  if(width===390)await page.screenshot({path:`${SHOTS}/benefit-390.png`,fullPage:false});
+ await page.locator('#search').fill('혜택 1');
+ await expect(page.locator('#results article')).toHaveCount(1);
+ await expect(page.locator('#results .pick-context')).toHaveCount(0);
+ await expect(page.locator('#results .pick-line')).toHaveText('살펴볼 만해요');
 });
 test('a rule pick shows 자동 선정 on cards and no model sentence anywhere',async({page})=>{
  await open(page,390,{benefit_pick:benefitPick({source:'rule',summary:null,picks:urls.slice(0,5).map((url,n)=>({id:'b'+n,source:'seoul',url,line:null}))})});
@@ -113,4 +119,20 @@ test('no card without a pick, and an invalid pick is ignored',async({page})=>{
  await expect(page.locator('.benefit-pick')).toHaveCount(0);await expect(page.locator('#results .pick-badge')).toHaveCount(0);
  await page.getByRole('tab',{name:'축제'}).click();
  await expect(page.locator('#festivals .festival-pick')).toHaveCount(0);await expect(page.locator('#festivals .pick-badge')).toHaveCount(0);
+});
+
+test('전시회 필터는 무료와 유료 전시를 함께 보여 주고 판매 기획전은 제외한다',async({page})=>{
+ await page.setViewportSize({width:390,height:900});
+ await page.clock.install({time:new Date(NOW)});
+ const rows=['서울 사진전','미술관 특별전','상품 할인 기획전','야외 공연'].map((title,n)=>
+   item({url:urls[n],title,summary:title,fee_status:n?'paid':'free'}));
+ await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(rows)}));
+ await page.goto('./');
+ await page.getByRole('button',{name:/^전시회/}).click();
+ const cards=page.locator('#results article');
+ await expect(cards).toHaveCount(2);
+ await expect(cards.filter({hasText:'서울 사진전'})).toContainText('무료');
+ await expect(cards.filter({hasText:'미술관 특별전'})).toContainText('유료');
+ await noOverflow(page);
+ await page.screenshot({path:SHOTS+'/exhibitions.png'});
 });

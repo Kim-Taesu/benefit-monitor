@@ -45,6 +45,7 @@ class ContractTests(unittest.TestCase):
         text = web_search.discovery_text(host)
         self.assertIn('강서구', text)
         self.assertIn('11월', text)
+        self.assertIn('전시회(유료·무료 모두)', text)
         self.assertIn('2026-11-25', text)
         # 2026-11-28: another day of the same month must not be the same request body (ledger response cache).
         self.assertNotEqual(text, web_search.discovery_text(web_search.build_discovery('강서구', NOW + timedelta(days=1))))
@@ -164,6 +165,15 @@ class DistrictPageTwoTests(TempRoot):
                                 districts.title_words(SOURCES['seoul']))
         self.assertEqual([i['title'] for i in items], ['마곡광장 윈터 스케이트장 개장'])
         self.assertEqual(districts.parse(self.BODY, 'https://mediahub.seoul.go.kr/news/', '강서구', ['혜택']), [])
+
+    def test_exhibitions_without_fee_or_benefit_words(self):
+        sources = {s['id']: s for s in load(ROOT / 'sources.yaml', {})['sources']}
+        for title in ('겨울 사진전', '서울미술관 기획전', '박물관 특별전'):
+            body = self.BODY.replace('마곡광장 윈터 스케이트장 개장', title)
+            items = districts.parse(body, 'https://mediahub.seoul.go.kr/news/', '강서구',
+                                    districts.title_words(sources['seoul']))
+            self.assertEqual([i['title'] for i in items], [title])
+            self.assertTrue(any(word in title for word in sources['culture']['keywords']))
 
     def test_page_two_reads_when_budget_remains(self):
         cost_policy.reset(10)
