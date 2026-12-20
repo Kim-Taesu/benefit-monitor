@@ -21,6 +21,7 @@ import re
 from . import cost_policy
 from .ai_review import invoke, TRIAL_RUNS
 from .models import Benefit
+from .exhibition_review import SOURCES as EXHIBITIONS
 from .official_reader import OfficialReader, project_path
 from .store import load, save, lock
 from . import verify_contract as vc
@@ -98,11 +99,18 @@ def run(root, approved, candidates, state, sources, now, max_items=0, execute=Fa
             if _due(vstate['items'].get(item.id, {}), days, now):
                 work.append(('triage', item.id, data, []))
         # Least recently checked first; audits before triage at equal age.
-        work.sort(key=lambda w: (vstate['items'].get(w[1], {}).get('last_checked_at', ''), w[0] != 'audit'))
+        def priority(entry):
+            purpose, iid, data, _ = entry
+            checked = vstate['items'].get(iid, {}).get('last_checked_at', '')
+            return (checked, purpose != 'audit', purpose == 'triage' and not checked and data['source'] not in EXHIBITIONS)
+
+        work.sort(key=priority)
         reader = OfficialReader(root, now)
         prompt = fingerprint()
         misses = 0  # Consecutive calls without a result (e.g. a rejected grammar probe): stop for today.
+        waiting = {iid for _, iid, data, _ in work if data['source'] in EXHIBITIONS}
         for purpose, iid, data, claims in work[:max_items]:
+            waiting.discard(iid)
             try:
                 doc = reader.read({'source': data['source'], 'url': data['url'], 'title': data.get('title', '')})
             except Exception as error:
@@ -135,6 +143,7 @@ def run(root, approved, candidates, state, sources, now, max_items=0, execute=Fa
                 path.unlink(missing_ok=True)  # The run folder keeps its own copy of the input.
                 if model['status'] == 'credit_exhausted':
                     out['credit_exhausted'] = True
+                    out['failures'].append({'item_id': iid, 'code': 'credit_exhausted'})
                     break
                 if model['status'] != 'validated_draft':
                     out['failures'].append({'item_id': iid, 'code': model['status']})
@@ -172,6 +181,10 @@ def run(root, approved, candidates, state, sources, now, max_items=0, execute=Fa
             elif decision['action'] == 'prioritize':
                 target['ai_triage'] = decision['reason']
                 out['prioritized'] += 1
+        if waiting:
+            stop = ('credit_exhausted' if out['credit_exhausted'] else out.get('stopped')
+                    or ('http_limit' if cost_policy.budget.used >= cost_policy.budget.limit else 'verify_limit'))
+            out['exhibition_wait'] = dict.fromkeys(waiting, stop)
         save(project_path(root, STATE), vstate)
         save(project_path(root, FINDINGS), findings)
     return out

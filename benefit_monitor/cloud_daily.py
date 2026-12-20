@@ -448,6 +448,8 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         snapshot=collection_snapshot.restore(store,now)
         result=daily(root,now=now,online=True,allow_spend=True,publish=True,snapshot=snapshot)
         if result['status'] not in ('completed','credit_exhausted'):raise ValueError('inner daily did not complete')
+        from .exhibition_review import append_summary
+        append_summary(root, result.get('collection') or {}, now)
         session.save_runtime()
         if result['status']=='credit_exhausted':
             # Results already received stay; the day is failed, the trial is not halted, tomorrow runs normally.

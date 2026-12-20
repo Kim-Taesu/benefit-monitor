@@ -14,6 +14,7 @@ from . import auto_release
 from .collectors.body import stable_text
 from .cross_sources import allowed_domains, navigation_page, related_urls
 from .models import Benefit
+from .exhibition_review import SOURCES as EXHIBITIONS
 from .official_reader import OfficialReader, project_path
 from .validation import official
 from .store import load,save,lock
@@ -321,9 +322,15 @@ def review_candidates(root,candidates,now,max_candidates=2,execute=False,investi
         # Approved 2026-12-01: discovery-search leads go first among equally (never) checked candidates. They came after
         # the widened district listing, whose new candidates used the day's research before any lead was read.
         from .discovery_search import SUMMARY as DISCOVERED
-        ordered=sorted(unique.items(),key=lambda pair:(pair[0] not in withdrawn,pair[0] not in ready,
-                                                       state['items'].get(pair[0],{}).get('last_checked_at',''),
-                                                       pair[1].get('summary')!=DISCOVERED))
+        def priority(pair):
+            cid, candidate = pair
+            checked = state['items'].get(cid, {}).get('last_checked_at', '')
+            return (cid not in withdrawn, cid not in ready, checked, candidate.get('summary') != DISCOVERED,
+                    not checked and candidate['source'] not in EXHIBITIONS)
+
+        ordered = sorted(unique.items(), key=priority)
+        result['exhibition_order'] = {cid: rank for rank, (cid, candidate) in enumerate(ordered, 1)
+                                      if candidate['source'] in EXHIBITIONS}
         # Only model requests count toward max_candidates; unchanged skips and fetch failures do not
         # (2026-11-10). The run's public HTTP budget still ends the loop.
         # 공유누리 candidates: one OpenAPI detail call per 50 before the loop reads them (approved 2026-12-08).
@@ -331,7 +338,9 @@ def review_candidates(root,candidates,now,max_candidates=2,execute=False,investi
         attempted=0
         today=now.date().isoformat()
         for cid,candidate in ordered:
-            if attempted>=max_candidates or cost_policy.budget.used>=cost_policy.budget.limit:break
+            if attempted >= max_candidates or cost_policy.budget.used >= cost_policy.budget.limit:
+                result['stopped'] = 'research_limit' if attempted >= max_candidates else 'http_limit'
+                break
             active_investigation=investigate and bool(re.search(r'나들이|축제|전시|공연|문화|체험|공원',candidate.get('title','')+' '+candidate.get('summary','')))
             reader.request_budget=cost_policy.RequestBudget(12) if active_investigation else None
             previous_checked=state['items'].get(cid,{}).get('last_checked_at','')
@@ -444,6 +453,8 @@ def review_candidates(root,candidates,now,max_candidates=2,execute=False,investi
                 row['investigation_urls']=[d['requested_url'] for d in docs[1:]]
                 row['investigation_file']=investigation_result['report_file']
                 row['investigation_status']=investigation_result['report']['status']
+                if candidate['source'] in EXHIBITIONS:
+                    row['missing_fields'] = investigation_result['report'].get('missing_fields', [])
             if model['status']=='validated_draft':
                 decision=auto_decide(root,model['run_id'],now)
                 if investigation_result and investigation_result['report']['status']!='sufficient_evidence':

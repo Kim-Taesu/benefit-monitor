@@ -164,7 +164,12 @@ def probe(root, source_id, budget=10):
         items = collect_html(source)
     else:
         raise ValueError("no automatic collector; see the runbook manual_check")
-    return dict(source=source_id, http_requests=cost_policy.budget.used, items=[dict(title=i["title"], url=i["url"]) for i in items])
+    rows = [dict(title=i["title"], url=i["url"]) for i in items]
+    if source.get('collector') in ('mmca_exhibitions', 'museum_exhibitions'):
+        from .models import Benefit
+        for row in rows:
+            row['candidate_id'] = Benefit(source=source_id, summary='', **row).id
+    return dict(source=source_id, http_requests=cost_policy.budget.used, items=rows)
 
 
 def main(argv=None):

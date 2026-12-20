@@ -39,6 +39,27 @@ python3 scripts/generate_sources.py                     # sources.yaml 다시 �
 
 제외할 때는 `status`를 `excluded`로 바꾸고 `collect`를 지우고 `reason`을 쓴다. 파일은 지우지 않는다.
 
+## 국립현대미술관·국립중앙박물관 전시 검토
+
+AI 일일 실행이 끝나면 GitHub Actions의 `AI daily trial` 실행 요약에서 **전시 후보 처리 결과**를 확인한다. 검증과 조사는 별도 단계다. 조사 순번은 전체 후보 중의 순서이며, 후보 하나에 여러 요청이 필요할 수 있다. 공개본 포함 여부는 배포 전에 생성한 파일을 기준으로 한다.
+
+전시명과 후보 ID를 대조할 때는 아래 명령으로 각 기관의 현재 목록을 조회한다. 목록에서 내려간 전시는 조회되지 않을 수 있다. 실행 요약에는 전시명, 원문 주소, 모델 답변을 기록하지 않는다.
+
+```sh
+python3 -m benefit_monitor.source_registry probe mmca
+python3 -m benefit_monitor.source_registry probe museum
+```
+
+| 표시 | 의미 |
+|---|---|
+| `verify_limit`, `research_limit`, `http_limit` | 검증·조사·공식 페이지 요청 한도 때문에 해당 단계에 도달하지 못했다. |
+| `official_fetch_failed`, `investigation_reread_failed` | 공식 상세 페이지 또는 이전 조사 근거를 읽지 못했다. |
+| `insufficient_evidence`, `cost_missing` | 필수 근거나 비용 조건 확인이 부족하다. 확인되지 않은 항목은 요약에 함께 표시한다. |
+| `validated_draft` | 조사 초안이 형식 검사를 통과했다. 자동 공개 기준 통과 여부와 공개본 포함 여부는 따로 확인한다. |
+| 기존 결과 재사용 | 원문 재검사 뒤 저장된 결과를 사용했다. |
+
+기존 검증 대상과 철회·재판정 후보의 순서를 유지한다. 아직 조사하지 않은 후보 중에서는 발굴 검색 후보, 두 기관 전시, 그 밖의 후보 순으로 처리한다. 유료 여부는 순서에 영향을 주지 않는다.
+
 ## 일일 출처 상태 검사
 
 `Source health` workflow는 공개 브리핑 수집이 끝날 때마다 실행됩니다(`workflow_run`, push 실행은 제외). `briefing-data` 브랜치의 `briefing.json`에서 출처별 상태를 읽고, 출처 정의의 `monitoring.expect`와 비교합니다. 수동 실행도 됩니다.
