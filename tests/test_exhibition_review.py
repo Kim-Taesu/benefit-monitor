@@ -194,3 +194,83 @@ class ExhibitionReviewTests(unittest.TestCase):
         status = exhibition_review.research_status(self.art.id, {}, {self.art.id: 'validated_draft'},
                                                     {}, {self.art.id: row})
         self.assertEqual(status, 'validated_draft · no_relevant_links · 미확인(대상, 신청 방법)')
+
+    def test_fetch_reasons_preserve_old_error_types_without_disclosing_messages(self):
+        from urllib.error import HTTPError, URLError
+        from ssl import SSLCertVerificationError
+        for error, detail in [
+            (URLError(TimeoutError('private')), 'timeout'),
+            (URLError(SSLCertVerificationError()), 'tls'),
+            (HTTPError('https://example.org/private', 429, 'private', {}, None), 'http_429'),
+            (ValueError('robots denies URL'), 'robots_denied'),
+            (ValueError('source failure cooldown'), 'cooldown'),
+            (RuntimeError('Public HTTP request budget exhausted; stop until next run'), 'request_budget'),
+        ]:
+            if isinstance(error, HTTPError):
+                self.addCleanup(error.close)
+            with self.subTest(detail=detail):
+                self.assertEqual(exhibition_review.fetch_detail(error), detail)
+        label = exhibition_review.failure_label
+        self.assertEqual(label(dict(code='official_fetch_failed', error_type='TimeoutError')),
+                         'official_fetch_failed · timeout')
+        self.assertEqual(label(dict(code='official_fetch_failed', error_type='private', fetch_detail='private')),
+                         'official_fetch_failed')
+
+    def test_real_pipeline_tracks_shared_budget_and_exhibition_failure_stage(self):
+        from benefit_monitor.cli import run
+        snapshot = dict(incoming=[self.art.data()], district_coverage=[], successful_sources=list(self.sources),
+                        failures=[], handoffs=[])
+
+        def read(*args):
+            cost_policy.budget.consume()
+            raise TimeoutError('private')
+
+        with patch.object(ai_review.OfficialReader, 'read', side_effect=read):
+            report = run(self.root, online=True, ai_review=True, ai_max_verify=1, snapshot=snapshot, now=NOW)
+        save(self.root/'cache/ai_daily/latest.json', dict(day=NOW.date().isoformat(), collection=report))
+        counts = exhibition_review.pending_counts(self.root)
+        self.assertEqual(counts['http']['verify'], 1)
+        self.assertEqual(counts['http']['research'], 1)
+        self.assertEqual(counts['http']['public_http_requests'], 2)
+        for stage in ('verify', 'research'):
+            self.assertEqual(counts['sources']['mmca'][stage], {'official_fetch_failed · timeout': 1})
+        self.assertNotIn('private', str(counts))
+
+    def test_today_snapshot_shares_120_across_ai_stages_and_stops_at_121(self):
+        from benefit_monitor.cli import run
+        snapshot = dict(schema_version=1, collected_at=NOW.isoformat(), incoming=[self.art.data()],
+                        district_coverage=[], successful_sources=list(self.sources), failures=[], handoffs=[])
+
+        def verify(*args, **kwargs):
+            for _ in range(99):
+                cost_policy.budget.consume()
+            return dict(changed_ids=[], failures=[])
+
+        def research(*args, **kwargs):
+            self.assertEqual(cost_policy.budget.used, 99)
+            for _ in range(21):
+                cost_policy.budget.consume()
+            with self.assertRaises(RuntimeError):
+                cost_policy.budget.consume()
+            return dict(changed_ids=[], failures=[], rows=[])
+
+        with patch.object(ai_verify, 'run', side_effect=verify), \
+                patch.object(ai_review, 'review_candidates', side_effect=research):
+            report = run(self.root, online=True, ai_review=True, snapshot=snapshot, now=NOW)
+        save(self.root/'cache/ai_daily/latest.json', dict(day=NOW.date().isoformat(), collection=report))
+        usage = exhibition_review.pending_counts(self.root)['http']
+        self.assertEqual((usage['request_limit'], usage['public_http_requests']), (120, 120))
+        self.assertEqual((usage['verify'], usage['research']), (99, 21))
+
+    def test_only_current_snapshot_ai_can_raise_budget(self):
+        from benefit_monitor.cli import run
+        snapshot = dict(schema_version=1, incoming=[], district_coverage=[], successful_sources=[],
+                        failures=[], handoffs=[])
+        for stamp in (NOW - timedelta(days=1), NOW + timedelta(seconds=1), None):
+            report = run(self.root, online=True, ai_review=True, now=NOW,
+                         snapshot=dict(snapshot, collected_at=stamp.isoformat() if stamp else None))
+            self.assertEqual(report['cost_policy']['request_limit'], 100)
+        report = run(self.root, online=True, now=NOW, snapshot=dict(snapshot, collected_at=NOW.isoformat()))
+        self.assertEqual(report['cost_policy']['request_limit'], 60)
+        with self.assertRaises(ValueError):
+            cost_policy.reset(120)

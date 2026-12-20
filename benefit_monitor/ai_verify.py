@@ -21,7 +21,7 @@ import re
 from . import cost_policy
 from .ai_review import invoke, TRIAL_RUNS
 from .models import Benefit
-from .exhibition_review import SOURCES as EXHIBITIONS
+from .exhibition_review import SOURCES as EXHIBITIONS, fetch_detail
 from .official_reader import OfficialReader, project_path
 from .store import load, save, lock
 from . import verify_contract as vc
@@ -119,7 +119,8 @@ def run(root, approved, candidates, state, sources, now, max_items=0, execute=Fa
             try:
                 doc = reader.read({'source': data['source'], 'url': data['url'], 'title': data.get('title', '')})
             except Exception as error:
-                out['failures'].append({'item_id': iid, 'code': 'official_fetch_failed', 'error_type': type(error).__name__})
+                out['failures'].append({'item_id': iid, 'code': 'official_fetch_failed', 'error_type': type(error).__name__,
+                                        'fetch_detail': fetch_detail(error)})
                 if cost_policy.budget.used >= cost_policy.budget.limit:
                     break  # This run's public HTTP budget is spent; the rest waits for tomorrow.
                 continue

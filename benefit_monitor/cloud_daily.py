@@ -13,9 +13,10 @@ from .age_state import AgeState,runtime_headroom
 from .ai_daily import daily
 from .briefing import SEOUL
 from .claude_trial import API_VERSION, ClaudeClient, configured_key, network_open
+from .cost_policy import AI_SNAPSHOT_HTTP_LIMIT, GENERAL_HTTP_LIMIT
 from .cloud_state import CloudSession,GitHubStateStore,REPOSITORY,BUDGET,snapshot_digest
 from . import auto_release,runtime_retention
-from . import collection_snapshot,exhibition_review,pipeline_timing
+from . import collection_snapshot,exhibition_review,pipeline_timing,subscription_pick
 from .mirror import AI_BASE,run as mirror,restore as restore_mirror,restore_ai,save_ai,lease as public_file_lease
 from .public_snapshot import validate
 from .wire_format import research_wire_schema
@@ -410,7 +411,10 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         data['check']={'snapshot_sha256':snapshot_digest(data),'ref':os.environ.get('GITHUB_REF',''),
                        'code_sha':os.environ.get('GITHUB_SHA',''),'run_id':os.environ.get('GITHUB_RUN_ID','')}
         session._commit(data)  # Confirms contents:write without day or provider admission.
-        return dict(summary,status='check_passed',exhibitions=exhibition_review.pending_counts(root),limit_revision_applied=revised,expires_at=data['expires_at'],
+        return dict(summary,status='check_passed',exhibitions=exhibition_review.pending_counts(root),
+                    http_limits={'ai_snapshot':AI_SNAPSHOT_HTTP_LIMIT,'general':GENERAL_HTTP_LIMIT},
+                    subscription_number=subscription_pick.number_diagnostics(root),
+                    limit_revision_applied=revised,expires_at=data['expires_at'],
                     cap_kind=data['budget'].get('cap_kind'),
                     month_exposure_microdollars=TrialBudget.month_exposure(data['budget'],now))
     if not session.control['active']:return {'status':'handoff_required'}

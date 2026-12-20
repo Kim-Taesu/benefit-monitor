@@ -126,10 +126,26 @@ def _names_other(text, own, others):
     return any(not any(a <= i and j <= b for a, b in mine) for i, j in _spans(text, others))
 
 
-def _scan(text, allowed, vocab, names):
+def _number_kind(text):
+    # Diagnostics only. Never treat an abbreviated name or rank as an allowed fact.
+    for kind, pattern in (
+        ('short_rank', r'[12]\s*[·,/ㆍ~]\s*[12]순위'),
+        ('block', r'[A-Za-z]\d+BL|\d+블록'),
+        ('round', r'\d+\s*(?:회|차)'),
+        ('date', r'\d+\s*(?:월|일|[./-]\d)'),
+        ('units', r'\d+\s*(?:세대|가구|곳|개|호|㎡|평)'),
+        ('amount', r'퍼센트|[천만억]\s*원|\d+\s*[%원]'),
+    ):
+        if re.search(pattern, text, re.IGNORECASE):
+            return kind
+    return 'other'
+
+
+def _scan(text, allowed, vocab, names, diagnostics=None, location='line'):
     """Error codes for one text: names are the picked names to remove first, allowed the facts it may use."""
     errors = []
     text = _strip(text, names)
+    without_names = text
     for word in vocab:
         if word in text:
             if word not in allowed:
@@ -137,6 +153,8 @@ def _scan(text, allowed, vocab, names):
             text = text.replace(word, ' ')
     if DIGITS.search(text):
         errors.append('number')
+        if diagnostics is not None:
+            diagnostics.add(location + ':' + _number_kind(without_names))
     if RELATIVE.search(text):
         errors.append('relative')
     if CLAIMS.search(text):
@@ -144,7 +162,7 @@ def _scan(text, allowed, vocab, names):
     return errors
 
 
-def _check(summary, picks, host):
+def _check(summary, picks, host, diagnostics=None):
     """Error codes for picks (and the summary when not None); picks must already have the right shape."""
     errors = []
     rows = host['candidates']
@@ -172,7 +190,7 @@ def _check(summary, picks, host):
             own = names[p['id']]
             if _names_other(p['line'], own, every_name - own):
                 errors.append('line_item')
-            errors += _scan(p['line'], facts[p['id']], vocab, own)
+            errors += _scan(p['line'], facts[p['id']], vocab, own, diagnostics)
     if summary is not None:
         chosen = [i for i in dict.fromkeys(ids) if i in by_id]
         chosen_names = set().union(*(names[i] for i in chosen))
@@ -182,7 +200,7 @@ def _check(summary, picks, host):
         # a clause naming none may use any picked complex's facts.
         for clause in re.split(r'[.!?,]', summary):
             named = [i for i in chosen if any(n in clause for n in names[i])] or chosen
-            errors += _scan(clause, set().union(*(facts[i] for i in named)), vocab, chosen_names)
+            errors += _scan(clause, set().union(*(facts[i] for i in named)), vocab, chosen_names, diagnostics, 'summary')
     return list(dict.fromkeys(errors))
 
 
@@ -194,6 +212,26 @@ def review(draft, host):
                        and isinstance(p['line'], str) for p in draft['picks']):
         return ['draft_shape']
     return _check(draft['summary'], draft['picks'], host)
+
+
+def number_diagnostics(root, row=None):
+    """이미 저장된 청약 초안의 거절 위치와 유형만 반환한다. 원문과 수치는 출력하지 않는다."""
+    try:
+        if row is None:
+            row = load(project_path(root, 'cache/ai_daily/latest.json'), {}).get('subscription') or {}
+        if 'number' not in row.get('errors', []):
+            return []
+        run_id = row['model']['run_id']
+        if not re.fullmatch('[0-9a-f]{64}', run_id):
+            return ['unavailable']
+        folder = f'.tools/claude-trial/live/runs/{run_id}/'
+        host = load(project_path(root, folder + 'input.json'), None)
+        draft = load(project_path(root, folder + 'normalized-output.json'), None)
+        details = set()
+        _check(draft['summary'], draft['picks'], host, details)
+        return sorted(details) or ['unavailable']
+    except (AttributeError, KeyError, TypeError, ValueError, OSError):
+        return ['unavailable']
 
 
 def rule_pick(host, now):
@@ -266,4 +304,7 @@ def refresh(root, now, execute=False):
             pick = previous  # Publication re-checks it against the live bundle.
         pick = pick or rule_pick(_input(rows, now), now)
         save(out, pick)
-        return {'status': 'completed', 'source': pick['source'], 'model': model, 'errors': errors}
+        result = {'status': 'completed', 'source': pick['source'], 'model': model, 'errors': errors}
+        if 'number' in errors:
+            result['detail'] = number_diagnostics(root, result)
+        return result

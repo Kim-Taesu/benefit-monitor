@@ -3,7 +3,10 @@ from collections import Counter
 from datetime import date
 import os
 import re
+from ssl import SSLError
+from urllib.error import HTTPError, URLError
 
+from .cost_policy import AI_SNAPSHOT_HTTP_LIMIT
 from .models import Benefit
 from .official_reader import project_path
 from .store import load
@@ -21,6 +24,47 @@ insufficient_evidence no_new_evidence invalid_document invalid_model_output mode
 """.split())
 
 
+FETCH_REASONS = {
+    'robots denies URL': 'robots_denied', 'source failure cooldown': 'cooldown',
+    'crawl-delay requires deferred fetch': 'crawl_delay', 'response exceeds 2 MiB': 'body_too_large',
+    'insufficient official body': 'short_body', 'unsupported body content type': 'content_type',
+    'unapproved official URL': 'unapproved_url',
+    'Public HTTP request budget exhausted; stop until next run': 'request_budget',
+}
+ERROR_TYPES = {'TimeoutError': 'timeout', 'SSLError': 'tls', 'SSLCertVerificationError': 'tls',
+               'UnicodeDecodeError': 'encoding', 'HTTPError': 'http_error', 'URLError': 'network',
+               'ConnectionResetError': 'network', 'ValueError': 'value_error', 'RuntimeError': 'runtime_error'}
+FETCH_CODES = set(FETCH_REASONS.values()) | set(ERROR_TYPES.values()) | {
+    'http_403', 'http_404', 'http_429', 'http_5xx', 'other'}
+
+
+def fetch_detail(error):
+    """예외 본문과 URL을 남기지 않고 원문 요청 실패를 구분한다."""
+    if isinstance(error, HTTPError):
+        if error.code in (403, 404, 429):
+            return f'http_{error.code}'
+        return 'http_5xx' if isinstance(error.code, int) and 500 <= error.code < 600 else 'http_error'
+    cause = error.reason if isinstance(error, URLError) else error
+    if isinstance(cause, TimeoutError):
+        return 'timeout'
+    if isinstance(cause, SSLError):
+        return 'tls'
+    if isinstance(error, (ValueError, RuntimeError)) and len(error.args) == 1 and isinstance(error.args[0], str):
+        return FETCH_REASONS.get(error.args[0], ERROR_TYPES.get(type(error).__name__, 'other'))
+    return ERROR_TYPES.get(type(error).__name__, 'other')
+
+
+def failure_label(row):
+    label = code(row['code'])
+    if label in ('official_fetch_failed', 'investigation_reread_failed'):
+        detail = row.get('fetch_detail')
+        if not isinstance(detail, str) or detail not in FETCH_CODES:
+            detail = ERROR_TYPES.get(row.get('error_type'))
+        if detail:
+            return f'{label} · {detail}'
+    return label
+
+
 def code(value):
     # 모델 응답, 오류 본문, URL 등 자유 문자열을 실행 요약으로 전달하지 않는다.
     return value if isinstance(value, str) and value in CODES else '미확인'
@@ -28,7 +72,7 @@ def code(value):
 
 def research_status(cid, review, rows, failures, state):
     if cid in failures:
-        return code(failures[cid])
+        return failure_label(failures[cid])
     if cid not in rows:
         if 'exhibition_order' not in review:
             return '조사 순번 기록 없음'
@@ -67,17 +111,17 @@ def _outcomes(root, report, stamp):
     state = read('cache/ai_review/state.json').get('items', {})
     verified = read('cache/ai_verify/state.json').get('items', {})
     verification_run = report.get('ai_verify', {})
-    verify_failures = {r['item_id']: r['code'] for r in verification_run.get('failures', [])}
+    verify_failures = {r['item_id']: r for r in verification_run.get('failures', [])}
     verify_wait = verification_run.get('exhibition_wait', {})
     rows = {r['candidate_id']: r['status'] for r in review.get('rows', [])}
-    failures = {r['candidate_id']: r['code'] for r in review.get('failures', [])
+    failures = {r['candidate_id']: r for r in review.get('failures', [])
                 if r['code'] in ('official_fetch_failed', 'investigation_reread_failed')}
 
     def outcome(cid):
         check = verified.get(cid, {})
         verification = '이번 실행 기록 없음'
         if cid in verify_failures:
-            verification = code(verify_failures[cid])
+            verification = failure_label(verify_failures[cid])
         elif cid in verify_wait:
             verification = code(verify_wait[cid])
         elif check.get('last_checked_at') == stamp:
@@ -158,6 +202,11 @@ def pending_counts(root):
                 verification[check] += 1
                 research[result] += 1
             counts[source] = dict(pending=len(ids), verify=dict(verification), research=dict(research))
-        return dict(status='ok', day=day, sources=counts)
+        result = dict(status='ok', day=day, sources=counts)
+        usage = report.get('cost_policy', {})
+        stages = ('before_verify', 'verify', 'discovery', 'research', 'after_research')
+        result['http'] = {k: usage[k] for k in ('request_limit', 'public_http_requests', *stages)
+                          if type(usage.get(k)) is int and 0 <= usage[k] <= AI_SNAPSHOT_HTTP_LIMIT}
+        return result
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return {'status': 'unavailable'}

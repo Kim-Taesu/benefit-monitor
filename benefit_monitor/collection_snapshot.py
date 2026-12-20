@@ -36,7 +36,14 @@ def capture(root, now, incoming, district_coverage, successful_sources, failures
 def parse_today(raw, now):
     """The snapshot dict when it is well formed and collected earlier today (KST), else None."""
     try:
-        data = json.loads(raw)
+        return current_snapshot(json.loads(raw), now)
+    except (ValueError, TypeError):
+        return None
+
+
+def current_snapshot(data, now):
+    """Validate an already decoded snapshot using the same KST day and shape checks."""
+    try:
         collected = datetime.fromisoformat(data['collected_at'])
         if data.get('schema_version') != 1 or collected.tzinfo is None:
             return None

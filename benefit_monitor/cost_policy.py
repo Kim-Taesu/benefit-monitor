@@ -1,10 +1,14 @@
 """No paid integrations. Bound anonymous public HTTP traffic."""
 from threading import Lock
 
+GENERAL_HTTP_LIMIT = 100
+AI_SNAPSHOT_HTTP_LIMIT = 120
+
+
 class RequestBudget:
     def __init__(self, limit=60):
-        if type(limit) is not int or not 1 <= limit <= 100:
-            raise ValueError("Request budget must be 1..100")
+        if type(limit) is not int or not 1 <= limit <= GENERAL_HTTP_LIMIT:
+            raise ValueError(f"Request budget must be 1..{GENERAL_HTTP_LIMIT}")
         self.limit, self.used, self.lock = limit, 0, Lock()
     def consume(self):
         with self.lock:

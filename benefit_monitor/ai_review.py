@@ -14,7 +14,7 @@ from . import auto_release
 from .collectors.body import stable_text
 from .cross_sources import allowed_domains, navigation_page, related_urls
 from .models import Benefit
-from .exhibition_review import SOURCES as EXHIBITIONS
+from .exhibition_review import SOURCES as EXHIBITIONS, fetch_detail
 from .official_reader import OfficialReader, project_path
 from .validation import official
 from .store import load,save,lock
@@ -347,7 +347,7 @@ def review_candidates(root,candidates,now,max_candidates=2,execute=False,investi
             state['items'].setdefault(cid,{})['last_checked_at']=now.isoformat()
             try:doc=reader.read(candidate)
             except Exception as error:
-                result['failures'].append({'candidate_id':cid,'code':'official_fetch_failed','error_type':type(error).__name__})
+                result['failures'].append({'candidate_id':cid,'code':'official_fetch_failed','error_type':type(error).__name__,'fetch_detail':fetch_detail(error)})
                 if _gone(error):_withdraw_if_changed(root,cid,None,now)
                 continue
             _withdraw_if_changed(root,cid,doc['body_hash'],now)
@@ -364,8 +364,9 @@ def review_candidates(root,candidates,now,max_candidates=2,execute=False,investi
                         source=next((sid for sid,s in reader.sources.items() if s.get('ai_review') is not False and official(url,s['domains'])),None)
                         if source is None:raise ValueError('unapproved stored investigation URL')
                         docs.append(reader.read({'source':source,'url':url,'title':''}))
-                except Exception:
-                    result['failures'].append({'candidate_id':cid,'code':'investigation_reread_failed'})
+                except Exception as error:
+                    result['failures'].append({'candidate_id':cid,'code':'investigation_reread_failed',
+                                               'fetch_detail':fetch_detail(error)})
                     continue
                 suffix='\n'+investigation.fingerprint()
             else:

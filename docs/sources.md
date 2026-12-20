@@ -64,6 +64,16 @@ python3 -m benefit_monitor.source_registry probe museum
 
 검증 상태 파일(`cache/ai_verify/state.json`)은 기존 암호화 백업에 포함한다. 이전 백업에 파일이 없으면 이전 검증 이력을 추정하지 않는다. 검증 기록이 없는 후보도 조사 결과가 있을 수 있다. 후보 분류 후 공개 항목으로 바뀌면 분류 이력을 공개 검증 이력으로 쓰지 않는다.
 
+### 전시 조사 지연과 HTTP 한도
+
+`exhibitions.http`의 `public_http_requests`는 실행 전체 사용량이고 `request_limit`은 상한이다. 단계별 수치는 검증 전 수집·재확인(`before_verify`), 검증(`verify`), 발굴 등 조사 준비(`discovery`), 조사(`research`), 이후 재확인(`after_research`) 순서로 집계한다. 이전 보고서에 없는 수치는 생략한다. `http_limit`은 조사 차례가 오기 전에 요청 한도를 소진한 경우다. `request_budget`은 읽는 도중 실행 전체 또는 개별 후보의 요청 한도에 닿은 경우다.
+
+`official_fetch_failed`와 `investigation_reread_failed`에는 확인 가능한 경우에만 실패 유형을 붙인다. `timeout`, `tls`, `http_429`, `robots_denied`, `cooldown`, `content_type` 등을 구분한다. 과거 보고서의 `HTTPError`만으로는 상태 코드를 알 수 없다. 상세 주소나 오류 본문은 내보내지 않는다.
+
+2026-12-21 운영 AI 실행에서 두 차례 모두 전시 10건이 HTTP 한도 때문에 조사 순번에 도달하지 못했다. 같은 날 로컬에서 두 기관의 상세 11건을 읽는 데 robots 확인을 포함해 13회가 들었다. 2026-12-21 승인에 따라 당일 수집 스냅샷을 재사용하는 AI 실행에만 총 120회를 허용한다. 추가 20회는 실행 전체가 공유하므로 전시 전용으로 예약되지 않는다. 일반 실행은 최대 100회, 일반 수집 기본값은 95회다. `check_only` 결과의 `http_limits`는 배포된 설정이고 `exhibitions.http`는 마지막 실행의 실제 기록이다.
+
+청약의 `number` 거절은 `picks.subscription.detail`에서 요약(`summary`)과 개별 줄(`line`)을 구분한다. `check_only`에서는 저장된 최근 실행의 `subscription_number`로 확인한다. 유형은 순위 약칭, 블록, 회차, 날짜, 수량·면적, 금액 등의 패턴으로 분류한다. `unavailable`은 거절 기록은 있으나 초안을 재검사하지 못한 경우다. 이 분류는 자동 승인이나 문장 교정에 사용하지 않는다.
+
 ## 일일 출처 상태 검사
 
 `Source health` workflow는 공개 브리핑 수집이 끝날 때마다 실행됩니다(`workflow_run`, push 실행은 제외). `briefing-data` 브랜치의 `briefing.json`에서 출처별 상태를 읽고, 출처 정의의 `monitoring.expect`와 비교합니다. 수동 실행도 됩니다.

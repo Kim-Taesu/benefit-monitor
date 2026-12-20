@@ -248,5 +248,35 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual((result['status'], calls, pick['source']), ('completed', [], 'rule'))
 
 
+class NumberDiagnosticsTests(unittest.TestCase):
+    def test_replay_only_exposes_number_category_and_location(self):
+        base = Path(sp.__file__).resolve().parents[1]/'.tools/verification-tmp'
+        base.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=base) as tmp:
+            root = Path(tmp)
+            rid = 'b'*64
+            folder = root/'.tools/claude-trial/live/runs'/rid
+            row = dict(model={'run_id': rid}, errors=['number'])
+            save(root/'cache/ai_daily/latest.json', {'subscription': row})
+            self.assertEqual(sp.number_diagnostics(root), ['unavailable'])
+            save(folder/'input.json', HOST)
+            for line, expected in [('A31BL 특별공급', 'block'), ('1·2순위', 'short_rank'),
+                                   ('15차', 'round'), ('12월 접수', 'date'), ('전용 84㎡', 'units')]:
+                bad = one(BU, line)
+                bad['summary'] += ' 총 113세대예요.'
+                save(folder/'normalized-output.json', bad)
+                self.assertIn('number', sp.review(bad, HOST))
+                self.assertEqual(sp.number_diagnostics(root), ['line:'+expected, 'summary:units'])
+            self.assertEqual(sp.number_diagnostics(root, dict(model={'run_id': '../private'}, errors=['number'])),
+                             ['unavailable'])
+
+    def test_full_rank_and_full_name_remain_valid_but_fragments_do_not(self):
+        host = deepcopy(HOST)
+        next(c for c in host['candidates'] if c['id'] == BU)['name'] = '가람마을 A31BL'
+        self.assertEqual(sp.review(one(BU, '가람마을 A31BL 1순위·2순위'), host), [])
+        for line in ('A31BL 특별공급', '1·2순위', '2회차', '3곳'):
+            self.assertIn('number', sp.review(one(BU, line), host))
+
+
 if __name__ == '__main__':
     unittest.main()

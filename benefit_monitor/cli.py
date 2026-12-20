@@ -32,6 +32,10 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
     config = load(root/"sources.yaml", None)
     cost_policy.require_free(config)
     cost_policy.reset(config.get("max_http_requests", 60))
+    # One shared counter, including the published-item reread. Only today's reused collection
+    # qualifies for the additional AI requests. A fresh listing run keeps its configured limit.
+    if ai_review and collection_snapshot.current_snapshot(snapshot, now) is not None:
+        cost_policy.budget.limit = cost_policy.AI_SNAPSHOT_HTTP_LIMIT
     sources = {s["id"]: s for s in config["sources"]}
     if len(sources) != len(config["sources"]):
         raise ValueError("Duplicate source")
@@ -162,9 +166,11 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
             # Quality check of collected data first (public items, then review candidates), so a
             # code-confirmed contradiction already withholds the item in this run's observe().
             from .ai_verify import run as verify
-            cost_policy.budget.limit=100
+            cost_policy.budget.limit = max(cost_policy.budget.limit, cost_policy.GENERAL_HTTP_LIMIT)
+            before_verify = cost_policy.budget.used
             verify_result = verify(root, [i for i in explicit_items if i.verified_at], incoming, operational_state, sources, now,
                                    max_items=ai_max_verify, execute=ai_execute)
+            after_verify = cost_policy.budget.used
             for cid in verify_result['changed_ids']:
                 operational_state.setdefault('items',{}).setdefault(cid,{}).update(
                     hold_at=now.isoformat(),hold_reason='body_changed')
@@ -172,8 +178,6 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         ai_result = None
         if ai_review:
             from .ai_review import research_pool, review_candidates, stored_candidates
-            # Collection ran under the configured limit; research gets the rest up to the project max of 100.
-            cost_policy.budget.limit=100
             discovery = None
             if ai_discover and online:
                 # Approved 2026-11-25: once a day, web search leads for events no listing showed. They join
@@ -190,8 +194,10 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
             # Approved 2026-11-14: held drafts the gate would now publish and withdrawn auto-published
             # records are settled even after the listing dropped them (same filters as above).
             ai_candidates += [c for c in stored_candidates(root, now, listed) if c['source'] in sources and researchable(c)]
+            before_research = cost_policy.budget.used
             ai_result = review_candidates(root, ai_candidates, now,
                                           max_candidates=ai_max_candidates, execute=ai_execute,**({'investigate':True} if ai_investigate else {}))
+            after_research = cost_policy.budget.used
             for cid in ai_result['changed_ids']:
                 operational_state.setdefault('items',{}).setdefault(cid,{}).update(
                     hold_at=now.isoformat(),hold_reason='body_changed')
@@ -241,6 +247,11 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         report["collection"] = dict(online=online, successful_sources=successful_sources,
                                   successful_districts=sum(d["status"] == "checked" and d.get("mode") == "live" for d in district_coverage))
         report["cost_policy"] = cost_policy.telemetry()
+        if ai_review:
+            report["cost_policy"].update(before_verify=before_verify, verify=after_verify-before_verify,
+                                         discovery=before_research-after_verify,
+                                         research=after_research-before_research,
+                                         after_research=cost_policy.budget.used-after_research)
         report["by_district"] = {}
         for key, entries in report.items():
             if key in ("new", "changed", "upcoming", "expiring", "still_valid", "needs_recheck", "expired", "excluded"):
