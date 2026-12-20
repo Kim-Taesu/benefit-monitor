@@ -1,4 +1,6 @@
-"""전시 후보별 처리 결과를 Actions 실행 요약에만 기록한다."""
+"""전시별 결과는 Actions 요약에만, 기관별 집계는 실행 로그에도 남긴다."""
+from collections import Counter
+from datetime import date
 import os
 import re
 
@@ -28,7 +30,9 @@ def research_status(cid, review, rows, failures, state):
     if cid in failures:
         return code(failures[cid])
     if cid not in rows:
-        if cid not in review.get('exhibition_order', {}):
+        if 'exhibition_order' not in review:
+            return '조사 순번 기록 없음'
+        if cid not in review['exhibition_order']:
             return '조사 대상 아님'
         if review.get('credit_exhausted'):
             return 'credit_exhausted'
@@ -42,7 +46,7 @@ def research_status(cid, review, rows, failures, state):
     investigation = row.get('investigation_status')
     if investigation and investigation not in ('sufficient_evidence', status):
         parts.append(code(investigation))
-    if investigation == 'insufficient_evidence':
+    if investigation and investigation != 'sufficient_evidence':
         labels = [label for key, label in MISSING.items() if key in row.get('missing_fields', [])]
         if labels:
             parts.append('미확인(' + ', '.join(labels) + ')')
@@ -53,6 +57,36 @@ def research_status(cid, review, rows, failures, state):
         if reason != 'investigation_' + str(investigation):
             parts.append(code(reason))
     return ' · '.join(parts)
+
+
+def _outcomes(root, report, stamp):
+    def read(path):
+        return load(project_path(root, path), {})
+
+    review = report.get('ai_review', {})
+    state = read('cache/ai_review/state.json').get('items', {})
+    verified = read('cache/ai_verify/state.json').get('items', {})
+    verification_run = report.get('ai_verify', {})
+    verify_failures = {r['item_id']: r['code'] for r in verification_run.get('failures', [])}
+    verify_wait = verification_run.get('exhibition_wait', {})
+    rows = {r['candidate_id']: r['status'] for r in review.get('rows', [])}
+    failures = {r['candidate_id']: r['code'] for r in review.get('failures', [])
+                if r['code'] in ('official_fetch_failed', 'investigation_reread_failed')}
+
+    def outcome(cid):
+        check = verified.get(cid, {})
+        verification = '이번 실행 기록 없음'
+        if cid in verify_failures:
+            verification = code(verify_failures[cid])
+        elif cid in verify_wait:
+            verification = code(verify_wait[cid])
+        elif check.get('last_checked_at') == stamp:
+            decision = check.get('decision') or {}
+            verification = code(decision['reason']) if decision.get('reason') else '판정 없음'
+        status = research_status(cid, review, rows, failures, state)
+        return verification, status
+
+    return outcome
 
 
 def summary(root, report, now):
@@ -71,30 +105,14 @@ def summary(root, report, now):
                   and (cid in queue or cid in order or record.get('last_seen_at') == stamp)]
     if not candidates:
         return ''
-    state = read('cache/ai_review/state.json').get('items', {})
-    verified = read('cache/ai_verify/state.json').get('items', {})
-    verification_run = report.get('ai_verify', {})
-    verify_failures = {r['item_id']: r['code'] for r in verification_run.get('failures', [])}
-    verify_wait = verification_run.get('exhibition_wait', {})
-    rows = {r['candidate_id']: r['status'] for r in review.get('rows', [])}
-    failures = {r['candidate_id']: r['code'] for r in review.get('failures', [])
-                if r['code'] in ('official_fetch_failed', 'investigation_reread_failed')}
+    outcome = _outcomes(root, report, stamp)
     collected = report.get('collection', {}).get('successful_sources', [])
     lines = ['## 전시 후보 처리 결과', '', '조사 순번은 전체 조사 후보 기준입니다. 공개본은 배포 전 생성한 자료입니다.', '',
              '| 기관 | 후보 ID | 검증 | 조사 순번 | 조사 결과와 보류 사유 | 공개본 |', '|---|---|---|---:|---|---|']
     for cid in sorted(candidates, key=lambda k: (order.get(k, float('inf')), k)):
         record = records[cid]
         source = record['source']
-        check = verified.get(cid, {})
-        verification = '이번 실행 기록 없음'
-        if cid in verify_failures:
-            verification = code(verify_failures[cid])
-        elif cid in verify_wait:
-            verification = code(verify_wait[cid])
-        elif check.get('last_checked_at') == stamp:
-            decision = check.get('decision') or {}
-            verification = code(decision['reason']) if decision.get('reason') else '판정 없음'
-        status = research_status(cid, review, rows, failures, state)
+        verification, status = outcome(cid)
         if cid not in order:
             if record.get('ai_dismissed'):
                 status = '제외 · ' + code(record['ai_dismissed'].get('reason'))
@@ -118,3 +136,28 @@ def append_summary(root, report, now):
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         # 보고 실패로 이미 수행한 조사 결과의 저장이나 공개를 막지 않는다.
         print('전시 후보 실행 요약 작성 실패')
+
+
+def pending_counts(root):
+    """저장된 마지막 실행의 대기 전시만 집계한다. 로그에는 고정 분류와 건수만 남긴다."""
+    try:
+        latest = load(project_path(root, 'cache/ai_daily/latest.json'), None)
+        if not latest:
+            return {'status': 'unavailable'}
+        day = date.fromisoformat(latest['day']).isoformat()
+        report = latest['collection']
+        if not report.get('ai_review') or not report.get('ai_verify'):
+            return {'status': 'unavailable'}
+        outcome = _outcomes(root, report, report['verified_at'])
+        counts = {}
+        for source in SOURCES:
+            ids = {r['id'] for r in report['review_queue'] if r['source'] == source}
+            verification, research = Counter(), Counter()
+            for cid in ids:
+                check, result = outcome(cid)
+                verification[check] += 1
+                research[result] += 1
+            counts[source] = dict(pending=len(ids), verify=dict(verification), research=dict(research))
+        return dict(status='ok', day=day, sources=counts)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {'status': 'unavailable'}

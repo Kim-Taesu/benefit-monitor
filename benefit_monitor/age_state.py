@@ -33,7 +33,8 @@ FOLDERS=('.tools/claude-trial/live/','.tools/ai-inputs/','.tools/ai-topic-inputs
 # Packed elsewhere (2026-11-27): the Claude response cache lives in half-month files (response_archive).
 # Restore still accepts old archives that carry it.
 EXCLUDED=('.tools/claude-trial/live/responses/',)
-FILES={'report.json','cache/operational_state.json','cache/verified_items.json',
+# Carry verification rotation across runners without archiving findings or locks.
+FILES={'cache/ai_verify/state.json','report.json','cache/operational_state.json','cache/verified_items.json',
        'cache/district_candidates.json','cache/district_more_pages.json','cache/collection_log.json'}
 
 

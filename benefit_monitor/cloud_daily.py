@@ -15,7 +15,7 @@ from .briefing import SEOUL
 from .claude_trial import API_VERSION, ClaudeClient, configured_key, network_open
 from .cloud_state import CloudSession,GitHubStateStore,REPOSITORY,BUDGET,snapshot_digest
 from . import auto_release,runtime_retention
-from . import collection_snapshot,pipeline_timing
+from . import collection_snapshot,exhibition_review,pipeline_timing
 from .mirror import AI_BASE,run as mirror,restore as restore_mirror,restore_ai,save_ai,lease as public_file_lease
 from .public_snapshot import validate
 from .wire_format import research_wire_schema
@@ -410,7 +410,7 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         data['check']={'snapshot_sha256':snapshot_digest(data),'ref':os.environ.get('GITHUB_REF',''),
                        'code_sha':os.environ.get('GITHUB_SHA',''),'run_id':os.environ.get('GITHUB_RUN_ID','')}
         session._commit(data)  # Confirms contents:write without day or provider admission.
-        return dict(summary,status='check_passed',limit_revision_applied=revised,expires_at=data['expires_at'],
+        return dict(summary,status='check_passed',exhibitions=exhibition_review.pending_counts(root),limit_revision_applied=revised,expires_at=data['expires_at'],
                     cap_kind=data['budget'].get('cap_kind'),
                     month_exposure_microdollars=TrialBudget.month_exposure(data['budget'],now))
     if not session.control['active']:return {'status':'handoff_required'}
@@ -448,8 +448,7 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         snapshot=collection_snapshot.restore(store,now)
         result=daily(root,now=now,online=True,allow_spend=True,publish=True,snapshot=snapshot)
         if result['status'] not in ('completed','credit_exhausted'):raise ValueError('inner daily did not complete')
-        from .exhibition_review import append_summary
-        append_summary(root, result.get('collection') or {}, now)
+        exhibition_review.append_summary(root, result.get('collection') or {}, now)
         session.save_runtime()
         if result['status']=='credit_exhausted':
             # Results already received stay; the day is failed, the trial is not halted, tomorrow runs normally.
@@ -477,7 +476,7 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         return {'status':status,'delivery':delivery,'new_requests':len(new),'provider_failures':failures,
                 'halted':after['halted'],'retried_day':retried,'picks':pick_report(result),
                 'tab_checks':result.get('tab_checks') if isinstance(result.get('tab_checks'),dict) else None,'measurement':{k:v for k,v in measurement.items() if k!='request_ids'},
-                **review}
+                'exhibitions':exhibition_review.pending_counts(root),**review}
     except Exception:
         # Preserve results if possible; unresolved remote reservations still block restarts.
         try:session.save_runtime();session.finish(day,'failed')

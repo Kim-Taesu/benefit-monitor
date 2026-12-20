@@ -60,6 +60,10 @@ python3 -m benefit_monitor.source_registry probe museum
 
 기존 검증 대상과 철회·재판정 후보의 순서를 유지한다. 아직 조사하지 않은 후보 중에서는 발굴 검색 후보, 두 기관 전시, 그 밖의 후보 순으로 처리한다. 유료 여부는 순서에 영향을 주지 않는다.
 
+일일 AI 실행과 `check_only` 결과의 `exhibitions`에서 마지막 저장일(`day`)과 기관별 검토 대기 건수(`pending`), 검증(`verify`)·조사(`research`) 결과별 건수를 확인할 수 있다. 두 단계는 같은 대기 후보를 각각 집계하므로 합산하지 않는다. `check_only`는 저장된 보고서를 사용하며 유료 생성 요청을 보내지 않는다. `unavailable`은 보고서가 없거나 읽지 못한 상태다. 후보 ID와 순번은 기존 실행 요약에서만 확인한다.
+
+검증 상태 파일(`cache/ai_verify/state.json`)은 기존 암호화 백업에 포함한다. 이전 백업에 파일이 없으면 이전 검증 이력을 추정하지 않는다. 검증 기록이 없는 후보도 조사 결과가 있을 수 있다. 후보 분류 후 공개 항목으로 바뀌면 분류 이력을 공개 검증 이력으로 쓰지 않는다.
+
 ## 일일 출처 상태 검사
 
 `Source health` workflow는 공개 브리핑 수집이 끝날 때마다 실행됩니다(`workflow_run`, push 실행은 제외). `briefing-data` 브랜치의 `briefing.json`에서 출처별 상태를 읽고, 출처 정의의 `monitoring.expect`와 비교합니다. 수동 실행도 됩니다.

@@ -20,7 +20,9 @@ def candidate(source, number, summary='일반 안내'):
 
 class ExhibitionReviewTests(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1])
+        base = Path(__file__).resolve().parents[1]/'.tools/verification-tmp'
+        base.mkdir(parents=True, exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=base)
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.sources = {key: {'domains': ['www.example.org'], 'id': key}
@@ -135,3 +137,60 @@ class ExhibitionReviewTests(unittest.TestCase):
         text = exhibition_review.research_status(self.art.id, {}, {self.art.id: status}, {},
                                                   {self.art.id: {'investigation_status': status}})
         self.assertEqual(text, status)
+
+    def test_restored_triage_rotates_to_next_candidate_but_never_delays_new_audit(self):
+        from benefit_monitor.age_state import pack_runtime, restore_runtime
+        doc = dict(body_hash='a'*64, body='합성 문서', links=[])
+        decision = dict(action='prioritize', reason='ongoing', findings=[])
+        items = [self.art.data(), self.museum.data()]
+        with patch.object(ai_verify.OfficialReader, 'read', return_value=doc), \
+                patch.object(ai_verify, 'invoke', return_value=dict(status='validated_draft', run_id='x')), \
+                patch.object(ai_verify, '_result', return_value={}), \
+                patch.object(ai_verify.vc, 'decide', return_value=decision):
+            ai_verify.run(self.root, [], items, {}, self.sources, NOW, 1, execute=True)
+        save(self.root/ai_verify.FINDINGS, {'private': 'not archived'})
+        restored = self.root/'next'
+        save(restored/'sources.yaml', load(self.root/'sources.yaml', {}))
+        restore_runtime(restored, pack_runtime(self.root))
+        self.assertFalse((restored/ai_verify.FINDINGS).exists())
+        tomorrow = NOW + timedelta(days=1)
+        with patch.object(ai_verify.OfficialReader, 'read', side_effect=TimeoutError) as read:
+            ai_verify.run(restored, [], items, {}, self.sources, tomorrow, 1)
+            self.assertEqual(read.call_args.args[0]['url'], self.museum.url)
+            read.reset_mock()
+            ai_verify.run(restored, [self.art], items, {}, self.sources, tomorrow, 1)
+            self.assertEqual(read.call_args.args[0]['url'], self.art.url)
+
+    def test_saved_daily_counts_separate_reuse_and_http_limit_without_raw_details(self):
+        from benefit_monitor.age_state import pack_runtime, restore_runtime
+        queue = [dict(id=i.id, source=i.source) for i in (self.art, self.museum, self.plain)]
+        report = dict(verified_at=NOW.isoformat(), review_queue=queue,
+                      ai_verify=dict(exhibition_wait={self.museum.id: 'verify_limit'}),
+                      ai_review=dict(exhibition_order={self.art.id: 1, self.museum.id: 2},
+                                     rows=[dict(candidate_id=self.art.id, status='unchanged')],
+                                     stopped='http_limit'))
+        save(self.root/'cache/ai_daily/latest.json', dict(day=NOW.date().isoformat(), collection=report))
+        save(self.root/'cache/ai_review/state.json', {'items': {self.art.id: dict(
+            model_status='validated_draft', auto_publish={'reasons': ['cost_missing', '비공개']})}})
+        restored = self.root/'next'
+        restore_runtime(restored, pack_runtime(self.root))
+        result = exhibition_review.pending_counts(restored)
+        self.assertEqual(result['day'], '2026-12-20')
+        self.assertEqual(result['sources']['museum'], dict(pending=1, verify={'verify_limit': 1},
+                                                          research={'http_limit': 1}))
+        self.assertEqual(result['sources']['mmca']['research'],
+                         {'기존 결과 재사용 · validated_draft · cost_missing · 미확인': 1})
+        for value in (self.art.id, self.museum.id, '비공개', 'seoul'):
+            self.assertNotIn(value, str(result))
+
+    def test_missing_or_invalid_report_is_not_an_empty_queue(self):
+        self.assertEqual(exhibition_review.pending_counts(self.root), {'status': 'unavailable'})
+        save(self.root/'cache/ai_daily/latest.json', {'day': 'invalid'})
+        self.assertEqual(exhibition_review.pending_counts(self.root), {'status': 'unavailable'})
+
+    def test_stop_without_links_reports_only_known_missing_fields(self):
+        row = {'investigation_status': 'no_relevant_links',
+               'missing_fields': ['eligibility', 'application_method', '비공개']}
+        status = exhibition_review.research_status(self.art.id, {}, {self.art.id: 'validated_draft'},
+                                                    {}, {self.art.id: row})
+        self.assertEqual(status, 'validated_draft · no_relevant_links · 미확인(대상, 신청 방법)')

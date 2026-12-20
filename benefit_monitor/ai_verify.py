@@ -87,21 +87,26 @@ def run(root, approved, candidates, state, sources, now, max_items=0, execute=Fa
         vstate = load(project_path(root, STATE), {'items': {}})
         findings = load(project_path(root, FINDINGS), {})
         work = []
+        # Triage of a candidate cannot stand in for checking its published claims.
+        def previous_check(iid, purpose):
+            row = vstate['items'].get(iid, {})
+            return row if row.get('purpose') == purpose else {}
+
         for item in approved:
             if allowed(item.source) and (not item.valid_until or item.valid_until >= today):
-                if _due(vstate['items'].get(item.id, {}), AUDIT_DAYS, now):
+                if _due(previous_check(item.id, 'audit'), AUDIT_DAYS, now):
                     work.append(('audit', item.id, item.data(), claims_of(item)))
         for data in candidates:
             item = Benefit(**{k: v for k, v in data.items() if k in Benefit.__dataclass_fields__})
             if item.id in approved_ids or not allowed(item.source):
                 continue
             days = DISMISSED_DAYS if records.get(item.id, {}).get('ai_dismissed') else TRIAGE_DAYS
-            if _due(vstate['items'].get(item.id, {}), days, now):
+            if _due(previous_check(item.id, 'triage'), days, now):
                 work.append(('triage', item.id, data, []))
         # Least recently checked first; audits before triage at equal age.
         def priority(entry):
             purpose, iid, data, _ = entry
-            checked = vstate['items'].get(iid, {}).get('last_checked_at', '')
+            checked = previous_check(iid, purpose).get('last_checked_at', '')
             return (checked, purpose != 'audit', purpose == 'triage' and not checked and data['source'] not in EXHIBITIONS)
 
         work.sort(key=priority)
