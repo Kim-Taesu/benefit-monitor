@@ -3980,6 +3980,221 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-21",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002034,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001053,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001806,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.067965,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 7,
+          "failed": 0,
+          "usd": 0.016211,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000806,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001994,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 33,
+          "failed": 0,
+          "usd": 0.031827,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.123696,
+      "total_requests": 48,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 4,
+        "dropped": 0,
+        "records": 389,
+        "recorded_published": 61,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-21",
+        "unchanged": 389,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:0",
+            "field": "summary",
+            "issue": "ended_or_stale",
+            "quote": "12월 10일~31일 디지털온누리 앱에서 상품권을 사면 평시 7% 대신 10% 할인"
+          },
+          {
+            "ref": "item:8",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "2026 광화문 마켓이 12월 11일부터 2027년 1월 10일까지"
+          },
+          {
+            "ref": "item:10",
+            "field": "valid_until",
+            "issue": "date_mismatch",
+            "quote": "2026-12-27"
+          },
+          {
+            "ref": "item:9",
+            "field": "title",
+            "issue": "ended_or_stale",
+            "quote": "특명! 광화문에 숨은 비밀을 파헤쳐라…어린이 역사탐험대 모집"
+          },
+          {
+            "ref": "subscription:1",
+            "field": "steps",
+            "issue": "ended_or_stale",
+            "quote": "1순위 2026-12-21~2026-12-21 / 2순위 2026-12-22~2026-12-22"
+          },
+          {
+            "ref": "pick:benefit_pick",
+            "field": "lines",
+            "issue": "duplicate",
+            "quote": "광화문광장 일대 크리스마스 마켓, 입장료 무료"
+          },
+          {
+            "ref": "item:5",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "3개월 기준 60,000원의 수강료가 있으며 감면 대상이 있음"
+          },
+          {
+            "ref": "health:0",
+            "field": "sentence",
+            "issue": "misleading_text",
+            "quote": "예산 소진 시 조기 마감될 수 있으니 모자건강센터(02-450-1583)에 전화로 확인하세요."
+          },
+          {
+            "ref": "health:3",
+            "field": "sentence",
+            "issue": "contradiction",
+            "quote": "평일 09:00~18:00(점심 12:00~13:00 제외)에 사전예약 후 검사 전 10시간 이상 금식하고 받아보세요."
+          }
+        ],
+        "total": 10,
+        "screened": {
+          "date_only_quote": 1
+        }
+      },
+      "runtime": {
+        "packed": 6417733,
+        "files": 4226,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 2061,
+            "bytes": 15738255,
+            "packed": 2155500
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 669,
+            "bytes": 8006596,
+            "packed": 1841562
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1421,
+            "bytes": 5580013,
+            "packed": 1274787
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1597529,
+            "packed": 149989
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1184118,
+            "packed": 121133
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 44,
+            "bytes": 1258963,
+            "packed": 107897
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 373300,
+            "packed": 92942
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 616909,
+            "packed": 62342
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 410,
+            "referenced": 230
+          },
+          "inputs": {
+            "stored": 669,
+            "referenced": 265
+          },
+          "documents": {
+            "stored": 466,
+            "referenced": 463
+          }
+        },
+        "retention": {
+          "runs": 8,
+          "inputs": 5,
+          "documents": 9,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 0,
+            "pages": 0,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
