@@ -178,6 +178,9 @@ def collect_heritage(source, now):
 
 def collect(source, now):
     kind = source["collector"]
+    if kind in ("mmca_exhibitions", "museum_exhibitions"):
+        from . import exhibitions
+        return exhibitions.collect(source, now, _robots(source["routes"][0], source["domains"]))
     if kind == "sh_notice":
         return collect_sh(source)
     if kind == "eshare":

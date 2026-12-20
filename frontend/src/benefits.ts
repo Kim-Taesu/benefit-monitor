@@ -1,7 +1,10 @@
 import policy from './source-policy.json' with { type: 'json' };
 
 export const categories=['할인·적립','생활지원','문화·체험','교육·강좌','공모·참여','기타'];
-export function isExhibition({title,summary}:Pick<Benefit,'title'|'summary'>):boolean {
+export function isExhibition({source,url,title,summary}:Pick<Benefit,'source'|'url'|'title'|'summary'>):boolean {
+  // 공식 전시 상세에는 전시명만 있는 경우가 있다. 같은 기관의 일반 공지는 제외한다.
+  if (source==='mmca' && url.startsWith('https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?')) return true;
+  if (source==='museum' && url.startsWith('https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&')) return true;
   const text = title+' '+summary;
   if (/(?<![안대])전시(?!장비|차량|품목)|사진전|미술전|회고전|상설전/.test(text)) return true;
   // 판매 기획전과 스포츠 개인전은 관람 전시와 구별한다.
@@ -178,7 +181,7 @@ export function adapt(value:unknown,now=Date.now()):Briefing {
   const payment=object(i.payment_terms);const paymentTerms:Record<string,string>={};
   for(const k of ['method','funding_source','excluded_methods','minimum_spend','limit'])if(typeof payment[k]==='string')paymentTerms[k]=payment[k];
   if(safeOfficial(payment.evidence_url,source))paymentTerms.evidence_url=text(payment.evidence_url);
-  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:categories.includes(labels.category)?labels.category:!labels.category&&isExhibition({title:text(i.title),summary:text(i.summary)})?'문화·체험':'기타',labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
+  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:categories.includes(labels.category)?labels.category:!labels.category&&isExhibition({source,url:text(i.url),title:text(i.title),summary:text(i.summary)})?'문화·체험':'기타',labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
  }
  return result;
 }

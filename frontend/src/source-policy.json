@@ -192,6 +192,18 @@
         "www.kamis.or.kr",
         "www.ekapepia.com"
       ]
+    },
+    "mmca": {
+      "name": "국립현대미술관",
+      "domains": [
+        "www.mmca.go.kr"
+      ]
+    },
+    "museum": {
+      "name": "국립중앙박물관",
+      "domains": [
+        "www.museum.go.kr"
+      ]
     }
   },
   "districts": [

@@ -158,6 +158,8 @@
             "sh_notice",
             "eshare",
             "heritage_events",
+            "mmca_exhibitions",
+            "museum_exhibitions",
             "kfes_festivals",
             "grocery_prices",
             "health_notices",
@@ -391,6 +393,7 @@
                 "server_html",
                 "rss",
                 "xml_api",
+                "json_api",
                 "search_post",
                 "javascript_only",
                 "unknown"

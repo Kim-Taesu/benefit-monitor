@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/source.schema.json",
+  "schema_version": 1,
+  "id": "mmca",
+  "name": "국립현대미술관",
+  "status": "active",
+  "collect": {
+    "tier": "A",
+    "domains": [
+      "www.mmca.go.kr"
+    ],
+    "routes": [
+      "https://www.mmca.go.kr/exhibitions/progressList.do"
+    ],
+    "feed_url": null,
+    "collector": "mmca_exhibitions",
+    "collection_scope": "서울관·덕수궁관 현재전시 각 첫 페이지 · 회차·잔여석 미확인"
+  },
+  "monitoring": {
+    "expect": "working"
+  },
+  "runbook": {
+    "checked_at": "2026-12-20",
+    "entry_urls": [
+      "https://www.mmca.go.kr/exhibitions/progressList.do"
+    ],
+    "access": {
+      "robots": "allowed",
+      "rendering": "json_api",
+      "detail_access": "get",
+      "conditions_in": "text"
+    },
+    "extraction": [
+      "공식 현재전시 화면의 AjaxExhibitionList.do를 GET으로 읽는다. 서울 130·덕수궁 120의 전시 번호와 기간을 확인하고 상세 주소를 만든다."
+    ],
+    "pitfalls": [
+      "덕수궁 입장료는 전시 관람료와 별도일 수 있다."
+    ],
+    "manual_check": [
+      "python3 -m benefit_monitor.source_registry probe mmca"
+    ],
+    "on_failure": [
+      "robots와 TLS 오류는 우회하지 않는다. 공식 목록의 전시 번호·기간·상세 링크 형식을 확인한다."
+    ],
+    "code": [
+      "benefit_monitor/collectors/exhibitions.py",
+      "benefit_monitor/collectors/public.py"
+    ]
+  }
+}

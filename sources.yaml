@@ -1652,6 +1652,34 @@
           }
         }
       ]
+    },
+    {
+      "id": "mmca",
+      "name": "국립현대미술관",
+      "tier": "A",
+      "domains": [
+        "www.mmca.go.kr"
+      ],
+      "routes": [
+        "https://www.mmca.go.kr/exhibitions/progressList.do"
+      ],
+      "feed_url": null,
+      "collector": "mmca_exhibitions",
+      "collection_scope": "서울관·덕수궁관 현재전시 각 첫 페이지 · 회차·잔여석 미확인"
+    },
+    {
+      "id": "museum",
+      "name": "국립중앙박물관",
+      "tier": "A",
+      "domains": [
+        "www.museum.go.kr"
+      ],
+      "routes": [
+        "https://www.museum.go.kr/MUSEUM/"
+      ],
+      "feed_url": null,
+      "collector": "museum_exhibitions",
+      "collection_scope": "첫 화면 현재 특별전·테마전 · 회차·잔여석 미확인"
     }
   ],
   "seoul_district_coverage": true,

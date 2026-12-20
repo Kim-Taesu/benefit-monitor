@@ -126,11 +126,15 @@ test('전시회 필터는 무료와 유료 전시를 함께 보여 주고 판매
  await page.clock.install({time:new Date(NOW)});
  const rows=['서울 사진전','미술관 특별전','상품 할인 기획전','야외 공연'].map((title,n)=>
    item({url:urls[n],title,summary:title,fee_status:n?'paid':'free'}));
+ rows.push(item({source:'mmca',url:'https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=1',title:'읽기의 기술',summary:'읽기의 기술',fee_status:'paid'}),
+           item({source:'museum',url:'https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=1&listType=gallery',title:'도자기의 색',summary:'도자기의 색',fee_status:'unknown'}));
  await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(rows)}));
  await page.goto('./');
  await page.getByRole('button',{name:/^전시회/}).click();
  const cards=page.locator('#results article');
- await expect(cards).toHaveCount(2);
+ await expect(cards).toHaveCount(4);
+ await expect(cards.filter({hasText:'읽기의 기술'})).toContainText('국립현대미술관');
+ await expect(cards.filter({hasText:'도자기의 색'})).toContainText('비용 미확인');
  await expect(cards.filter({hasText:'서울 사진전'})).toContainText('무료');
  await expect(cards.filter({hasText:'미술관 특별전'})).toContainText('유료');
  await noOverflow(page);

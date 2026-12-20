@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/source.schema.json",
+  "schema_version": 1,
+  "id": "museum",
+  "name": "국립중앙박물관",
+  "status": "active",
+  "collect": {
+    "tier": "A",
+    "domains": [
+      "www.museum.go.kr"
+    ],
+    "routes": [
+      "https://www.museum.go.kr/MUSEUM/"
+    ],
+    "feed_url": null,
+    "collector": "museum_exhibitions",
+    "collection_scope": "첫 화면 현재 특별전·테마전 · 회차·잔여석 미확인"
+  },
+  "monitoring": {
+    "expect": "working"
+  },
+  "runbook": {
+    "checked_at": "2026-12-20",
+    "entry_urls": [
+      "https://www.museum.go.kr/MUSEUM/"
+    ],
+    "access": {
+      "robots": "allowed",
+      "rendering": "server_html",
+      "detail_access": "get",
+      "conditions_in": "text"
+    },
+    "extraction": [
+      "현재전시 표시가 있는 제목 링크와 기간을 읽는다. 같은 주소의 포스터 링크는 제외한다."
+    ],
+    "pitfalls": [
+      "상설전시 무료 안내로 특별전 요금을 판단하지 않는다."
+    ],
+    "manual_check": [
+      "python3 -m benefit_monitor.source_registry probe museum"
+    ],
+    "on_failure": [
+      "robots와 TLS 오류는 우회하지 않는다. 공식 목록의 전시 번호·기간·상세 링크 형식을 확인한다."
+    ],
+    "code": [
+      "benefit_monitor/collectors/exhibitions.py",
+      "benefit_monitor/collectors/public.py"
+    ]
+  }
+}
