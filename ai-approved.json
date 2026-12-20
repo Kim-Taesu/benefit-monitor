@@ -584,7 +584,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-20T10:33:54.214832+09:00",
+      "checked_at": "2026-12-21T00:07:12.534072+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -631,7 +631,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-20T10:33:54.214832+09:00",
+      "checked_at": "2026-12-21T00:07:12.534072+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -879,7 +879,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-20T10:23:24.464788+09:00",
+      "checked_at": "2026-12-21T00:07:12.534072+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1011,7 +1011,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-20T10:44:47.055882+09:00",
+      "checked_at": "2026-12-21T00:07:12.534072+09:00",
       "published_at": "2026-12-19",
       "basis": {
         "period_quotes": [],
@@ -1240,7 +1240,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-20T10:23:24.464788+09:00",
+      "checked_at": "2026-12-21T00:07:12.534072+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1336,7 +1336,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-20T10:33:54.214832+09:00",
+      "checked_at": "2026-12-21T00:07:12.534072+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1427,5 +1427,50 @@
     },
     "title_key": "부모님도엄지척!어르신할인되는'동행상점'이용방법|서울시",
     "decided_at": "2026-12-19T03:48:00.130587+09:00"
+  },
+  "3bbf9cfd2a6a6976b47ea6e1": {
+    "schema_version": 1,
+    "candidate_id": "3bbf9cfd2a6a6976b47ea6e1",
+    "source": "retail",
+    "url": "https://www.shinsegaegroupnewsroom.com/e-mart-pre-orders-for-lunar-new-year-gift-sets-2/",
+    "title": "미리 살 수록 커지는 혜택, 최대 600만원 상품권 증정! 이마트, 17일부터 설 선물세트 사전예약",
+    "summary": "이마트가 2026년 12월 17일부터 2027년 1월 27일까지 설 선물세트 사전예약을 진행하며, 행사카드 결제 시 최대 50% 할인과 구매 금액대별 최대 600만원 상품권 증정 혜택을 제공하고 SSG닷컴도 동시 진행한다.",
+    "conditions": "행사카드 결제 시 상품별 최대 50% 할인; 구매 금액대별 상품권·SSG머니 혜택. 비용: 행사카드 결제 시 상품에 따라 최대 50% 할인; 구매 금액대에 따라 SSG머니 최대 120만원 적립(SSG닷컴). 결제 조건: 행사카드 결제 조건부 할인; 구매 금액대별 최대 600만원 신세계상품권 증정; SSG닷컴은 SSG머니 적립",
+    "fee_status": "mixed",
+    "districts": [],
+    "valid_from": "2026-12-17",
+    "valid_until": "2027-01-27",
+    "deadline_at": null,
+    "validity_kind": "fixed",
+    "labels": {},
+    "payment_terms": {},
+    "review": {
+      "kind": "ai_auto",
+      "documents": [
+        {
+          "url": "https://www.shinsegaegroupnewsroom.com/e-mart-pre-orders-for-lunar-new-year-gift-sets-2/",
+          "body_hash": "b2a2769a42620d548214a37e0d7a738596de564588c7f164b792b4941b5b8ec5",
+          "title": "미리 살 수록 커지는 혜택, 최대 600만원 상품권 증정! 이마트, 17일부터 설 선물세트 사전예약"
+        }
+      ],
+      "document_count": 1,
+      "checked_at": "2026-12-21T00:07:12.534072+09:00",
+      "published_at": "2026-12-16",
+      "basis": {
+        "period_quotes": [
+          "글자 크기 보통 크게 아주 크게 공유하기 페이스북 X 카카오톡 링크 복사 링크 복사됨 도구 보기 이마트는 12월 17일(목)부터 내년 1월 27일(수)까지 42일간 2027년 설 선물세트 사전예약을 진행한다."
+        ],
+        "operating_quotes": [
+          "이마트, 17일부터 설 선물세트 사전예약 1분 읽기 AI 요약 이마트가 12월 17일부터 42일간 2027년 설 선물세트 사전예약을 진행한다.",
+          "최대 50% 할인과 상품권 혜택을 제공하며, SSG닷컴도 동시 진행한다.",
+          "사전예약 기간 행사카드 결제 시 상품에 따라 최대 50% 할인 받을 수 있다.",
+          "구매 금액대별로 최대 600만원 신세계상품권 증정 혜택도 제공한다.",
+          "행사카드 결제 시 상품별로 최대 50% 할인 혜택을 제공하고, 구매 금액대에 따라 SSG머니를 최대 120만원까지 적립해준다."
+        ]
+      },
+      "original_body_hash": "b2a2769a42620d548214a37e0d7a738596de564588c7f164b792b4941b5b8ec5"
+    },
+    "title_key": "미리살수록커지는혜택,최대600만원상품권증정!이마트,17일부터설선물세트사전예약|마트",
+    "decided_at": "2026-12-21T00:07:12.534072+09:00"
   }
 }
