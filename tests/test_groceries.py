@@ -82,6 +82,13 @@ class ParseTests(unittest.TestCase):
             self.assertEqual(groceries.parse_kamis(kamis_page(rows, date='2026.11.23').decode().replace(HEAD, bad)),
                              (None, []))
 
+    def test_kamis_rejects_missing_today_duplicate_or_reordered_headers(self):
+        for bad in (HEAD.replace('<th>당일 (11/06)</th>', ''),
+                    HEAD.replace('2주일전', '1주일전'),
+                    HEAD.replace('1일전', 'TEMP').replace('1주일전', '1일전').replace('TEMP', '1주일전')):
+            with self.subTest(header=bad):
+                self.assertIsNone(groceries._kamis_columns(groceries._rows(bad)[0]))
+
     def test_kamis_rejects_pages_without_a_dated_table(self):
         self.assertEqual(groceries.parse_kamis('<html>조사 없음</html>'), (None, []))
         bad = kamis_page([kamis_row('양파', '양파', '1kg', '상품', '1,893원', '-', '-', '-', '-', '-')])
@@ -135,6 +142,21 @@ class CollectTests(unittest.TestCase):
         self.assertEqual([i['cut'] for i in bundle['meat']['items']], ['돼지 삼겹살', '한우 등심', '한우 등심'])
         self.assertEqual(bundle['meat']['missing'], [])
         self.assertEqual(groceries.sanitize(bundle, NOW)['produce'], bundle['produce'])
+
+    def test_friday_without_two_week_column_is_not_skipped_after_weekend(self):
+        now = datetime.fromisoformat('2026-12-20T09:00:00+09:00')
+        head = ('<tr><th>품목</th><th>품종</th><th>단위</th><th>등급</th><th>당일 (12/18)</th>'
+                '<th>1일전 (12/17)</th><th>1주일전 (12/11)</th><th>1년전</th><th>평년</th></tr>')
+        row = kamis_row('쌀', '20kg', '20kg', '상품', '63,345', '63,344', '63,302', '62,494', '55,947')
+        friday = kamis_page([row], date='2026.12.18').replace(HEAD.encode(), head.encode())
+        calls, fetch = self.fetches([b'<html></html>', friday, kamis_page([ONION], date='2026.12.17')], [])
+        with patch.object(groceries, 'fetch', side_effect=fetch):
+            produce = groceries._collect_produce(now, 3, SOURCE['domains'])
+        self.assertEqual(produce['survey_date'], '2026-12-18')
+        self.assertEqual(sum('catalogue.do' in url for url in calls), 2)
+        rice = groceries._clean_produce(produce, now)['items'][0]
+        self.assertEqual([rice[k] for _, k in groceries.KAMIS_COLUMNS],
+                         [63345, 63344, 63302, None, 62494, 55947])
 
     def test_collect_keeps_partial_meat_and_names_the_missing_cut(self):
         cost_policy.reset(30)

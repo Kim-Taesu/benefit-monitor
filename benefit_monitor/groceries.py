@@ -57,8 +57,8 @@ def _rows(table):
             for row in re.findall(r"<tr[^>]*>(.*?)</tr>", table, flags=re.S)]
 
 
-# Header labels of the KAMIS price columns, in page order. A Monday page has no "1일전" column
-# (the day before is Sunday), so its rows carry day_ago=None (2026-11-24: Mondays were dropped).
+# 비교일에 조사가 없으면 해당 열이 생략된다. 월요일의 1일전과 2026-12-18의
+# 2주일전처럼 열 수가 같아도 빠진 기간은 다를 수 있다.
 KAMIS_COLUMNS = (("당일", "today"), ("1일전", "day_ago"), ("1주일전", "week_ago"), ("2주일전", "two_weeks_ago"),
                  ("1년전", "year_ago"), ("평년", "normal"))
 
@@ -67,9 +67,10 @@ def _kamis_columns(head):
     """Price keys for the header's price columns, or None when the header is not the expected one."""
     if head[:4] != ["품목", "품종", "단위", "등급"]:
         return None
-    labels = head[4:]
-    wanted = [(label, key) for label, key in KAMIS_COLUMNS if label != "1일전" or len(labels) == len(KAMIS_COLUMNS)]
-    if len(labels) != len(wanted) or any(not have.startswith(label) for have, (label, _) in zip(labels, wanted)):
+    labels = [re.sub(r"\s*\(\d{1,2}/\d{1,2}\)$", "", cell) for cell in head[4:]]
+    wanted = [(label, key) for label, key in KAMIS_COLUMNS
+              if label not in ("1일전", "2주일전") or label in labels]
+    if labels != [label for label, _ in wanted]:
         return None
     return [key for _, key in wanted]
 
