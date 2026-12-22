@@ -1,10 +1,83 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-22T03:51:05.899592+09:00",
+  "fetched_at": "2026-12-23T03:31:03.859087+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
+    {
+      "id": "2026940275",
+      "name": "고촌센트럴자이(15차)",
+      "area": "경기",
+      "kind": "remain",
+      "supply": "임의공급",
+      "steps": [
+        {
+          "label": "임의공급 접수",
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-21T03:51:04.280974+09:00",
+      "district": "김포시",
+      "units": 9,
+      "area_min": 84.35,
+      "area_max": 105.99,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2027-08",
+      "regulation": [],
+      "announce": "2026-12-29",
+      "contract_start": "2026-12-31",
+      "contract_end": "2026-12-31",
+      "notice_date": "2026-12-21",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.91,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": {
+            "amount": 76012,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "84B",
+          "area": 84.35,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": {
+            "amount": 76012,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "105",
+          "area": 105.99,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": {
+            "amount": 96543,
+            "month": "2026-10",
+            "kind": "매매"
+          }
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026940275&pblancNo=2026940275&atchmnflSeqNo=2050417&atchmnflSn=2",
+      "trade_status": "checked"
+    },
     {
       "id": "2026000610",
       "name": "남한산성입구역 한신더휴 아르크엘",
@@ -142,79 +215,65 @@
       "dong": "금광동"
     },
     {
-      "id": "2026000635",
-      "name": "시흥 은계 에피트(조합원 취소분)(2회차)",
+      "id": "2026910323",
+      "name": "동탄신도시 금강펜테리움 6차 센트럴파크(A59BL)(4차)",
       "area": "경기",
-      "kind": "apt",
-      "supply": "아파트 분양",
+      "kind": "remain",
+      "supply": "무순위(사후접수)",
       "steps": [
         {
-          "label": "1순위",
-          "start": "2026-12-21",
-          "end": "2026-12-21"
-        },
-        {
-          "label": "2순위",
-          "start": "2026-12-22",
-          "end": "2026-12-22"
+          "label": "무순위 접수",
+          "start": "2026-12-23",
+          "end": "2026-12-23"
         }
       ],
-      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000635&pblancNo=2026000635",
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-22T03:51:05.899592+09:00",
-      "district": "시흥시",
-      "units": 3,
-      "area_min": 39.16,
-      "area_max": 59.01,
-      "price_min": 30977,
-      "price_max": 44600,
-      "move_in": "2027-01",
+      "checked_at": "2026-12-21T03:51:04.280974+09:00",
+      "district": "화성시 동탄구",
+      "units": 7,
+      "area_min": 84.76,
+      "area_max": 100.83,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2027-02",
       "regulation": [],
       "announce": "2026-12-29",
-      "contract_start": "2027-01-09",
-      "contract_end": "2027-01-11",
-      "notice_date": "2026-12-11",
+      "contract_start": "2027-01-11",
+      "contract_end": "2027-01-12",
+      "notice_date": "2026-12-18",
       "types": [
         {
-          "label": "39",
-          "area": 39.16,
-          "pyeong": 16,
-          "general": 1,
-          "special": 0,
-          "price": 30977,
-          "trade": {
-            "amount": 28000,
-            "month": "2026-11",
-            "kind": "분양권"
-          }
-        },
-        {
-          "label": "48",
-          "area": 48.82,
-          "pyeong": 20,
-          "general": 1,
-          "special": 0,
-          "price": 36500,
+          "label": "84A",
+          "area": 84.76,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
           "trade": null
         },
         {
-          "label": "59B",
-          "area": 59.01,
-          "pyeong": 25,
-          "general": 1,
-          "special": 0,
-          "price": 44600,
-          "trade": {
-            "amount": 41000,
-            "month": "2026-11",
-            "kind": "입주권"
-          }
+          "label": "84B",
+          "area": 84.99,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        },
+        {
+          "label": "100A",
+          "area": 100.83,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
         }
       ],
       "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000635&pblancNo=2026000635&atchmnflSeqNo=2048067&atchmnflSn=5",
-      "trade_status": "checked",
-      "dong": "은행동"
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910323&pblancNo=2026910323&atchmnflSeqNo=2050346&atchmnflSn=3",
+      "trade_status": "checked"
     },
     {
       "id": "2026000640",
@@ -526,140 +585,6 @@
       "dong": "고덕동"
     },
     {
-      "id": "2026940275",
-      "name": "고촌센트럴자이(15차)",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "임의공급",
-      "steps": [
-        {
-          "label": "임의공급 접수",
-          "start": "2026-12-23",
-          "end": "2026-12-23"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-21T03:51:04.280974+09:00",
-      "district": "김포시",
-      "units": 9,
-      "area_min": 84.35,
-      "area_max": 105.99,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2027-08",
-      "regulation": [],
-      "announce": "2026-12-29",
-      "contract_start": "2026-12-31",
-      "contract_end": "2026-12-31",
-      "notice_date": "2026-12-21",
-      "types": [
-        {
-          "label": "84A",
-          "area": 84.91,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": {
-            "amount": 76012,
-            "month": "2026-12",
-            "kind": "분양권"
-          }
-        },
-        {
-          "label": "84B",
-          "area": 84.35,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": {
-            "amount": 76012,
-            "month": "2026-12",
-            "kind": "분양권"
-          }
-        },
-        {
-          "label": "105",
-          "area": 105.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": {
-            "amount": 96543,
-            "month": "2026-10",
-            "kind": "매매"
-          }
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026940275&pblancNo=2026940275&atchmnflSeqNo=2050417&atchmnflSn=2",
-      "trade_status": "checked"
-    },
-    {
-      "id": "2026910323",
-      "name": "동탄신도시 금강펜테리움 6차 센트럴파크(A59BL)(4차)",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "무순위(사후접수)",
-      "steps": [
-        {
-          "label": "무순위 접수",
-          "start": "2026-12-23",
-          "end": "2026-12-23"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-21T03:51:04.280974+09:00",
-      "district": "화성시 동탄구",
-      "units": 7,
-      "area_min": 84.76,
-      "area_max": 100.83,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2027-02",
-      "regulation": [],
-      "announce": "2026-12-29",
-      "contract_start": "2027-01-11",
-      "contract_end": "2027-01-12",
-      "notice_date": "2026-12-18",
-      "types": [
-        {
-          "label": "84A",
-          "area": 84.76,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "84B",
-          "area": 84.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "100A",
-          "area": 100.83,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910323&pblancNo=2026910323&atchmnflSeqNo=2050346&atchmnflSn=3",
-      "trade_status": "checked"
-    },
-    {
       "id": "2026910326",
       "name": "아르뮤제자이",
       "area": "경기",
@@ -785,6 +710,115 @@
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000642&pblancNo=2026000642&atchmnflSeqNo=2059170&atchmnflSn=2",
       "trade_status": "checked",
       "dong": "덕계동"
+    },
+    {
+      "id": "2026930052",
+      "name": "평택지제역자이",
+      "area": "경기",
+      "kind": "remain",
+      "supply": "계약취소 재공급",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-23T03:31:03.859087+09:00",
+      "district": "평택시",
+      "units": 1,
+      "area_min": 84.98,
+      "area_max": 84.98,
+      "price_min": 48680,
+      "price_max": 48680,
+      "move_in": null,
+      "regulation": [],
+      "announce": "2027-01-04",
+      "contract_start": "2027-01-12",
+      "contract_end": "2027-01-12",
+      "notice_date": "2026-12-23",
+      "types": [
+        {
+          "label": "84B",
+          "area": 84.98,
+          "pyeong": 33,
+          "general": 0,
+          "special": 1,
+          "price": 48680,
+          "trade": {
+            "amount": 47000,
+            "month": "2026-11",
+            "kind": "매매"
+          }
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026930052&pblancNo=2026930052&atchmnflSeqNo=2050286&atchmnflSn=4",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026910327",
+      "name": "해링턴 플레이스 문래",
+      "area": "서울",
+      "kind": "remain",
+      "supply": "무순위(사후접수)",
+      "steps": [
+        {
+          "label": "무순위 접수",
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-23T03:31:03.859087+09:00",
+      "district": "영등포구",
+      "units": 128,
+      "area_min": 84.94,
+      "area_max": 84.99,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2030-03",
+      "regulation": [],
+      "announce": "2027-01-04",
+      "contract_start": "2027-01-09",
+      "contract_end": "2027-01-09",
+      "notice_date": "2026-12-23",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.94,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        },
+        {
+          "label": "84B",
+          "area": 84.97,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        },
+        {
+          "label": "84C",
+          "area": 84.99,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910327&pblancNo=2026910327&atchmnflSeqNo=2070004&atchmnflSn=2",
+      "trade_status": "checked",
+      "dong": "문래동3가"
     },
     {
       "id": "2026000613",
