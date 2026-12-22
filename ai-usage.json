@@ -4293,6 +4293,239 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-23",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002411,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001281,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000598,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000514,
+          "web_searches": 0
+        },
+        "health": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000487,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.00025,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001762,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.068225,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 24,
+          "failed": 0,
+          "usd": 0.058484,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000817,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002034,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 32,
+          "failed": 0,
+          "usd": 0.019554,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.156417,
+      "total_requests": 68,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 13,
+        "dropped": 0,
+        "records": 414,
+        "recorded_published": 65,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-23",
+        "unchanged": 414,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:0",
+            "field": "summary",
+            "issue": "ended_or_stale",
+            "quote": "12월 10일~31일 디지털온누리 앱에서 상품권을 사면 평시 7% 대신 10% 할인"
+          },
+          {
+            "ref": "item:1",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "겨울철 서울시청 하늘전망대 야간 개방 확대 및 일요일 신규 개방"
+          },
+          {
+            "ref": "item:10",
+            "field": "valid_until",
+            "issue": "date_mismatch",
+            "quote": "2026-12-27"
+          },
+          {
+            "ref": "item:12",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "제9차 아파트형 미리내집 입주자 823세대"
+          },
+          {
+            "ref": "subscription:9",
+            "field": "title",
+            "issue": "duplicate",
+            "quote": "해링턴 플레이스 문래"
+          },
+          {
+            "ref": "health:14",
+            "field": "sentence",
+            "issue": "misleading_text",
+            "quote": "만 20세~69세 강남구민이면 혈압, 공복혈당, 중성지방, HDL-콜레스테롤, 허리둘레 검사를 무료로 받을 수 있어요"
+          },
+          {
+            "ref": "pick:subscription_pick",
+            "field": "lines",
+            "issue": "misleading_text",
+            "quote": "양주시 아파트 분양 특별공급"
+          },
+          {
+            "ref": "item:2",
+            "field": "conditions",
+            "issue": "contradiction",
+            "quote": "비용: 별도 예약이나 입장료 없이 누구나 이용 가능하나, 마켓 부스 개별 상품은 유료 구매이며"
+          }
+        ],
+        "total": 9,
+        "screened": {
+          "date_not_past": 1
+        }
+      },
+      "runtime": {
+        "packed": 6332283,
+        "files": 4130,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1874,
+            "bytes": 14580638,
+            "packed": 1969760
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 692,
+            "bytes": 8354779,
+            "packed": 1894462
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1486,
+            "bytes": 5792852,
+            "packed": 1304967
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1633479,
+            "packed": 153457
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1220295,
+            "packed": 124612
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 46,
+            "bytes": 1336043,
+            "packed": 116109
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 397075,
+            "packed": 97516
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 633796,
+            "packed": 63762
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 384,
+            "referenced": 224
+          },
+          "inputs": {
+            "stored": 692,
+            "referenced": 257
+          },
+          "documents": {
+            "stored": 476,
+            "referenced": 455
+          }
+        },
+        "retention": {
+          "runs": 54,
+          "inputs": 21,
+          "documents": 54,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 21,
+            "pages": 34,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
