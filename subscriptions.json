@@ -1,83 +1,10 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-23T03:31:03.859087+09:00",
+  "fetched_at": "2026-12-24T03:31:05.171965+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
-    {
-      "id": "2026940275",
-      "name": "고촌센트럴자이(15차)",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "임의공급",
-      "steps": [
-        {
-          "label": "임의공급 접수",
-          "start": "2026-12-23",
-          "end": "2026-12-23"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-21T03:51:04.280974+09:00",
-      "district": "김포시",
-      "units": 9,
-      "area_min": 84.35,
-      "area_max": 105.99,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2027-08",
-      "regulation": [],
-      "announce": "2026-12-29",
-      "contract_start": "2026-12-31",
-      "contract_end": "2026-12-31",
-      "notice_date": "2026-12-21",
-      "types": [
-        {
-          "label": "84A",
-          "area": 84.91,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": {
-            "amount": 76012,
-            "month": "2026-12",
-            "kind": "분양권"
-          }
-        },
-        {
-          "label": "84B",
-          "area": 84.35,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": {
-            "amount": 76012,
-            "month": "2026-12",
-            "kind": "분양권"
-          }
-        },
-        {
-          "label": "105",
-          "area": 105.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": {
-            "amount": 96543,
-            "month": "2026-10",
-            "kind": "매매"
-          }
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026940275&pblancNo=2026940275&atchmnflSeqNo=2050417&atchmnflSn=2",
-      "trade_status": "checked"
-    },
     {
       "id": "2026000610",
       "name": "남한산성입구역 한신더휴 아르크엘",
@@ -215,67 +142,6 @@
       "dong": "금광동"
     },
     {
-      "id": "2026910323",
-      "name": "동탄신도시 금강펜테리움 6차 센트럴파크(A59BL)(4차)",
-      "area": "경기",
-      "kind": "remain",
-      "supply": "무순위(사후접수)",
-      "steps": [
-        {
-          "label": "무순위 접수",
-          "start": "2026-12-23",
-          "end": "2026-12-23"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-21T03:51:04.280974+09:00",
-      "district": "화성시 동탄구",
-      "units": 7,
-      "area_min": 84.76,
-      "area_max": 100.83,
-      "price_min": null,
-      "price_max": null,
-      "move_in": "2027-02",
-      "regulation": [],
-      "announce": "2026-12-29",
-      "contract_start": "2027-01-11",
-      "contract_end": "2027-01-12",
-      "notice_date": "2026-12-18",
-      "types": [
-        {
-          "label": "84A",
-          "area": 84.76,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "84B",
-          "area": 84.99,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        },
-        {
-          "label": "100A",
-          "area": 100.83,
-          "pyeong": null,
-          "general": null,
-          "special": null,
-          "price": null,
-          "trade": null
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910323&pblancNo=2026910323&atchmnflSeqNo=2050346&atchmnflSn=3",
-      "trade_status": "checked"
-    },
-    {
       "id": "2026000640",
       "name": "힐스테이트 고덕엘리스트 A31BL",
       "area": "경기",
@@ -323,7 +189,32 @@
           "general": 116,
           "special": 346,
           "price": 57146,
-          "trade": null
+          "trade": null,
+          "nearby": {
+            "median": 58500,
+            "count": 261,
+            "complexes": 16,
+            "names": [
+              "고덕국제신도시대광로제비앙THEART",
+              "고덕국제신도시리슈빌레이크파크",
+              "고덕국제신도시제일풍경채",
+              "고덕국제신도시제일풍경채2차에듀",
+              "고덕국제신도시제일풍경채3차센텀",
+              "고덕국제신도시파라곤",
+              "고덕국제신도시파라곤에듀포레",
+              "고덕국제신도시포레스트자이",
+              "고덕자이센트로",
+              "신안인스빌시그니처",
+              "평택고덕국제신도시디에트르리비에르",
+              "평택고덕신동아파밀리에엔에이치에프7단지",
+              "호반써밋고덕국제신도시에듀파크",
+              "호반써밋고덕신도시",
+              "힐스테이트고덕센트럴",
+              "힐스테이트고덕스카이시티"
+            ],
+            "start": "2026-07-01",
+            "end": "2026-12-24"
+          }
         },
         {
           "label": "84B",
@@ -332,7 +223,32 @@
           "general": 36,
           "special": 117,
           "price": 56578,
-          "trade": null
+          "trade": null,
+          "nearby": {
+            "median": 58500,
+            "count": 261,
+            "complexes": 16,
+            "names": [
+              "고덕국제신도시대광로제비앙THEART",
+              "고덕국제신도시리슈빌레이크파크",
+              "고덕국제신도시제일풍경채",
+              "고덕국제신도시제일풍경채2차에듀",
+              "고덕국제신도시제일풍경채3차센텀",
+              "고덕국제신도시파라곤",
+              "고덕국제신도시파라곤에듀포레",
+              "고덕국제신도시포레스트자이",
+              "고덕자이센트로",
+              "신안인스빌시그니처",
+              "평택고덕국제신도시디에트르리비에르",
+              "평택고덕신동아파밀리에엔에이치에프7단지",
+              "호반써밋고덕국제신도시에듀파크",
+              "호반써밋고덕신도시",
+              "힐스테이트고덕센트럴",
+              "힐스테이트고덕스카이시티"
+            ],
+            "start": "2026-07-01",
+            "end": "2026-12-24"
+          }
         },
         {
           "label": "84C",
@@ -341,7 +257,32 @@
           "general": 27,
           "special": 48,
           "price": 56657,
-          "trade": null
+          "trade": null,
+          "nearby": {
+            "median": 58500,
+            "count": 261,
+            "complexes": 16,
+            "names": [
+              "고덕국제신도시대광로제비앙THEART",
+              "고덕국제신도시리슈빌레이크파크",
+              "고덕국제신도시제일풍경채",
+              "고덕국제신도시제일풍경채2차에듀",
+              "고덕국제신도시제일풍경채3차센텀",
+              "고덕국제신도시파라곤",
+              "고덕국제신도시파라곤에듀포레",
+              "고덕국제신도시포레스트자이",
+              "고덕자이센트로",
+              "신안인스빌시그니처",
+              "평택고덕국제신도시디에트르리비에르",
+              "평택고덕신동아파밀리에엔에이치에프7단지",
+              "호반써밋고덕국제신도시에듀파크",
+              "호반써밋고덕신도시",
+              "힐스테이트고덕센트럴",
+              "힐스테이트고덕스카이시티"
+            ],
+            "start": "2026-07-01",
+            "end": "2026-12-24"
+          }
         }
       ],
       "special_kinds": [
@@ -529,7 +470,32 @@
           "general": 127,
           "special": 388,
           "price": 57936,
-          "trade": null
+          "trade": null,
+          "nearby": {
+            "median": 58500,
+            "count": 261,
+            "complexes": 16,
+            "names": [
+              "고덕국제신도시대광로제비앙THEART",
+              "고덕국제신도시리슈빌레이크파크",
+              "고덕국제신도시제일풍경채",
+              "고덕국제신도시제일풍경채2차에듀",
+              "고덕국제신도시제일풍경채3차센텀",
+              "고덕국제신도시파라곤",
+              "고덕국제신도시파라곤에듀포레",
+              "고덕국제신도시포레스트자이",
+              "고덕자이센트로",
+              "신안인스빌시그니처",
+              "평택고덕국제신도시디에트르리비에르",
+              "평택고덕신동아파밀리에엔에이치에프7단지",
+              "호반써밋고덕국제신도시에듀파크",
+              "호반써밋고덕신도시",
+              "힐스테이트고덕센트럴",
+              "힐스테이트고덕스카이시티"
+            ],
+            "start": "2026-07-01",
+            "end": "2026-12-24"
+          }
         },
         {
           "label": "84B",
@@ -538,7 +504,32 @@
           "general": 41,
           "special": 118,
           "price": 57261,
-          "trade": null
+          "trade": null,
+          "nearby": {
+            "median": 58500,
+            "count": 261,
+            "complexes": 16,
+            "names": [
+              "고덕국제신도시대광로제비앙THEART",
+              "고덕국제신도시리슈빌레이크파크",
+              "고덕국제신도시제일풍경채",
+              "고덕국제신도시제일풍경채2차에듀",
+              "고덕국제신도시제일풍경채3차센텀",
+              "고덕국제신도시파라곤",
+              "고덕국제신도시파라곤에듀포레",
+              "고덕국제신도시포레스트자이",
+              "고덕자이센트로",
+              "신안인스빌시그니처",
+              "평택고덕국제신도시디에트르리비에르",
+              "평택고덕신동아파밀리에엔에이치에프7단지",
+              "호반써밋고덕국제신도시에듀파크",
+              "호반써밋고덕신도시",
+              "힐스테이트고덕센트럴",
+              "힐스테이트고덕스카이시티"
+            ],
+            "start": "2026-07-01",
+            "end": "2026-12-24"
+          }
         },
         {
           "label": "84C",
@@ -547,7 +538,32 @@
           "general": 21,
           "special": 58,
           "price": 57267,
-          "trade": null
+          "trade": null,
+          "nearby": {
+            "median": 58500,
+            "count": 261,
+            "complexes": 16,
+            "names": [
+              "고덕국제신도시대광로제비앙THEART",
+              "고덕국제신도시리슈빌레이크파크",
+              "고덕국제신도시제일풍경채",
+              "고덕국제신도시제일풍경채2차에듀",
+              "고덕국제신도시제일풍경채3차센텀",
+              "고덕국제신도시파라곤",
+              "고덕국제신도시파라곤에듀포레",
+              "고덕국제신도시포레스트자이",
+              "고덕자이센트로",
+              "신안인스빌시그니처",
+              "평택고덕국제신도시디에트르리비에르",
+              "평택고덕신동아파밀리에엔에이치에프7단지",
+              "호반써밋고덕국제신도시에듀파크",
+              "호반써밋고덕신도시",
+              "힐스테이트고덕센트럴",
+              "힐스테이트고덕스카이시티"
+            ],
+            "start": "2026-07-01",
+            "end": "2026-12-24"
+          }
         }
       ],
       "special_kinds": [
@@ -675,8 +691,8 @@
           "special": 132,
           "price": 35100,
           "trade": {
-            "amount": 32780,
-            "month": "2026-05",
+            "amount": 33280,
+            "month": "2026-06",
             "kind": "분양권"
           }
         }
@@ -819,6 +835,116 @@
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910327&pblancNo=2026910327&atchmnflSeqNo=2070004&atchmnflSn=2",
       "trade_status": "checked",
       "dong": "문래동3가"
+    },
+    {
+      "id": "2026930054",
+      "name": "동작 보라매역 프리센트",
+      "area": "서울",
+      "kind": "remain",
+      "supply": "계약취소 재공급",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2026-12-29",
+          "end": "2026-12-29"
+        },
+        {
+          "label": "일반공급",
+          "start": "2026-12-30",
+          "end": "2026-12-30"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-24T03:31:05.171965+09:00",
+      "district": "동작구",
+      "units": 2,
+      "area_min": 42.76,
+      "area_max": 43.21,
+      "price_min": 66100,
+      "price_max": 68700,
+      "move_in": null,
+      "regulation": [],
+      "announce": "2027-01-05",
+      "contract_start": "2027-01-19",
+      "contract_end": "2027-01-21",
+      "notice_date": "2026-12-24",
+      "types": [
+        {
+          "label": "42C",
+          "area": 42.76,
+          "pyeong": 21,
+          "general": 1,
+          "special": 0,
+          "price": 66100,
+          "trade": {
+            "amount": 66900,
+            "month": "2026-11",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "43D",
+          "area": 43.21,
+          "pyeong": 21,
+          "general": 0,
+          "special": 1,
+          "price": 68700,
+          "trade": {
+            "amount": 67149,
+            "month": "2026-09",
+            "kind": "분양권"
+          }
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026930054&pblancNo=2026930054&atchmnflSeqNo=2070041&atchmnflSn=4",
+      "trade_status": "checked",
+      "dong": "신대방동"
+    },
+    {
+      "id": "2026950104",
+      "name": "선유 노블레르",
+      "area": "서울",
+      "kind": "officetel",
+      "supply": "오피스텔·도시형 등",
+      "steps": [
+        {
+          "label": "청약 접수",
+          "start": "2026-12-29",
+          "end": "2027-01-05"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2026-12-24T03:31:05.171965+09:00",
+      "district": "영등포구",
+      "units": 6,
+      "area_min": 49.37,
+      "area_max": 49.37,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2027-01",
+      "regulation": [],
+      "announce": "2027-01-08",
+      "contract_start": "2027-01-11",
+      "contract_end": "2027-01-13",
+      "notice_date": "2026-12-24",
+      "types": [
+        {
+          "label": "49",
+          "area": 49.37,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950104&pblancNo=2026950104&atchmnflSeqNo=2045146&atchmnflSn=4",
+      "trade_status": "checked",
+      "dong": "양평동6가"
     },
     {
       "id": "2026000613",
