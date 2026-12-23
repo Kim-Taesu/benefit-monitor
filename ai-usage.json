@@ -4526,6 +4526,182 @@
           }
         }
       }
+    },
+    {
+      "day": "2026-12-24",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.002194,
+          "web_searches": 0
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001332,
+          "web_searches": 0
+        },
+        "festival_check": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.00064,
+          "web_searches": 0
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000517,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000279,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.00172,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 3,
+          "failed": 0,
+          "usd": 0.067779,
+          "web_searches": 6
+        },
+        "research": {
+          "requests": 27,
+          "failed": 0,
+          "usd": 0.068893,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000806,
+          "web_searches": 0
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001995,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 31,
+          "failed": 0,
+          "usd": 0.028886,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.175041,
+      "total_requests": 69,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 20,
+        "dropped": 0,
+        "records": 434,
+        "recorded_published": 66,
+        "oldest": "2026-11-25",
+        "newest": "2026-12-24",
+        "unchanged": 434,
+        "publish_to_held": 0,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {},
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "rejected",
+        "errors": [
+          "unknown_field"
+        ]
+      },
+      "runtime": {
+        "packed": 6663206,
+        "files": 4259,
+        "groups": [
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1922,
+            "bytes": 15865615,
+            "packed": 2140397
+          },
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 709,
+            "bytes": 8774847,
+            "packed": 1959929
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1549,
+            "bytes": 6229929,
+            "packed": 1373666
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1661399,
+            "packed": 155561
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1246345,
+            "packed": 127389
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 47,
+            "bytes": 1369374,
+            "packed": 119241
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 399009,
+            "packed": 98048
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 648354,
+            "packed": 64891
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 395,
+            "referenced": 229
+          },
+          "inputs": {
+            "stored": 709,
+            "referenced": 262
+          },
+          "documents": {
+            "stored": 505,
+            "referenced": 475
+          }
+        },
+        "retention": {
+          "runs": 58,
+          "inputs": 19,
+          "documents": 30,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 13,
+            "pages": 9,
+            "status": "ok"
+          }
+        }
+      }
     }
   ]
 }
