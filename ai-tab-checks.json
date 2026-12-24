@@ -2,6 +2,16 @@
   "schema_version": 1,
   "notices": [
     {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586496&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "성북구보건소 건강돌봄센터 기간제 근로자 예비합격자(운동사) 최종합격 안내 공고",
+      "reason": "result"
+    },
+    {
+      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586486&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
+      "title": "어르신 건강주치의 사업 기간제 근로자(간호사) 채용 (재)공고",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586465&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "성북구보건소 농식품바우처사업 기간제근로자(영양사) 최종 합격 공지",
       "reason": "result"
@@ -29,16 +39,6 @@
     {
       "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586393&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
       "title": "성북구보건소 건강돌봄센터 기간제 근로자 채용 서류전형 합격자 발표 및 면접시험 안내",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586355&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "건강주치의사업 기간제근로자 1차 서류전형 합격자 발표 및 2차 면접심사 안내 공고",
-      "reason": "result"
-    },
-    {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586087&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "2027년 성북구보건소 농식품바우처사업 기간제 영양사 채용 공고",
       "reason": "recruitment"
     },
     {
@@ -112,6 +112,21 @@
       "reason": "recruitment"
     },
     {
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413396",
+      "title": "2027년 건강돌봄센터 기간제 근로자 채용 서류전형 합격자 및 면접시험 일정",
+      "reason": "recruitment"
+    },
+    {
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413393",
+      "title": "2027년 방역소독 기간제근로자 채용 서류전형 합격자 및 면접시험 일정 안내",
+      "reason": "recruitment"
+    },
+    {
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413384",
+      "title": "2027년 건강서비스팀 기간제근로자(방문건강관리,노인건강관리,서울형 입원생활비지원) 채용 최종합격자 및 예비합격자 공고",
+      "reason": "result"
+    },
+    {
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413373",
       "title": "2026년 서초구보건소 정신건강사업 기간제근로자 채용 최종합격자 공고",
       "reason": "result"
@@ -139,16 +154,6 @@
     {
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413250",
       "title": "2027년 방역소독사업 기간제근로자 채용 공고",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413234",
-      "title": "2027년 건강서비스팀 기간제근로자 채용 서류전형 합격자 및 면접시험 일정",
-      "reason": "recruitment"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413212",
-      "title": "서초구보건소 만성질환관리팀 기간제근로자 (간호사, 영양사) 채용공고",
       "reason": "recruitment"
     },
     {
