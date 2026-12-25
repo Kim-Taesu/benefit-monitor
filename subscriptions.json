@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-25T03:31:05.007098+09:00",
+  "fetched_at": "2026-12-26T03:31:04.384774+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
@@ -20,7 +20,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-22T03:51:05.899592+09:00",
+      "checked_at": "2026-12-26T03:31:04.384774+09:00",
       "district": "안산시 상록구",
       "units": 156,
       "area_min": 84.89,
@@ -74,7 +74,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642",
       "detail": "checked",
-      "checked_at": "2026-12-22T03:51:05.899592+09:00",
+      "checked_at": "2026-12-26T03:31:04.384774+09:00",
       "district": "양주시",
       "units": 240,
       "area_min": 49.99,
@@ -147,7 +147,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-23T03:31:03.859087+09:00",
+      "checked_at": "2026-12-26T03:31:04.384774+09:00",
       "district": "평택시",
       "units": 1,
       "area_min": 84.98,
@@ -169,8 +169,8 @@
           "special": 1,
           "price": 48680,
           "trade": {
-            "amount": 47000,
-            "month": "2026-11",
+            "amount": 77000,
+            "month": "2026-10",
             "kind": "매매"
           }
         }
@@ -194,7 +194,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-23T03:31:03.859087+09:00",
+      "checked_at": "2026-12-26T03:31:04.384774+09:00",
       "district": "영등포구",
       "units": 128,
       "area_min": 84.94,
@@ -283,8 +283,8 @@
           "special": 0,
           "price": 66100,
           "trade": {
-            "amount": 67200,
-            "month": "2026-09",
+            "amount": 66900,
+            "month": "2026-11",
             "kind": "분양권"
           }
         },
