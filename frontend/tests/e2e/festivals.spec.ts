@@ -42,6 +42,12 @@ for(const width of [390,1440])test(`festival section filters and stays separate 
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  mkdirSync('../.tools/goal-screenshots',{recursive:true});
  await section.screenshot({path:`../.tools/goal-screenshots/festivals-${width}.png`});
+ await section.locator('.pin-button').first().click();
+ await page.reload();
+ await page.locator('.saved-button').click();
+ await expect(page.locator('.saved-place a')).toContainText('[테스트] 축제 1');
+ await page.getByText('저장한 것 모두 지우기',{exact:true}).click();
+ expect(await page.evaluate(()=>localStorage.getItem('benefit-monitor:local-pins:v1'))).toBeNull();
  expect(requests.every(x=>x===origin)).toBe(true);
 });
 

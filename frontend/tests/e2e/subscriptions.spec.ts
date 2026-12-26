@@ -179,6 +179,12 @@ for(const width of [360,1280])test(`card shows per-type table, supply type and n
  await expect(card).toContainText('특공 1세대: 신혼부부 1');
  await expect(card.locator('.subs-steps')).toContainText('일반공급 11/6');
  await expect(card.getByRole('link',{name:/모집공고문 PDF/})).toHaveAttribute('href',PDF);
+ const plan=card.locator('.planner');
+ await plan.locator('summary').click();
+ await plan.getByLabel('예상 대출액(만원)').fill('50000');
+ await plan.getByLabel('세금·옵션 등 추가 비용(만원)').fill('1000');
+ await expect(plan.getByRole('status')).toHaveText('예상 자기자금 61,548만원');
+ await plan.locator('summary').click();
  await card.scrollIntoViewIfNeeded();
  await page.screenshot({path:`${process.env.BENEFIT_SCREENSHOT_DIR||'../.ax/plans/shots'}/subscriptions-card-${width}.png`});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);

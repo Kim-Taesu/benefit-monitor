@@ -381,3 +381,70 @@ body{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
  .subs .sub-filters .chip{padding-inline:10px;font-size:13px}
  .subs .sub-filters{margin-right:-18px;padding-right:18px}
 }
+
+/* 첫 화면과 생활 브리핑 */
+#panel-benefits {padding-top:4px;gap:8px}
+.site-tabs {margin:0 0 6px}
+#panel-benefits .bcard-title {font-size:19px;line-height:1.3}
+#panel-benefits .bcard-facts {font-size:14px;font-weight:600;color:var(--accent-ink)}
+#panel-benefits .card-open {text-align:left}
+#panel-benefits .bcard-fav {color:#526875}
+#panel-benefits .bcard-fav[aria-pressed=true] {color:#896000}
+.registration {font-size:13px;color:#874401}
+.pin-button {border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px;padding:6px 12px;color:var(--accent-ink);font-size:14px;white-space:nowrap;align-self:start}
+.pin-button[aria-pressed=true] {background:var(--accent-soft);border-color:var(--accent)}
+.health-row .pin-button {float:right;margin-left:8px}
+.saved-place {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:white;border-bottom:1px solid var(--line)}
+.saved-place small {display:block;color:var(--muted);margin-bottom:4px}
+.digest {grid-column:1/-1;border:1px solid #ccdeda;border-radius:16px;padding:16px;background:#edf6f4}
+.digest h2 {font-size:18px;letter-spacing:-.03em;margin-bottom:10px;color:#143f39}
+.digest-grid {display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.digest-grid>a,.digest-grid>button,.panel .digest .home-sub {display:flex;flex-direction:column;gap:4px;align-items:start;justify-content:start;margin:0;background:white;color:var(--ink);font-size:14px;text-align:left;border:0;border-radius:10px;padding:12px;text-decoration:none;line-height:1.45}
+.digest-grid strong {color:#00615d;font-size:13px}
+.digest-grid>:hover {box-shadow:inset 0 0 0 1px #7cb5ac}
+.digest .intro {background:transparent;margin:6px 0 -10px;padding:0;border:0}
+.digest .intro strong {font-size:13px;font-weight:500;color:var(--muted)}
+@media(min-width:1000px){
+ #results .card-grid:has(.digest) {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .digest {grid-column:auto;grid-row:span 2}
+ .digest-grid {grid-template-columns:1fr}
+}
+@media(max-width:767px){
+ .site-header .header-inner,.site-header .header-inner:has(.timing-toggle){display:flex;min-height:54px;padding-block:4px;flex-wrap:wrap;gap:4px}
+ .site-header .brand{font-size:14px;gap:5px}
+ .site-header .brand-mark{width:26px;height:26px}
+ .site-header .updated{font-size:11px;padding:0 3px}
+ .site-header .saved-button{font-size:12px;padding-inline:8px}
+ #panel-benefits>.tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ #panel-benefits .tools label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #panel-benefits .tools .field{min-width:0;padding-inline:6px}
+ #panel-benefits .tools select{font-size:14px;max-width:100%}
+ #panel-benefits .chip{padding-inline:11px}
+ #panel-benefits .bcard-top{gap:4px}
+ #panel-benefits .bcard{gap:5px}
+ #panel-benefits .card-grid{gap:12px}
+ .digest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:359px){
+ #panel-benefits>.tools{grid-template-columns:1fr 1fr}
+ #panel-benefits .field.grow{grid-column:1/-1}
+}
+
+.planner {background:#fff;border:1px solid var(--line);padding:0 14px;border-radius:12px;min-width:0;font-size:14px}
+.planner summary {padding:12px 0;min-height:46px;color:var(--accent-ink);font-weight:650;cursor:pointer}
+.planner summary span {float:right}
+.planner[open] {padding-bottom:12px}
+.planner p,.cart-choice,.planner label {margin:6px 0}
+.planner select,.planner input,.planner button {max-width:100%;min-height:44px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--ink)}
+.planner input,.planner select {display:block;width:100%;min-width:0;margin:4px 0}
+.planner button {color:var(--accent-ink);font-weight:bold;padding-inline:14px}
+.planner button:disabled {color:var(--muted);background:#f4f6f8}
+.cart-choice {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cart-choice small {display:block;color:var(--muted)}
+.calendar-tool {padding:6px 0;font-size:13px;color:var(--muted)}
+.calendar-tool button {min-height:44px;font-weight:650}
+.festival-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.festival-actions a {display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.festival-art {display:block;width:100%;height:64px;border-radius:9px}
+.fee-switch {display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-inline:10px}.fee-switch input{accent-color:var(--accent);width:18px;height:18px}
+.site-header svg.brand-mark {padding:0;flex-shrink:0}

@@ -149,3 +149,9 @@ export function weeklyPicks(bundle:HealthBundle,todayKst:string,kind:HealthKind|
   .sort((a,b)=>b.districts-a.districts||kindOrder(a.key)-kindOrder(b.key));
  return {kinds,districts,hasSummary};
 }
+
+// 게시일로 마감일을 추정하지 않는다.
+export function recruitmentStatus(title:string){
+ if(/모집\s*종료|접수\s*종료|신청\s*종료|모집\s*마감(?:됨|완료)|접수\s*마감(?:됨|완료)|마감되었습니다/.test(title))return '종료 안내';
+ return /모집|신청|접수/.test(title)?'접수 기간 원문 확인':'';
+}

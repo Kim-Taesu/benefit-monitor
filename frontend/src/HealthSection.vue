@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import PinButton from './PinButton.vue';
+import {healthPin} from './localPins';
+defineEmits<{pin:[key:string]}>();
 import { computed, ref } from 'vue';
-import { parseHealth, filterHealth, boardStatus } from './health';
+import { recruitmentStatus, parseHealth, filterHealth, boardStatus } from './health';
 import { formatDate } from './benefits';
 import { kstDate } from './festivals';
 import HealthWeekly from './HealthWeekly.vue';
 import { parseTabChecks, noticeReasons } from './checks';
-const props=defineProps<{raw:unknown;now:number}>();
+const props=defineProps<{pins:string[];raw:unknown;now:number}>();
 // 내 지역은 혜택 탭과 같이 쓴다(App이 기억한다).
 const district=defineModel<string>('district',{default:''});
 const PAGE=20;
@@ -51,7 +54,8 @@ const md=(d:string)=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
       <li v-for="item in visible" :key="item.district+item.id" class="health-row" :class="{hint:item.hint}">
         <div class="health-meta"><span class="category">{{ item.district }}</span><time :datetime="item.date">{{ md(item.date) }}</time><span v-if="item.hint" class="health-badge">검진·접종·프로그램</span><span v-if="admin.get(item.url)" class="health-badge admin">행정 공지 · {{ noticeReasons[admin.get(item.url)!] }}</span></div>
         <a :href="item.url" target="_blank" rel="noopener noreferrer" class="health-title">{{ item.title }}<span class="sr-only"> (새 창, {{ item.center }} 원문)</span></a>
-        <small>{{ item.center }}<template v-if="item.dept"> · {{ item.dept }}</template></small>
+        <PinButton v-if="!admin.has(item.url)" :pin="healthPin(item)" :pins="pins" @toggle="$emit('pin',$event)" />
+        <small v-if="recruitmentStatus(item.title)" class="registration">{{ recruitmentStatus(item.title) }}</small><small>{{ item.center }}<template v-if="item.dept"> · {{ item.dept }}</template></small>
       </li>
     </ul>
     <div v-else-if="!(selectedBoard&&selectedBoard.status!=='checked')" class="empty-state"><h3>조건에 맞는 공지가 없어요</h3><p>지역이나 검색어를 바꿔 보세요. 최근 60일 공지만 보여줍니다.</p></div>

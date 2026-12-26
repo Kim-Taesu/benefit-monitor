@@ -1,3 +1,4 @@
+import {escapeText,fold} from './calendar.ts';
 import type {Subscription,SubStep} from './subscriptions.ts';
 import {fingerprint} from './visit.ts';
 
@@ -71,19 +72,6 @@ export function upcoming(item:Subscription,today:string){
 }
 
 // RFC 5545 종일 일정의 종료일은 마지막 날의 다음 날이다.
-function escapeText(s:string){
- return s.replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[;,]/g,'\\$&');
-}
-function fold(line:string){
- const encoder=new TextEncoder();
- let out='',size=0;
- for(const ch of line){
-  const bytes=encoder.encode(ch).length;
-  if(size+bytes>75){out+='\r\n ';size=1;}
-  out+=ch;size+=bytes;
- }
- return out;
-}
 export function calendar(item:Subscription,step:SubStep,link:string,now:number){
  const end=new Date(Date.parse(step.end)+86400000).toISOString().slice(0,10);
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Benefit Monitor//Subscriptions//KO','BEGIN:VEVENT',

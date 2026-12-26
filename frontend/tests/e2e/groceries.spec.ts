@@ -292,3 +292,18 @@ test('without a grocery_discounts key the card has no discount line',async({page
  await expect(page.locator('.grocery-quick h3')).toContainText('고등어');
  await expect(page.locator('.grocery-quick-deals')).toHaveCount(0);
 });
+
+for(const width of [390,1440])test('장바구니 수량과 합계 '+width,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ await page.clock.install({time:new Date(NOW)});
+ await page.route('**/briefing.json',r=>r.fulfill({json:snapshot(undefined,{groceries})}));
+ await page.goto('./#groceries');
+ const cart=page.locator('#groceries .planner');
+ await cart.locator('summary').click();
+ await cart.locator('select').selectOption({index:1});
+ await cart.getByText('담기',{exact:true}).click();
+ await cart.locator('input').fill('2');
+ await expect(cart.getByRole('status')).toContainText('3,786원');
+ await cart.getByText('빼기',{exact:true}).click();
+ await expect(cart.getByRole('status')).toHaveCount(0);
+});

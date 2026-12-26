@@ -49,7 +49,12 @@ for(const width of [390,1440])test(`festival picks sit on their cards and the AI
  const chip=page.getByRole('button',{name:/이번 주말 추천/});
  expect((await chip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
  await chip.click();await expect(page.locator('#festivals article h3')).toHaveText(['[테스트] 축제 1','[테스트] 축제 2']);
- await expect(page.locator('#festivals').getByRole('button',{name:'무료'})).toHaveCount(0);
+ const fee=page.locator('#festivals').getByRole('checkbox',{name:'무료만'});
+ await expect(fee).not.toBeChecked();
+ await fee.check();
+ await expect(page.locator('#festivals article h3')).toHaveText(['[테스트] 축제 1']);
+ await fee.uncheck();
+ await expect(page.locator('#festivals article h3')).toHaveText(['[테스트] 축제 1','[테스트] 축제 2']);
  await noOverflow(page);
  if(width===390)await page.screenshot({path:`${SHOTS}/festival-390.png`,fullPage:false});
 });

@@ -26,7 +26,7 @@ export interface ReviewDocument {url:string;title:string}
 export type Review={kind:'human'}|{kind:'ai_auto';documentCount:number;documents:ReviewDocument[];checkedAt:string};
 export interface Benefit {
  source:string; sourceName:string; url:string; title:string; summary:string; conditions:string;
- districts:string[]; regions:string[]; category:string; labels:Record<string,string>;
+ entryNote?:string; districts:string[]; regions:string[]; category:string; labels:Record<string,string>;
  verified_at:string; display_until:string; valid_from:string|null; valid_until:string|null;
  deadline_at:string|null; validity_kind:string; fee_status:string; payment_terms:Record<string,string>; benefitValue:BenefitValue|null; review:Review;
 }
@@ -181,7 +181,7 @@ export function adapt(value:unknown,now=Date.now()):Briefing {
   const payment=object(i.payment_terms);const paymentTerms:Record<string,string>={};
   for(const k of ['method','funding_source','excluded_methods','minimum_spend','limit'])if(typeof payment[k]==='string')paymentTerms[k]=payment[k];
   if(safeOfficial(payment.evidence_url,source))paymentTerms.evidence_url=text(payment.evidence_url);
-  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:categories.includes(labels.category)?labels.category:!labels.category&&isExhibition({source,url:text(i.url),title:text(i.title),summary:text(i.summary)})?'문화·체험':'기타',labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
+  result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:displayCategory({source,url:text(i.url),title:text(i.title),summary:text(i.summary)},labels.category),labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
  }
  return result;
 }
@@ -192,9 +192,10 @@ export function matchesRegion(i:Benefit,region:string):boolean {
 }
 export function select(items:Benefit[],f:Filters,now=Date.now()):Benefit[] {
  const terms=f.q.toLocaleLowerCase('ko').trim().split(/\s+/).filter(Boolean);
- return items.filter(i=>matchesRegion(i,f.region)&&(!f.category||i.category===f.category)&&(!f.status||(f.status==='urgent'?timing(i,now).urgent:now-timestamp(i.verified_at)<=DAY))&&terms.every(t=>[i.title,i.summary,i.conditions,i.sourceName,...i.regions,...Object.values(i.labels)].join(' ').toLocaleLowerCase('ko').includes(t))).sort((a,b)=>{
-  // The card headline is summary; title is the original official notice headline.
-  const title=a.summary.localeCompare(b.summary,'ko');
+ const cost=terms.filter(t=>t==='무료'||t==='유료');
+ const words=terms.filter(t=>t!=='무료'&&t!=='유료');
+ return items.filter(i=>cost.every(t=>fees[i.fee_status]===t)&&matchesRegion(i,f.region)&&(!f.category||i.category===f.category)&&(!f.status||(f.status==='urgent'?timing(i,now).urgent:now-timestamp(i.verified_at)<=DAY))&&words.every(t=>[i.title,i.category,i.summary,i.conditions,i.sourceName,...i.regions,...Object.values(i.labels)].join(' ').toLocaleLowerCase('ko').includes(t))).sort((a,b)=>{
+  const title=cardHeadline(a).localeCompare(cardHeadline(b),'ko');
   if(f.sort==='title')return title;
   if(f.sort==='verified')return timestamp(b.verified_at)-timestamp(a.verified_at)||title;
   const x=timing(a,now).cutoff,y=timing(b,now).cutoff;
@@ -235,11 +236,16 @@ export function updatedLabel(v:string|null|undefined,now:number):string {
  return kstDay(n)===kstDay(now)?`오늘 ${clock} 갱신`:`${monthDay(n)} ${clock} 갱신`;
 }
 
-/** 모든 조건이 일치하는 공개 항목만 한 카드로 묶는다. 원문·승인 자료는 각 항목에 남긴다. */
+/** 같은 행사 또는 조건이 일치하는 공개 항목을 한 카드로 묶는다. 원문·승인 자료는 각 항목에 남긴다. */
 export function groupBenefits(items:Benefit[]){
  const groups=new Map<string,Benefit[]>();
- for(const item of items){
-  const key=JSON.stringify([item.source,item.title.trim(),item.summary.trim(),item.conditions.trim(),
+ for(const original of items){
+  const market=marketIdentity(original);
+  const item=market?displayMarket(original):original;
+  // 여러 공지의 행사명이 같아도 회차·기간·참가 조건이 다르면 합치지 않는다.
+  const eventTitle=item.category==='문화·체험'&&item.valid_from&&item.valid_until&&item.districts.length===1
+   ?item.title.trim().replace(/^\[(공지|안내|행사)\]\s*/,'').replace(/\s+/g,' '):item.title.trim();
+  const key=market??JSON.stringify([item.source,eventTitle,item.summary.trim(),item.conditions.trim(),
    item.valid_from,item.valid_until,item.validity_kind,item.deadline_at,item.fee_status,
    item.regions,item.districts,item.category,item.labels,item.payment_terms,item.benefitValue,item.review.kind]);
   const group=groups.get(key);
@@ -247,4 +253,54 @@ export function groupBenefits(items:Benefit[]){
   else groups.set(key,[item]);
  }
  return [...groups.values()];
+}
+
+// 공개 조건을 변경하지 않고 목록의 탐색 분류만 보완한다.
+function displayCategory(row:Pick<Benefit,'title'|'summary'|'source'|'url'>,label?:string){
+ if(label&&categories.includes(label))return label;
+ const subject=row.title+' '+row.summary;
+ if(/입주자|임대주택|장기전세|주거 지원|건강검진|예방접종/.test(subject))return '생활지원';
+ if(isExhibition(row))return '문화·체험';
+ if(/강좌|강습|교육|수업|독서논술|강의|수강생/.test(subject)||row.source==='eshare'&&/체육 프로그램/.test(subject))return '교육·강좌';
+ if(/공모전|공모사업|참가자 모집/.test(subject))return '공모·참여';
+ if(/할인|캐시백|적립|상품권 증정/.test(subject))return '할인·적립';
+ if(/체험|스케이트장|전망대|야간개장|축제|공연|마켓|도슨트|역사탐험/.test(subject))return '문화·체험';
+ return '기타';
+}
+
+// 시설 주소는 세종문화회관 공식 오시는 길(menuNo=200352) 기준.
+// 한 장소의 입장 무료 마켓만 연결한다. 예매·신청 조건이 있는 별도 행사는 제외한다.
+function marketIdentity(i:Benefit){
+ if(i.source!=='seoul'||!i.valid_from||!i.valid_until||i.deadline_at||i.benefitValue||
+    !['mixed','free'].includes(i.fee_status)||!i.summary.includes('세종문화회관 뒤뜰 예술의 정원')||
+    !i.summary.includes('겨울마켓')||/사전예약제|예약 필수|신청 필수|선착순/.test(i.conditions)||
+    !/입장 무료|입장료 없이/.test(i.conditions)||
+    !/상품.{0,6}(?:구매|유료)/.test(i.conditions))return null;
+ const name=(i.title+' '+i.summary).match(/['‘“]([^'’”]{4,40})['’”]/)?.[1];
+ return name?JSON.stringify(['market',name,i.valid_from,i.valid_until,i.labels,i.payment_terms,i.review.kind]):null;
+}
+function displayMarket(i:Benefit):Benefit {
+ return {...i,districts:['종로구'],regions:['종로구'],fee_status:'mixed',entryNote:'입장 무료 · 상품 구매 별도'};
+}
+
+export function registrationNote(item:Benefit){
+ if(/접수 종료|신청 마감됨|모집 마감됨|모집 종료|신청 종료/.test(item.title+' '+item.conditions))return '접수 종료 안내 확인';
+ if(item.deadline_at)return '';
+ if(/예약 없이|예약 불필요|예약하지 않아도/.test(item.conditions))return '';
+ if(/사전예약|사전 예약|예약제|신청 필수|선착순|모집|수강 신청/.test(item.title+' '+item.conditions))
+  return '접수 기간·잔여석 확인 필요';
+ return '';
+}
+
+/** 짧은 원제나 요약을 우선한다. 잘린 제목의 전문은 상세에 유지한다. */
+export function cardHeadline(i:Benefit){
+ if(i.entryNote&&i.summary.includes('세종문화회관'))return '세종문화회관 겨울마켓';
+ if(i.summary.length<=25)return i.summary;
+ const title=i.title.replace(/^\[공유누리\]\s*/, '').split(' · 서울특별시')[0].trim()||i.summary;
+ if(title.length<=25)return title;
+ const tail=title.split(/…|!\s+/).at(-1)?.trim();
+ if(tail&&tail.length>=7&&tail.length<=25&&!/\d/.test(title.slice(0,-tail.length)))return tail;
+ const words=Array.from(title);
+ const prefix=words.slice(0,24).join('').replace(/\s+\S{1,7}$/,'');
+ return prefix+'…';
 }

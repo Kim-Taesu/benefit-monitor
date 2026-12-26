@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FundingPlan from './FundingPlan.vue';
 import SubscriptionActions from './SubscriptionActions.vue';
 import {priceEvidence,spotlight,snapshot,writeWatches,changed,type Watches} from './subscriptionTools';
 import { computed, ref, watch, nextTick } from 'vue';
@@ -122,6 +123,7 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
       <p v-if="featuredPrice?.nearby||featuredPrice?.trade?.kind==='매매'" class="fine-print">층·옵션·세금 차이가 있어 예상 수익으로 볼 수 없어요.</p>
       <p v-else class="fine-print">{{ priceEvidence(featured.item) }}</p>
       <p class="fine-print">7일 안에 접수하는 공고 중 관심 지역과 마감일을 우선했어요. 신청 자격과 당첨 가능성은 확인하지 않았어요.</p>
+      <FundingPlan :item="featured.item" :key="featured.item.id" />
       <SubscriptionActions :key="featured.item.id" :item="featured.item" :today="today" :saved="watches[featured.item.id]" @save="updateWatch(featured.item,true)" @remove="updateWatch(featured.item,false)"/>
       <a class="spot-notice" :href="featured.item.noticePdf||featured.item.url" target="_blank" rel="noopener noreferrer">{{ featured.item.noticePdf?'모집공고문 PDF':featured.item.url===CALENDAR_PAGE?'청약홈 달력':'청약홈 공고' }} 확인 ↗</a>
     </article>
@@ -213,6 +215,7 @@ function extra(i:Subscription){return [...i.regulation,i.moveIn?`입주 ${i.move
             <p class="fine-print">모집공고에서 층·호별 금액, 확장비, 계약금 납부일과 거주·전매 조건을 확인하세요.</p>
           </details>
           <p class="fine-print">{{ priceEvidence(i) }}</p>
+          <FundingPlan :item="i" />
           <SubscriptionActions :item="i" :today="today" :saved="watches[i.id]" @save="updateWatch(i,true)" @remove="updateWatch(i,false)"/>
           <div class="subs-links">
             <a v-if="i.noticePdf" class="official-link" :href="i.noticePdf" target="_blank" rel="noopener noreferrer">모집공고문 PDF <small>자격·전매·실거주</small> <span aria-hidden="true">↓</span><span class="sr-only"> (파일 내려받기, {{ i.name }})</span></a>

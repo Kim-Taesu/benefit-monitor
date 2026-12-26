@@ -178,3 +178,32 @@ test('분 단위 마감은 해당 분 정각에 닫고 검증 시각과 잘못�
   assert.equal(adapt(snapshot([item({deadline_at})]),NOW).items.length,0);
  assert.equal(adapt(snapshot([item({verified_at:'2026-11-04T09:00+09:00'})]),NOW).items.length,0);
 });
+
+test('비용 검색은 조건 문구가 아니라 비용 상태를 기준으로 한다',()=>{
+ const rows=adapt(snapshot([item({conditions:'어린이 무료'}),item({url:'https://mediahub.seoul.go.kr/archives/2',fee_status:'free'})]),NOW).items;
+ for(const q of ['무료','무료 체험','체험 무료'])assert.deepEqual(select(rows,readFilters('?q='+q),NOW),[rows[1]]);
+ assert.deepEqual(select(rows,readFilters('?q=유료'),NOW),[rows[0]]);
+});
+
+test('분류가 없을 때만 근거 있는 활동을 분류한다',()=>{
+ for(const [summary,category] of [['보건소 심폐소생술 교육','교육·강좌'],['아파트 입주자 모집','생활지원'],['서울광장 스케이트장','문화·체험'],['상품권 증정','할인·적립'],['안내','기타']]){
+  assert.equal(adapt(snapshot([item({labels:{},title:summary,summary})]),NOW).items[0].category,category);
+ }
+});
+
+test('같은 장소·행사명·기간의 입장 무료 마켓은 출처를 보존하고 다른 날짜는 분리한다',()=>{
+ const venue='세종문화회관 뒤뜰 예술의 정원';
+ const base={labels:{},deadline_at:null,summary:venue+' 겨울마켓',title:"서울의 '커튼 콜 가든'",districts:['중구'],conditions:'입장료 없이 방문, 상품 유료',fee_status:'mixed'};
+ const rows=adapt(snapshot([item(base),item({...base,url:'https://mediahub.seoul.go.kr/archives/2',districts:['종로구'],title:'겨울마켓',summary:venue+" '커튼 콜 가든' 겨울마켓",conditions:'입장 무료, 상품 구매는 별도',fee_status:'free'})]),NOW).items;
+ const groups=groupBenefits([...rows,{...rows[1],valid_from:'2026-11-02'}]);
+ assert.equal(groups.length,2);
+ assert.equal(groups[0].length,2);
+ assert.deepEqual(groups[0][0].regions,['종로구']);
+ assert.equal(groups[0][0].fee_status,'mixed');
+});
+
+test('공통 안내 접두사만 다른 문화 행사를 묶되 회차와 조건은 지킨다',()=>{
+ const b=adapt(snapshot([item({title:'봄 음악회 1회'})]),NOW).items[0];
+ const rows=[b,{...b,title:'[공식] 봄 음악회 1회'},{...b,title:'[행사] 봄 음악회 1회'},{...b,title:'[안내] 봄 음악회 2회'}];
+ assert.deepEqual(groupBenefits(rows).map(g=>g.length),[2,1,1]);
+});

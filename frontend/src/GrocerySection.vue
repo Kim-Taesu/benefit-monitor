@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ShoppingCart from './ShoppingCart.vue';
 import { computed, ref, watch, nextTick } from 'vue';
 import GroceryQuickCheck from './GroceryQuickCheck.vue';
 import PickCard from './PickCard.vue';
@@ -64,6 +65,7 @@ function pick(c:string){category.value=c;q.value='';shown.value=PAGE;}
       <template v-if="bundle.produceDate"> 농·수산물 {{ md(bundle.produceDate) }} 조사</template><template v-if="bundle.meatDate"> · 육류·계란 {{ md(bundle.meatDate) }} 조사</template>
       · 수집 <time :datetime="bundle.fetchedAt">{{ formatDate(bundle.fetchedAt) }}</time></p>
     <p v-if="bundle.missing.length" class="fine-print">⚠️ 일부 품목 미수집: {{ bundle.missing.join(', ') }}</p>
+    <ShoppingCart :rows="bundle.rows" :key="bundle.fetchedAt" />
     <details v-if="drops.length" class="weekly-drops">
       <summary>지난주보다 저렴해진 품목 · {{ drops[0].row.name }} {{ drops[0].drop.toFixed(1) }}% 하락<span v-if="drops.length>1"> 외 {{ drops.length-1 }}건</span></summary>
       <p class="fine-print">KAMIS 동일 규격의 당일 조사값과 1주 전 가격입니다. 매장 판매가와 다를 수 있어요.</p>
