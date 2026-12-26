@@ -176,3 +176,12 @@ class PriceCoverageTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class CollectionQualityTests(unittest.TestCase):
+    def test_christmas_and_weekend(self):
+        self.assertEqual(qr._previous_weekday(qr.date(2026, 12, 28)), qr.date(2026, 12, 24))
+        self.assertEqual(qr._previous_weekday(qr.date(2026, 12, 29)), qr.date(2026, 12, 28))
+
+    def test_idle_source(self):
+        facts = qr.source_facts(dict(source_health={'idle': dict(last_success_at='2026-12-25T18:46:00Z')}), NOW)
+        self.assertIn('마지막 성공 2026-12-26T03:46+09:00', facts[0])

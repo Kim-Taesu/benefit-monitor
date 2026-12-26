@@ -283,3 +283,21 @@ class ReaderTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class CollectionRetryTests(unittest.TestCase):
+    @patch.object(eshare_api, 'sleep')
+    def test_transient_failure_and_limits(self, sleep):
+        for limit, errors, expected in [
+            (2, [TimeoutError(), Response(b'{"resultCode":"OK"}')], 2),
+            (2, [ConnectionResetError(), TimeoutError()], 2),
+            (1, [TimeoutError()], 1),
+            (2, [eshare_api.URLError('TLS')], 1),
+        ]:
+            budget = eshare_api.Budget(limit)
+            with patch.object(eshare_api, 'network_open', side_effect=errors):
+                if isinstance(errors[-1], Exception):
+                    with self.assertRaises(type(errors[-1])):
+                        eshare_api._collect_call(eshare_api.EDU_LIST, {}, KEY, budget)
+                else:
+                    self.assertEqual(eshare_api._collect_call(eshare_api.EDU_LIST, {}, KEY, budget), [])
+            self.assertEqual(budget.used, expected)

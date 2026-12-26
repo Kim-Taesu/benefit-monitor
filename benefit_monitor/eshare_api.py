@@ -20,7 +20,8 @@ import json
 import os
 import re
 from threading import Lock
-from urllib.error import HTTPError
+from time import sleep
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, urlsplit
 from urllib.request import Request, build_opener
 from zoneinfo import ZoneInfo
@@ -97,6 +98,19 @@ def call(path, body, api_key, budget):
     return [r for r in rows if isinstance(r, dict)]
 
 
+def _collect_call(path, body, api_key, budget):
+    """Retry a read-only collection query once, charging both attempts."""
+    try:
+        return call(path, body, api_key, budget)
+    except (TimeoutError, ConnectionResetError, URLError) as error:
+        if isinstance(error, URLError) and not isinstance(error.reason, (TimeoutError, ConnectionResetError)):
+            raise
+        if budget.used >= budget.limit:
+            raise
+    sleep(1)
+    return call(path, body, api_key, budget)
+
+
 def text(fragment):
     fragment = re.sub(r"<[^>]+>", " ", str(fragment or ""))
     return " ".join(html.unescape(fragment).replace("​", " ").split())
@@ -132,7 +146,7 @@ def education_candidates(api_key, now, domains, budget):
                  updEndYmd=today.strftime("%Y%m%d"))
     listed = []
     for page in range(1, MAX_LIST_PAGES + 1):
-        rows = call(EDU_LIST, dict(pageNo=page, **query), api_key, budget)
+        rows = _collect_call(EDU_LIST, dict(pageNo=page, **query), api_key, budget)
         listed += rows
         if len(rows) < ROWS:
             break
@@ -140,7 +154,7 @@ def education_candidates(api_key, now, domains, budget):
                                  if isinstance(r.get("rsrcNo"), str) and official(str(r.get("instUrlAddr") or ""), domains)))
     details = []
     for start in range(0, len(numbers), DETAIL_BATCH):
-        details += call(DETAIL, dict(rsrcNoList=numbers[start:start + DETAIL_BATCH]), api_key, budget)
+        details += _collect_call(DETAIL, dict(rsrcNoList=numbers[start:start + DETAIL_BATCH]), api_key, budget)
     counts = dict(listed=len(listed), outside_allowlist=len(listed) - len(numbers), unusable=0, no_text=0, capped=0)
     picked, per_institution = [], {}
     for row in sorted(details, key=lambda r: (str(r.get("updYmd") or ""), str(r.get("rsrcNo") or "")), reverse=True):

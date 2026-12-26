@@ -42,7 +42,9 @@ def _kst_day(value):
 
 def _previous_weekday(day):
     day -= timedelta(days=1)
-    while day.weekday() >= 5:
+    # Fixed Korean public holidays. Movable and substitute holidays still need review.
+    fixed = {(1, 1), (3, 1), (5, 5), (6, 6), (8, 15), (10, 3), (10, 9), (12, 25)}
+    while day.weekday() >= 5 or (day.month, day.day) in fixed:
         day -= timedelta(days=1)
     return day
 
@@ -243,7 +245,7 @@ from .cloud_state import MAX_CIPHER as STATE_CAP  # 16 MiB since 2026-11-29
 STATE_ERROR, STATE_WARN = tuning.value('quality.state_error_share'), tuning.value('quality.state_warn_share')
 # Right after collection, before the AI run, these are still yesterday's or not there yet (2026-11-25: the
 # post-collection report failed on a hidden grocery pick and empty topic cards that the AI run then filled).
-AI_SECTIONS = {'festival', 'benefit', 'subscription', 'grocery', '주제'}
+AI_SECTIONS = {'festival', 'benefit', 'subscription', 'grocery', '주제', 'AI 점검'}
 
 
 # The AI run starts no paid work when the packed runtime is above age_state.PREFLIGHT_PACKED (7.5 MiB until 2026-11-29, now 15 MiB; 93.75% of the
@@ -333,10 +335,8 @@ def source_facts(data, now):
     for source in sorted(k for k in set(visible) | set(waiting) if isinstance(k, str) and re.fullmatch('[a-z0-9_-]+', k)):
         health = (data.get('source_health') or {}).get(source, {})
         failures = health.get('consecutive_failures', 0)
-        if not (failures or waiting[source] or visible[source]):
-            continue
         try:
-            success = _kst_day(health.get('last_success_at')).isoformat()
+            success = datetime.fromisoformat(health.get('last_success_at')).astimezone(KST).isoformat(timespec='minutes')
         except (ValueError, TypeError):
             success = '미확인'
         age = f'{oldest[source]}일' if source in oldest else '미확인'
