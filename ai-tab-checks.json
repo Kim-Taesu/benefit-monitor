@@ -37,11 +37,6 @@
       "reason": "result"
     },
     {
-      "url": "https://www.sb.go.kr/bogunso/selectBbsNttView.do?key=271&bbsNo=64&nttNo=9586393&searchCtgry=&searchCnd=all&searchKrwd=&integrDeptCode=&startDate=&endDate=&pageIndex=1",
-      "title": "성북구보건소 건강돌봄센터 기간제 근로자 채용 서류전형 합격자 발표 및 면접시험 안내",
-      "reason": "recruitment"
-    },
-    {
       "url": "https://www.gangseo.seoul.kr/health/ht060701/326731?srchCtgry=&srchStdg=&curPage=&srchKey=&srchText=&srchBeginDt=&srchEndDt=",
       "title": "서울특별시 강서구 지역보건의료심의위원회 위원 모집 안내",
       "reason": "personnel"
@@ -112,6 +107,11 @@
       "reason": "recruitment"
     },
     {
+      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413425",
+      "title": "서초구 생애초기건강관리사업 시간선택제임기제공무원(다급) 채용 재공고",
+      "reason": "recruitment"
+    },
+    {
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413396",
       "title": "2027년 건강돌봄센터 기간제 근로자 채용 서류전형 합격자 및 면접시험 일정",
       "reason": "recruitment"
@@ -150,11 +150,6 @@
       "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413284",
       "title": "건강증진팀 기간제근로자(운동사, 영양사) 채용 서류전형 합격자 및 면접시험 일정 안내",
       "reason": "result"
-    },
-    {
-      "url": "https://www.seocho.go.kr/site/sh/ex/bbs/View.do?cbIdx=91&bcIdx=413250",
-      "title": "2027년 방역소독사업 기간제근로자 채용 공고",
-      "reason": "recruitment"
     },
     {
       "url": "https://health.gangnam.go.kr/web/community/notice/1076772/view.do",
