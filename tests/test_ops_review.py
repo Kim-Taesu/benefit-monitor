@@ -104,6 +104,19 @@ class RefreshTests(unittest.TestCase):
             again, calls = self.run_refresh(tmp, {'status': 'validated_draft', 'run_id': 'run1'}, good)
             self.assertEqual((calls, again['status']), ([], 'already_tried'))
 
+    def test_mixed_rejected_run_keeps_only_verified_quotes(self):
+        good = dict(ref='item:0', field='summary', quote='오는 29일까지', issue='date_mismatch')
+        mixed = {'findings': [dict(good, field='unknown', quote='유출 금지'), good, dict(good, quote='없는 인용')]}
+        with tempfile.TemporaryDirectory() as tmp:
+            save(Path(tmp) / 'runs/run1/normalized-output.json', mixed)
+            result, calls = self.run_refresh(tmp, {'status':'rejected_draft','run_id':'run1'})
+            self.assertEqual(calls, ['ops_review'])
+            self.assertEqual(result['status'], 'partial')
+            self.assertEqual(result['findings'], [good])
+            self.assertEqual(result['invalid'], 2)
+            self.assertNotIn('유출 금지', str(result))
+            self.assertNotIn('없는 인용', str(result))
+
     def test_bad_answer_is_rejected_and_failures_never_raise(self):
         with tempfile.TemporaryDirectory(dir=Path(ops_review.__file__).resolve().parents[1]) as tmp:
             bad = {'findings': [dict(ref='item:0', field='summary', quote='지어낸 문장', issue='date_mismatch')]}

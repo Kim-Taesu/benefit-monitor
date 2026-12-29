@@ -79,6 +79,21 @@ class ReviewTests(unittest.TestCase):
             self.assertIn('number', sp.review(one(DH, line), HOST), line)
         self.assertIn('number', sp.review(draft(summary=SUMMARY + ' 총 113세대예요.'), HOST))
 
+    def test_short_rank_requires_both_steps_on_the_same_complex(self):
+        from benefit_monitor import wire_format as w
+        def decode(host, summary):
+            return w.subscription_from_wire(dict(draft(summary), wire_version=w.SUBSCRIPTION_WIRE), host)
+        short = SUMMARY.replace('1순위와 2순위', '1·2순위')
+        clean = decode(HOST, short)
+        self.assertIn('1순위·2순위', clean['summary'])
+        self.assertEqual(sp.review(clean, HOST), [])
+        for bad in (short.replace('1·2', '11·2'), short.replace('1·2', '1·2순위 3곳'),
+                    '디에이치 신반포에스테라는 1·2순위 접수가 있어요.'):
+            self.assertTrue(sp.review(decode(HOST, bad), HOST))
+        host = deepcopy(HOST)
+        next(c for c in host['candidates'] if c['id'] == JH)['steps'] = [dict(label='2순위')]
+        self.assertTrue(sp.review(decode(host, short), host))
+
     def test_ranked_rounds_are_facts_not_numbers(self):
         self.assertEqual(sp.review(one(BU, '특별공급 다음 1순위·2순위'), HOST), [])
         self.assertIn('fact', sp.review(one(DH, '1순위 접수'), HOST))  # an 임의공급 has no 1순위 step

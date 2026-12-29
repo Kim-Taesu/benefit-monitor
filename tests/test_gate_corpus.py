@@ -119,6 +119,16 @@ class UsageTests(unittest.TestCase):
                     dict(id=RUN_B, status='completed', charged_microdollars=3000)]
             self.assertEqual(set(ai_usage.summarize(rows, tmp)), {'benefit', 'festival:measure'})
 
+    def test_visibility_only_tracks_same_day_public_picks(self):
+        briefing = dict(generated_at='2026-12-28T19:20:00Z',
+                        benefit_pick=dict(source='rule', picks=[{}]),
+                        subscription_pick=dict(source='ai', day='2026-12-29', picks=[{}]),
+                        festival_pick=dict(source='ai', day='2026-12-28', picks=[{}]))
+        self.assertEqual(ai_usage.pick_visibility(briefing, '2026-12-29'),
+                         dict(benefit=False, subscription=True, festival=False, grocery=False))
+        self.assertEqual(ai_usage.pick_visibility(briefing, '2026-12-28'), {})
+        self.assertEqual(ai_usage.pick_visibility({}, '2026-12-29'), {})
+
     def test_history_keeps_one_row_per_day_and_31_days(self):
         history = None
         for day in range(1, 40):

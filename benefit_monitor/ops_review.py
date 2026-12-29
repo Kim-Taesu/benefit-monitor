@@ -185,6 +185,23 @@ def public_findings(draft):
     return [{k: f[k] for k in ('ref', 'field', 'issue', 'quote')} for f in draft['findings'][:MAX_FINDINGS]]
 
 
+def checked_findings(draft, host):
+    """검증한 인용만 보고한다. 형식이 잘못된 응답과 전부 잘못된 지적은 거절한다."""
+    errors = review(draft, host)
+    if 'draft_shape' in errors:
+        return {'status': 'rejected', 'errors': errors}
+    rows = draft['findings']
+    valid = [f for f in rows if not review({'findings': [f]}, host)] if errors else rows
+    if errors and not valid:
+        return {'status': 'rejected', 'errors': errors[:20]}
+    kept, dropped = screen(valid, host)
+    result = {'status': 'completed', 'findings': public_findings({'findings': kept}),
+              'total': len(rows), 'screened': dropped}
+    if errors:
+        result.update(status='partial', invalid=len(rows) - len(valid), errors=errors[:20])
+    return result
+
+
 def refresh(root, now, data, execute=True):
     """At most one paid call a day, after publication; the attempt is stored before the call so a crash cannot
     open a second one. Returns a public-safe summary; never raises."""
@@ -209,18 +226,15 @@ def refresh(root, now, data, execute=True):
         if model.get('reason'):
             # 2026-11-27: a stop before any request showed no cause. safe_reason text, exit code or class name only.
             result['reason'] = str(model['reason'])[:120]
-        if model.get('status') == 'validated_draft':
-            draft = load(TRIAL_RUNS / model['run_id'] / 'result.json', None)
-            errors = review(draft, current)
-            if errors:
-                result = {'status': 'rejected', 'errors': errors}
+        if model.get('status') in ('validated_draft', 'rejected_draft'):
+            folder = TRIAL_RUNS / model['run_id']
+            # Only the normalized output has passed the wire envelope check.
+            filename = 'result.json' if model['status'] == 'validated_draft' else 'normalized-output.json'
+            draft = load(folder / filename, None)
+            if draft is None:
+                result = {'status': 'rejected', 'errors': ['draft_shape']}
             else:
-                kept, dropped = screen(draft['findings'], current)
-                result = {'status': 'completed', 'findings': public_findings({'findings': kept}),
-                          'total': len(draft['findings']), 'screened': dropped}
-        elif model.get('status') == 'rejected_draft':
-            result = {'status': 'rejected', 'errors': [str(e)[:80] for e in load(
-                TRIAL_RUNS / model['run_id'] / 'validation.json', {}).get('errors', [])][:20]}
+                result = checked_findings(draft, current)
         state['days'][day].update(status=result['status'], run_id=model.get('run_id'))
         save(state_path, state)
         return result

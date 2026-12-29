@@ -265,10 +265,12 @@ def publish_snapshot(root,store,now,key,*,expected_sha,crawl=None):
     if not isinstance(commit,str) or not re.fullmatch('[0-9a-f]{40}',commit):raise ValueError('immutable snapshot commit required')
     actions_request(store,'actions/workflows/briefing-pages.yml/dispatches',body={'ref':'main','inputs':{
         'deploy_approved_snapshot':'true','snapshot_commit':commit,'expected_code_sha':code}})
-    return {'status':'dispatched_not_yet_verified','snapshot_commit':commit,'code_sha':code,'ref':'main'}
+    from .ai_usage import pick_visibility
+    return {'status':'dispatched_not_yet_verified','snapshot_commit':commit,'code_sha':code,'ref':'main',
+            'pick_visibility':pick_visibility(clean, now.astimezone(SEOUL).date().isoformat())}
 
 
-def day_review(root,store,now,start):
+def day_review(root,store,now,start,visibility=None):
     """After the day's paid work (2026-11-24): the AI operations review of the published page (one paid request,
     phase F 2026-11-25, report only), per-kind usage and cost to briefing-data ai-usage.json, and the gate corpus
     extended and replayed with the current code. Codes, counts and quotes of public text only; never fails the day.
@@ -279,6 +281,9 @@ def day_review(root,store,now,start):
     except Exception as error:review={'status':'failed','reason':type(error).__name__}
     try:kinds=ai_usage.summarize(TrialBudget(safe_path(root,BUDGET)).summary()['requests'][start:],runs)
     except Exception:kinds={}
+    for kind, shown in (visibility or {}).items():
+        if kind in kinds:
+            kinds[kind]['shown'] = shown
     try:corpus=gate_corpus.daily(store,runs,now,os.environ.get('GITHUB_SHA',''))
     except Exception as error:corpus={'status':'failed','reason':type(error).__name__}
     runtime=runtime_report(root)
@@ -471,7 +476,7 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         write_ai_status(root,'ok' if status=='completed' else 'failed',day,now);upload_ai_status(root,store)
         delivery=publish_snapshot(root,store,now,key,expected_sha=public_lease,crawl=crawl)
         session.finish(day,'completed')
-        try:review=day_review(root,store,now,summary['requests'])  # After publication: it never delays or blocks the day.
+        try:review=day_review(root,store,now,summary['requests'],delivery.get('pick_visibility'))  # After publication: it never delays or blocks the day.
         except Exception:review={}
         # 2026-11-28: the review's paid answers, probe record and day record were written after the runtime save
         # and lost every day. Save once more; a failure here leaves the published day as it is.

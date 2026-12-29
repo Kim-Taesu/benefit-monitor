@@ -19,9 +19,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: quality-report
-  cancel-in-progress: true
+# Read-only runs are independent. A later AI run can skip its own freshness
+# check and must never replace a pending or running collection report.
 
 jobs:
   report:

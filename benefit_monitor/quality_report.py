@@ -191,6 +191,19 @@ WHAT = {'research': '자동 공개 혜택', 'verify': '자동 공개 혜택(재�
 IDLE_DAYS = tuning.value('quality.idle_days')
 
 
+def _pick_history(days, kind, end):
+    """이전 형식의 원장, 누락일, 미호출일을 미노출로 세지 않는다."""
+    by_day = {d['day']: d.get('kinds', {}).get(kind, {}) for d in days}
+    window = [by_day.get((end - timedelta(days=i)).isoformat(), {}) for i in range(IDLE_DAYS)]
+    results = [r.get('shown') if r.get('requests') and (r.get('usd') or 0) > 0 else None for r in window]
+    streak = 0
+    for shown in results:
+        if shown is not False:
+            break
+        streak += 1
+    return results.count(True), sum(type(v) is bool for v in results), streak
+
+
 def _ai_value(data, usage, *, check_visibility=True):
     """Facts: cost and visible result per kind. Warnings: a kind that paid for IDLE_DAYS with nothing visible
     today, and gate decisions that the current code would change."""
@@ -212,7 +225,15 @@ def _ai_value(data, usage, *, check_visibility=True):
         shown = visible.get(base)
         facts.append(f'AI {kind}: 오늘 {today.get("requests", 0)}건 ${today.get("usd", 0):.4f} · 최근 {len(paid)}일 ${cost:.4f}'
                      + (f' → {WHAT[base]} {shown}' if shown is not None and not kind.endswith(':measure') else ''))
-        if check_visibility and shown == 0 and len(paid) >= IDLE_DAYS and not kind.endswith(':measure'):
+        if kind in ('benefit', 'subscription', 'festival', 'grocery'):
+            end = _kst_day(data['generated_at']) if data.get('generated_at') else date.fromisoformat(last['day'])
+            successes, known, streak = _pick_history(week, kind, end)
+            rate = f'{successes}/{known} ({successes / known:.0%})' if known else '미확인'
+            facts.append(f'{kind} 최근 {IDLE_DAYS}일 유료 추천 표시율 {rate} · 연속 미노출 {streak}일')
+            if check_visibility and shown == 0 and (streak >= 3 or (known == IDLE_DAYS and successes * 2 < known)):
+                found.append(Finding('warn', 'AI', f'{kind}: 최근 {IDLE_DAYS}일 유료 추천 표시율 {rate} · '
+                                     f'{streak}일 연속 비용을 썼지만 추천이 표시되지 않았습니다'))
+        elif check_visibility and shown == 0 and len(paid) >= IDLE_DAYS and not kind.endswith(':measure'):
             found.append(Finding('warn', 'AI', f'{kind}: {len(paid)}일 동안 ${cost:.4f}를 썼지만 오늘 공개본에 보이는 결과({WHAT[base]})가 없습니다'))
     # Phase F (2026-11-25): the AI review of the published page. Findings are warnings for a person to look at;
     # they never fail the report on their own, and the model never decides anything here.
@@ -227,7 +248,9 @@ def _ai_value(data, usage, *, check_visibility=True):
                              + (f'(코드가 오탐으로 버린 {screened}개 제외)' if screened else '') + f': {top}'))
     elif screened:
         facts.append(f'AI 공개 화면 점검: 지적 {screened}개 모두 코드가 오탐으로 버림')
-    if review and review.get('status') not in ('completed', 'no_entries', 'already_tried'):
+    if review.get('status') == 'partial':
+        found.append(Finding('warn', 'AI 점검', f'인용 검증에서 지적 {review["invalid"]}건 제외 · {review["errors"]}'))
+    elif review and review.get('status') not in ('completed', 'no_entries', 'already_tried'):
         found.append(Finding('warn', 'AI 점검', f'AI 공개 화면 점검 상태: {review.get("status")} {review.get("errors") or ""}'.rstrip()))
     corpus = last.get('gate_corpus') or {}
     if corpus and corpus.get('status') != 'ok':

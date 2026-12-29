@@ -130,6 +130,18 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(bp.review(one(CID, '결제액 추가 페이백, 상품권으로 받아요'), HOST), [])
         self.assertEqual(bp.review(one(BID, '야간 자율주행버스 체험'), HOST), [])
 
+    def test_summary_distinguishes_names_from_particles_and_parts_of_words(self):
+        for title, phrase in [("'광화문 마켓'에서 즐기는 크리스마스", '서울광장에서 스케이트를'),
+                              ('서울광장 겨울 나들이', '겨울숲 체험을'),
+                              ('미리 살수록 커지는 상품권', '미리내집을'),
+                              ('전시 연계 해설', '전시해설을'),
+                              ('시니어 동행상점', '시니어핏을')]:
+            host = bp.host([dict(YOGA, title=title), ROOM, BUS, dict(COGPE, title=phrase)], NOW)
+            self.assertEqual(bp.review(draft(summary=phrase+' 즐기고 화상면접실도 살펴보세요.'), host), [], title)
+        host = bp.host([dict(YOGA, title="'광화문 마켓'에서 즐기는 크리스마스"), ROOM, BUS, COGPE], NOW)
+        for word in ['광화문 마켓에서', '광화문 마켓도']:
+            self.assertIn('summary_item', bp.review(draft(summary=word+' 야간 자율주행버스와 함께 즐겨 보세요.'), host))
+
     def test_summary_names_unpicked_benefit(self):
         bad = bp.review(draft(summary='화상면접실은 무료로 쓰고 요가 강좌도 무료예요 확인해 보세요.',
                               picks=[dict(id=RID, line='화상면접실 이용'), dict(id=BID, line='버스 체험'), dict(id=CID, line='상품권으로 받아요')]), HOST)

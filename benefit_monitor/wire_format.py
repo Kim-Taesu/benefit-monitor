@@ -438,7 +438,33 @@ def benefit_from_wire(wire, host):
 
 
 def subscription_from_wire(wire, host):
-    return _pick_from_wire(wire, SUBSCRIPTION_WIRE)
+    from .subscription_pick import _names
+    draft = _pick_from_wire(wire, SUBSCRIPTION_WIRE)
+    if not isinstance(draft['picks'], list) or not isinstance(draft['summary'], str):
+        return draft
+    if any(not isinstance(p, dict) or not isinstance(p.get('id'), str)
+           or not isinstance(p.get('line'), str) for p in draft['picks']):
+        return draft
+    if not any('순위' in text for text in [draft['summary'], *(p['line'] for p in draft['picks'])]):
+        return draft
+    rows = {c['id']: c for c in (host or {}).get('candidates', [])}
+    if not draft['picks'] or any(p['id'] not in rows for p in draft['picks']):
+        return draft
+    chosen = [rows[p['id']] for p in draft['picks']]
+
+    def expand(text, candidates):
+        # 두 단계가 한 단지에 모두 남아 있을 때만 표기를 풀고 기존 검사를 거친다.
+        if all({'1순위', '2순위'} <= {s['label'] for s in c['steps']} for c in candidates):
+            return re.sub(r'(?<![0-9A-Za-z])1\s*[·ㆍ/]\s*2순위', '1순위·2순위', text)
+        return text
+
+    def clause(match):
+        text = match.group()
+        named = [c for c in chosen if any(n in text for n in _names(c['name']))]
+        return expand(text, named or chosen)
+
+    return dict(summary=re.sub(r'[^.!?,]+', clause, draft['summary']),
+                picks=[dict(p, line=expand(p['line'], [c])) for p, c in zip(draft['picks'], chosen)])
 
 
 def notice_triage_wire_schema(host):
@@ -510,7 +536,7 @@ WIRES = {
     'health': (HEALTH_WIRE, health_wire_schema, health_from_wire, (health_from_wire,)),
     'festival': (FESTIVAL_WIRE, festival_wire_schema, festival_from_wire, (_pick_from_wire,)),
     'benefit': (BENEFIT_WIRE, benefit_wire_schema, benefit_from_wire, (_pick_from_wire,)),
-    'subscription': (SUBSCRIPTION_WIRE, subscription_wire_schema, subscription_from_wire, (_pick_from_wire,)),
+    'subscription': (SUBSCRIPTION_WIRE, subscription_wire_schema, subscription_from_wire, (_pick_from_wire, subscription_from_wire)),
     'notice_triage': (NOTICE_TRIAGE_WIRE, notice_triage_wire_schema, notice_triage_from_wire, (notice_triage_from_wire,)),
     'festival_check': (FESTIVAL_CHECK_WIRE, festival_check_wire_schema, festival_check_from_wire, (festival_check_from_wire,)),
     'ops_review': (OPS_REVIEW_WIRE, ops_review_wire_schema, ops_review_from_wire, (ops_review_from_wire,)),

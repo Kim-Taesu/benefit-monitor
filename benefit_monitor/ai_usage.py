@@ -10,6 +10,8 @@ requests without a run folder (web search follow-ups, grammar probes) as `other`
 """
 import base64
 from collections import defaultdict
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import json
 from pathlib import Path
 
@@ -49,6 +51,22 @@ def summarize(rows, runs):
         entry['usd'] += (row.get('charged_microdollars') or 0) / 1_000_000
         entry['web_searches'] += _searches(row)
     return {k: dict(v, usd=round(v['usd'], 6)) for k, v in sorted(kinds.items())}
+
+
+def pick_visibility(briefing, day):
+    """당일 공개본에서 확인한 추천 표시 여부만 기록한다. 과거 자료는 미확인으로 둔다."""
+    try:
+        generated = datetime.fromisoformat(briefing['generated_at'])
+        if generated.tzinfo is None or generated.astimezone(ZoneInfo('Asia/Seoul')).date().isoformat() != day:
+            return {}
+        result = {}
+        for kind in ('benefit', 'subscription', 'festival', 'grocery'):
+            pick = briefing.get(kind + '_pick') or {}
+            result[kind] = bool(pick.get('source') == 'ai' and pick.get('picks')
+                                and pick.get('day', day) == day)
+        return result
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return {}
 
 
 def add_day(history, day, kinds, corpus=None, review=None, runtime=None):
@@ -103,6 +121,8 @@ def markdown(kinds, corpus=None, review=None, runtime=None, discovery=None):
     if review:
         lines += ['', '## AI 공개 화면 점검', '', f'- 상태: {review.get("status")}']
         lines += [f'- `{f["ref"]}` {f["field"]} — {f["issue"]}: “{f["quote"]}”' for f in review.get('findings') or []]
+        if review.get('invalid'):
+            lines.append(f'- 인용 검증에서 제외한 지적 {review["invalid"]}건')
         if review.get('errors'):
             lines.append(f'- 거절 사유: {", ".join(review["errors"])}')
         if review.get('screened'):

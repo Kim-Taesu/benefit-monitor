@@ -100,7 +100,12 @@ GENERIC = ('혜택', '행사', '안내', '서비스', '프로그램', '이벤트
 
 def _names(rows):
     """{candidate id: distinctive title parts}: quoted text plus title words of 2+ characters unique to that title."""
-    words = {c['id']: {w for w in WORD.findall(c['title']) if len(w) >= NAME_MIN and not any(g in w for g in GENERIC)} for c in rows}
+    words = {
+        c['id']: {w for w in WORD.findall(c['title'])
+                  if len(w) >= NAME_MIN and not w.isdigit() and not PARTICLE.fullmatch(w)
+                  and not any(g in w for g in GENERIC)}
+        for c in rows
+    }
     names = {}
     for c in rows:
         quoted = [q.strip() for q in QUOTED.findall(c['title'])]
@@ -132,7 +137,14 @@ def _mentions(text, rows):
     found = []
     for c in rows:
         for name in names[c['id']]:
-            for m in re.finditer(re.escape(name), text):
+            # 짧은 제목 낱말은 독립된 단어나 조사가 붙은 형태만 인정한다.
+            # '미리내집'의 '미리', '겨울숲'의 '겨울'은 별개 행사명이 아니다.
+            pattern = re.escape(name)
+            if WORD.fullmatch(name) and (len(name) == NAME_MIN or any(
+                    name in other['title'] for other in rows if other['id'] != c['id'])):
+                pattern = (r'(?<![0-9A-Za-z가-힣])' + pattern
+                           + r'(?=(?:에서|까지|부터|으로|에도|이라면|입니다|은|는|이|가|을|를|에|와|과|도|로|만|의)?(?![0-9A-Za-z가-힣]))')
+            for m in re.finditer(pattern, text):
                 found.append((m.end(), len(name), c))
     return [(end, c) for end, _, c in sorted(found, key=lambda f: (f[0], f[1]))]
 

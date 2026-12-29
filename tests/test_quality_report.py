@@ -92,11 +92,33 @@ class TopicTests(unittest.TestCase):
 
 class StageAndStateTests(unittest.TestCase):
     def test_only_final_warns_about_paid_but_invisible_results(self):
-        usage = dict(days=[dict(day='2026-11-24', kinds={'benefit': dict(requests=1, usd=.01)})] * qr.IDLE_DAYS)
+        usage = dict(days=[dict(day=f'2026-11-{day}', kinds={'benefit': dict(requests=1, usd=.01, shown=False)})
+                           for day in range(18, 25)])
         for stage in ('collection', 'final'):
             found, facts = qr.report(sections(items=[], status='partial'), NOW, usage=usage, stage=stage)
             self.assertEqual(any('썼지만' in f.message for f in found), stage == 'final')
             self.assertTrue(any('AI benefit' in fact for fact in facts))
+
+    def test_pick_history_uses_real_days_and_breaks_streak_on_missing_data(self):
+        rows = [dict(day=f'2026-11-{day}', kinds={'subscription': dict(requests=1, usd=.01, shown=day != 24)})
+                for day in range(18, 25)]
+        def check():
+            return qr._ai_value(sections(), dict(days=rows))
+        found, facts = check()
+        self.assertFalse(found)
+        self.assertIn('6/7', str(facts))
+        for row in rows[-3:]:
+            row['kinds']['subscription']['shown'] = False
+        self.assertIn('3일 연속', check()[0][0].message)
+        del rows[-2]['kinds']['subscription']['shown']
+        self.assertFalse(check()[0])
+        rows.pop(-2)
+        self.assertFalse(check()[0])
+
+    def test_quality_workflows_do_not_cancel_each_other(self):
+        workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/quality-report.yml').read_text()
+        self.assertNotIn('group: quality-report', workflow)
+        self.assertIn("steps.data.outputs.fresh == 'true'", workflow)
 
     def test_missing_festivals_excludes_ended_and_present_ids(self):
         before = dict(festivals=dict(items=[dict(id='a', name='종료', end='2026-11-23'),
