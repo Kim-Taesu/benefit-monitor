@@ -107,7 +107,7 @@ class RefreshTests(unittest.TestCase):
     def test_mixed_rejected_run_keeps_only_verified_quotes(self):
         good = dict(ref='item:0', field='summary', quote='오는 29일까지', issue='date_mismatch')
         mixed = {'findings': [dict(good, field='unknown', quote='유출 금지'), good, dict(good, quote='없는 인용')]}
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir=Path(ops_review.__file__).resolve().parents[1]) as tmp:
             save(Path(tmp) / 'runs/run1/normalized-output.json', mixed)
             result, calls = self.run_refresh(tmp, {'status':'rejected_draft','run_id':'run1'})
             self.assertEqual(calls, ['ops_review'])
