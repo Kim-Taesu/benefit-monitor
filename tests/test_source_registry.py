@@ -23,6 +23,25 @@ class SourceRegistryTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(ROOT / 'scripts/generate_sources.py'), '--check'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_retired_approvals_are_archived_and_cached_rows_do_not_break_collection(self):
+        from datetime import datetime
+        from benefit_monitor import cli, publish
+        from benefit_monitor.store import save
+        now = datetime.fromisoformat("2026-12-29T04:20:00+09:00")
+        config = build_config(ROOT)
+        publish.releases(ROOT, config, now)
+        archive = json.loads((ROOT / 'docs/ai/retired-releases-20261229.json').read_text())
+        self.assertEqual(len(archive), 5)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            save(root / 'sources.yaml', config)
+            save(root / 'sources/_config.json', {})
+            save(root / 'cache/verified_items.json', [{k:v for k,v in r.items() if k != 'public_release'} for r in archive])
+            from unittest.mock import patch
+            with patch('benefit_monitor.source_registry.load', return_value=load(ROOT)):
+                cli.run(root, now=now)
+            self.assertEqual(json.loads((root / 'cache/verified_items.json').read_text()), [])
+
     def test_every_definition_passes_schema_and_names_existing_code(self):
         settings, definitions = load(ROOT)
         self.assertEqual([d['id'] for d in definitions if d['status'] == 'active'], settings['source_order'])
@@ -55,11 +74,11 @@ class SourceRegistryTests(unittest.TestCase):
             shutil.copytree(ROOT / 'benefit_monitor', root / 'benefit_monitor')
             shutil.copytree(ROOT / 'tests', root / 'tests', ignore=shutil.ignore_patterns('__pycache__'))
             config = json.loads((root / 'sources/_config.json').read_text())
-            config['source_order'].remove('heritage')
+            config['source_order'].remove('sh')
             (root / 'sources/_config.json').write_text(json.dumps(config))
-            with self.assertRaisesRegex(ValueError, 'heritage'):
+            with self.assertRaisesRegex(ValueError, 'sh'):
                 load(root)
-            config['source_order'].append('heritage')
+            config['source_order'].append('sh')
             (root / 'sources/_config.json').write_text(json.dumps(config))
             (root / 'benefit_monitor/collectors/public.py').unlink()
             with self.assertRaisesRegex(ValueError, 'code path missing'):

@@ -82,6 +82,19 @@ class MssPressTests(unittest.TestCase):
         self.assertIn(ONNURI, [item["url"] for item in found])
         self.assertTrue(all(item["source"] == "mss_press" and item["needs_recheck"] for item in found))
 
+    def test_robots_timeout_stops_same_host_only_for_this_run(self):
+        from urllib.error import URLError
+        robots = {}
+        with patch("benefit_monitor.collectors.html.fetch", side_effect=URLError(TimeoutError())) as fetch:
+            with self.assertRaises(URLError):
+                collect(mss_source(), robots)
+            with self.assertRaises(TimeoutError):
+                collect(dict(mss_source(), id="mafra_press"), robots)
+            self.assertEqual(fetch.call_count, 1)
+            with self.assertRaises(URLError):
+                collect(mss_source(), {})
+            self.assertEqual(fetch.call_count, 2)
+
     def test_same_run_reuses_korea_kr_robots(self):
         # government reads www.korea.kr robots first in the same run; mss_press then costs the list page only.
         definition = json.loads((ROOT / "sources/government.json").read_text(encoding="utf-8"))

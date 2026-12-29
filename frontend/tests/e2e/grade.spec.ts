@@ -5,8 +5,8 @@ test('failing sources warn on the card and the trust grade is explained in the d
  await page.clock.install({time:new Date(NOW)});
  const items=[item({valid_until:'2026-11-20',deadline_at:null,display_until:'2026-11-20T00:00:00+09:00'}),
   item({url:'https://mediahub.seoul.go.kr/archives/2',summary:'[테스트] 상시 안내',validity_kind:'ongoing',valid_until:null,deadline_at:null,display_until:'2026-11-20T00:00:00+09:00'}),
-  item({source:'seven',url:'https://www.7-eleven.co.kr/product/cardInfo.asp?gbn=2',summary:'[테스트] 편의점 카드',valid_until:'2026-11-20',deadline_at:null,display_until:'2026-11-20T00:00:00+09:00',districts:[]})];
- await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(items,{source_health:{seven:{consecutive_failures:15}}})}));
+  item({source:'emart24',url:'https://emart24.co.kr/service/alliance',summary:'[테스트] 편의점 카드',valid_until:'2026-11-20',deadline_at:null,display_until:'2026-11-20T00:00:00+09:00',districts:[]})];
+ await page.route('**/briefing.json',route=>route.fulfill({json:snapshot(items,{source_health:{emart24:{consecutive_failures:15}}})}));
  await page.goto('./');
  // 카드에는 재확인이 필요한 항목만 경고를 붙이고, 등급과 설명은 상세 안에 둔다.
  await expect(page.locator('#results .recheck')).toHaveCount(1);

@@ -91,6 +91,22 @@ class TopicTests(unittest.TestCase):
 
 
 class StageAndStateTests(unittest.TestCase):
+    def test_only_final_warns_about_paid_but_invisible_results(self):
+        usage = dict(days=[dict(day='2026-11-24', kinds={'benefit': dict(requests=1, usd=.01)})] * qr.IDLE_DAYS)
+        for stage in ('collection', 'final'):
+            found, facts = qr.report(sections(items=[], status='partial'), NOW, usage=usage, stage=stage)
+            self.assertEqual(any('썼지만' in f.message for f in found), stage == 'final')
+            self.assertTrue(any('AI benefit' in fact for fact in facts))
+
+    def test_missing_festivals_excludes_ended_and_present_ids(self):
+        before = dict(festivals=dict(items=[dict(id='a', name='종료', end='2026-11-23'),
+                                            dict(id='b', name='누락', end='2026-11-24'),
+                                            dict(id='c', name='유지', end='2026-11-25')]))
+        data = sections(festivals=dict(items=[dict(id='c')]))
+        warning, = qr._missing_festivals(data, before)
+        self.assertIn('1건', warning.message)
+        self.assertIn('누락', warning.message)
+
     def test_collection_stage_leaves_out_what_the_ai_run_fills(self):
         # 2026-11-25: right after collection the grocery pick was hidden and topic cards were empty until the AI run.
         data = dict(status='partial', generated_at=GENERATED, items=[{}], topic_cards=dict(topics=[]),

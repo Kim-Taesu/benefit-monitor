@@ -83,6 +83,21 @@ def _sections(data, now):
     return found
 
 
+def _missing_festivals(data, previous):
+    current = (data.get('festivals') or {}).get('items')
+    if not isinstance(current, list):
+        return []
+    ids = {row['id'] for row in current}
+    day = _kst_day(data['generated_at'])
+    prior = ((previous or {}).get('festivals') or {}).get('items') or []
+    missing = [row['name'] for row in prior
+               if row['id'] not in ids and date.fromisoformat(row['end']) >= day]
+    if not missing:
+        return []
+    return [Finding('warn', '축제', f'종료일이 지나기 전 목록에서 사라진 축제 {len(missing)}건 · 공식 목록 재확인 필요 · '
+                    + ', '.join(missing[:5]))]
+
+
 def _items(data, now):
     found = []
     today = now.astimezone(KST).date()
@@ -176,7 +191,7 @@ WHAT = {'research': '자동 공개 혜택', 'verify': '자동 공개 혜택(재�
 IDLE_DAYS = tuning.value('quality.idle_days')
 
 
-def _ai_value(data, usage):
+def _ai_value(data, usage, *, check_visibility=True):
     """Facts: cost and visible result per kind. Warnings: a kind that paid for IDLE_DAYS with nothing visible
     today, and gate decisions that the current code would change."""
     found, facts = [], []
@@ -197,7 +212,7 @@ def _ai_value(data, usage):
         shown = visible.get(base)
         facts.append(f'AI {kind}: 오늘 {today.get("requests", 0)}건 ${today.get("usd", 0):.4f} · 최근 {len(paid)}일 ${cost:.4f}'
                      + (f' → {WHAT[base]} {shown}' if shown is not None and not kind.endswith(':measure') else ''))
-        if shown == 0 and len(paid) >= IDLE_DAYS and not kind.endswith(':measure'):
+        if check_visibility and shown == 0 and len(paid) >= IDLE_DAYS and not kind.endswith(':measure'):
             found.append(Finding('warn', 'AI', f'{kind}: {len(paid)}일 동안 ${cost:.4f}를 썼지만 오늘 공개본에 보이는 결과({WHAT[base]})가 없습니다'))
     # Phase F (2026-11-25): the AI review of the published page. Findings are warnings for a person to look at;
     # they never fail the report on their own, and the model never decides anything here.
@@ -358,13 +373,17 @@ def report(data, now=None, previous=None, usage=None, sizes=None, stage='final')
             found += part(data, now)
         except Exception as error:
             found.append(Finding('error', '리포트', f'{part.__name__} 검사 실패: {type(error).__name__}'))
+    try:
+        found += _missing_festivals(data, previous)
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        found.append(Finding('warn', '리포트', f'축제 목록 비교 실패: {type(error).__name__}'))
     facts = list(base.facts) + subscription_facts(data, now)
     try:
         facts += source_facts(data, now)
     except (TypeError, AttributeError, ValueError) as error:
         found.append(Finding('warn', '리포트', f'출처 기여 집계 실패: {type(error).__name__}'))
     try:
-        more, ai_facts = _ai_value(data, usage)
+        more, ai_facts = _ai_value(data, usage, check_visibility=stage != "collection")
         found += more
         facts += ai_facts
     except Exception as error:

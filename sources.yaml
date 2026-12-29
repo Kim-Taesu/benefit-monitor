@@ -94,33 +94,6 @@
       "collection_scope": "서울시 공식 자치구 뉴스 첫 페이지(HTTP 예산이 남으면 2페이지까지) · 구청 공지 전체 수집 아님"
     },
     {
-      "id": "seongnam",
-      "name": "성남시",
-      "tier": "A",
-      "domains": [
-        "www.seongnam.go.kr",
-        "snvision.seongnam.go.kr"
-      ],
-      "routes": [
-        "https://www.seongnam.go.kr/",
-        "https://snvision.seongnam.go.kr/"
-      ],
-      "feed_url": "https://snvision.seongnam.go.kr/rss/rss_news.php",
-      "keywords": [
-        "혜택",
-        "할인",
-        "지원",
-        "상품권",
-        "무료",
-        "모집",
-        "접수",
-        "신청",
-        "체험",
-        "축제",
-        "페스티벌"
-      ]
-    },
-    {
       "id": "government",
       "name": "정부",
       "tier": "A",
@@ -197,18 +170,6 @@
       "collection_scope": "서울 공공서비스예약 첫 화면 공개 목록 · 잔여석·예약 성공 미확인"
     },
     {
-      "id": "kt",
-      "name": "KT",
-      "tier": "B",
-      "domains": [
-        "membership.kt.com"
-      ],
-      "routes": [
-        "https://membership.kt.com/"
-      ],
-      "feed_url": null
-    },
-    {
       "id": "retail",
       "name": "마트",
       "tier": "B",
@@ -240,30 +201,6 @@
       "collection_scope": "신세계그룹 공식 이마트 뉴스 · 홈플러스 전단 자동 수집 미연결"
     },
     {
-      "id": "convenience",
-      "name": "편의점 공식 제휴",
-      "tier": "C",
-      "domains": [
-        "membership.kt.com",
-        "pay.naver.com",
-        "www.gsretail.com",
-        "cu.bgfretail.com"
-      ],
-      "routes": [
-        "https://membership.kt.com/",
-        "https://pay.naver.com/",
-        "https://cu.bgfretail.com/service/credit_info.do?category=service&depth2=2&sf=N",
-        "https://cu.bgfretail.com/service/membership_info.do?category=service&depth2=2&depth3=1"
-      ],
-      "feed_url": null,
-      "html_url": "https://cu.bgfretail.com/service/membership_info.do?category=service&depth2=2&depth3=1",
-      "article_path_pattern": "/service/membership_info.do",
-      "keywords": [
-        "제휴"
-      ],
-      "collection_scope": "CU 공식 제휴 멤버십 안내 · 다른 편의점·앱 전용 행사 미포함"
-    },
-    {
       "id": "seoul_lifelong",
       "name": "서울시 평생학습포털",
       "tier": "A",
@@ -282,25 +219,6 @@
         "경품"
       ],
       "collection_scope": "평생학습포털 첫 화면 공식 이벤트 · 강좌 전체 수집 아님"
-    },
-    {
-      "id": "seven",
-      "name": "세븐일레븐 공식 제휴",
-      "tier": "C",
-      "domains": [
-        "www.7-eleven.co.kr"
-      ],
-      "routes": [
-        "https://www.7-eleven.co.kr/product/cardInfo.asp?gbn=2"
-      ],
-      "feed_url": null,
-      "html_url": "https://www.7-eleven.co.kr/product/cardInfo.asp?gbn=2",
-      "article_path_pattern": "/product/cardInfo.asp",
-      "keywords": [
-        "할인 카드",
-        "멤버십 카드"
-      ],
-      "collection_scope": "세븐일레븐 공식 카드 제휴 · 이미지 행사·앱 잔량 미포함"
     },
     {
       "id": "emart24",
@@ -349,25 +267,6 @@
       "collection_scope": "이마트24 진행 중 이벤트 목록의 제목·게시 기간 · 상세 조건은 이미지라 사람 확인 필요 · 앱 잔량 미포함"
     },
     {
-      "id": "seven_events",
-      "name": "세븐일레븐 진행 중 이벤트",
-      "tier": "C",
-      "domains": [
-        "www.7-eleven.co.kr"
-      ],
-      "routes": [
-        "https://www.7-eleven.co.kr/event/eventList.asp"
-      ],
-      "feed_url": null,
-      "html_url": "https://www.7-eleven.co.kr/event/eventList.asp",
-      "article_path_pattern": "/event/eventList.asp",
-      "keywords": [
-        "*"
-      ],
-      "ai_review": false,
-      "collection_scope": "세븐일레븐 진행 중 이벤트 목록 첫 화면의 제목 · 상세는 목록에서 직접 열어야 함 · 기간·조건 미확인"
-    },
-    {
       "id": "sh",
       "name": "SH 주택 공고",
       "tier": "A",
@@ -399,28 +298,6 @@
       "feed_url": null,
       "collector": "eshare",
       "collection_scope": "공유누리 OPEN API(인증키 ESHARE_API_KEY, 2026-12-08 승인) 서울 교육·강좌 중 최근 30일 수정·이용 가능 · 기관당 5건·최대 20건 · 공유누리 직접 등록 자원은 API 상세를 원문으로, 연계 자원은 허용 목록 기관 페이지(관악구)만 · 이용료 제한 없음(freeYn은 비용 근거로 쓰지 않음)"
-    },
-    {
-      "id": "heritage",
-      "name": "국가유산 행사",
-      "tier": "A",
-      "domains": [
-        "www.khs.go.kr",
-        "royal.khs.go.kr",
-        "www.heritage.go.kr",
-        "www.chf.or.kr",
-        "www.kh.or.kr"
-      ],
-      "routes": [
-        "https://www.khs.go.kr/cha/openapi/selectEventListOpenapi.do"
-      ],
-      "feed_url": null,
-      "collector": "heritage_events",
-      "regions": [
-        "서울"
-      ],
-      "include_next_month": true,
-      "collection_scope": "국가유산청 월별 행사 공개 목록(이번 달·다음 달, 서울) · 행사별 예약·잔여석 미확인"
     },
     {
       "id": "health_notices",

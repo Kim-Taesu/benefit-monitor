@@ -40,5 +40,5 @@ class RemainingSourceTests(unittest.TestCase):
         from pathlib import Path
         sources={s['id']:s for s in json.loads(Path(__file__).resolve().parents[1].joinpath('sources.yaml').read_text())['sources']}
         self.assertFalse(sources['emart24_events']['ai_review'])
-        self.assertFalse(sources['seven_events']['ai_review'])
+        self.assertTrue({'seven_events', 'seven', 'convenience', 'seongnam', 'heritage', 'kt'}.isdisjoint(sources))
         self.assertNotIn('ai_review',sources['seoul'])

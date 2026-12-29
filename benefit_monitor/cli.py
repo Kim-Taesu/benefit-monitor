@@ -40,7 +40,13 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
     if len(sources) != len(config["sources"]):
         raise ValueError("Duplicate source")
     with lock(root/"cache/.lock"):
-        old = {i.id: i for i in (validate(d, sources, now) for d in load(root/"cache/verified_items.json", []))}
+        cached_items = load(root/"cache/verified_items.json", [])
+        if any(d.get("source") not in sources for d in cached_items) and (root/"sources/_config.json").exists():
+            from . import source_registry
+            _, definitions = source_registry.load(root)
+            inactive = {d["id"] for d in definitions if d["status"] != "active"}
+            cached_items = [d for d in cached_items if d.get("source") not in inactive]
+        old = {i.id: i for i in (validate(d, sources, now) for d in cached_items)}
         current = dict(old)
         explicit = load(imports, []) if imports else []
         incoming = []
@@ -50,6 +56,7 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         html_extra_pages = []
         html_robots = {}  # robots text of page-1 HTML listings read this run (collect_more reuses it)
         successful_sources = []
+        subscription_time = None
         # AI auto-published records are rechecked every day, even when the AI run fails. The AI run reuses the
         # collection snapshot, so there the recheck goes first, before the AI stages take the shared HTTP
         # budget (2026-11-22: rechecked last, they ran out of budget and expired after 30 hours). The
@@ -111,10 +118,14 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                             # Collected by its own daily workflow (subscriptions.yml) and restored before this
                             # run; a display-only section of the benefits tab, never review candidates or AI.
                             from . import subscriptions
-                            if subscriptions.sanitize(load(root/subscriptions.FILE, None), now) is not None:
-                                successful_sources.append(s["id"])
-                            else:
+                            bundle = subscriptions.sanitize(load(root/subscriptions.FILE, None), now)
+                            if bundle is None:
                                 failures.append(dict(source=s["id"], reason="SubscriptionsUnavailable", detail="No fresh 청약 schedule bundle"))
+                            elif datetime.fromisoformat(bundle["fetched_at"]).astimezone(now.tzinfo).date() != now.date():
+                                failures.append(dict(source=s["id"], reason="SubscriptionsPreviousDay", detail="이전 날짜 청약 자료 사용"))
+                            else:
+                                subscription_time = datetime.fromisoformat(bundle["fetched_at"])
+                                successful_sources.append(s["id"])
                             continue
                         if online and s.get("collector") == "kfes_festivals":
                             # Separate display channel: never review candidates, AI research or topic cards.
@@ -233,7 +244,11 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                 continue
             current[item.id] = item
         report = classify(old, current, now, config.get("expiring_days", 7), config.get("max_age_days", 7))
-        operations.health(operational_state, successful_sources, failures, now)
+        # Replaying the same collection for AI is not another network attempt.
+        if snapshot is None:
+            operations.health(operational_state, successful_sources, failures, now)
+            if subscription_time is not None:
+                operational_state["sources"]["subscriptions"]["last_success_at"] = min(subscription_time, now).isoformat()
         operations.classify_history(report, operational_state)
         if ai_result is not None:report["ai_review"] = ai_result
         if ai_review and discovery is not None:report["ai_discovery"] = discovery

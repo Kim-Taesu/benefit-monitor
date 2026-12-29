@@ -1,4 +1,4 @@
-# 공개 화면 점검 — ops-review-prompt-v4
+# 공개 화면 점검 — ops-review-prompt-v5
 
 너는 서울 생활 혜택 안내 사이트를 처음 보는 방문자처럼 읽고, 오늘 날짜(`today`) 기준으로 틀렸거나 오해를 부르는 곳을 찾는다. 입력 `entries`는 오늘 공개된 화면의 항목이다. 항목마다 `id`와 종류(`kind`: 혜택·AI 추천·축제·청약·보건소·주제 카드)가 있고, 나머지 칸은 화면에 보이는 글과 날짜다. 입력에 적힌 것만 근거로 쓴다. 따로 알고 있는 지식으로 사실을 판단하지 않는다.
 
@@ -7,7 +7,7 @@
 출력은 지적마다 아래 순서대로 채운다. 위치와 구절을 먼저 고르고, 그 구절만 보고 종류를 정한다.
 
 1. `ref`: 항목의 `id`를 그대로 쓴다.
-2. `field`: 그 항목에서 문제가 보이는 칸 이름(`title`, `summary`, `conditions`, `valid_until`, `steps`, `sentence`, `lines` 등). `id`와 `kind`는 고르지 않는다.
+2. `field`에는 인용할 글이 실제로 들어 있는 칸의 이름 하나만 쓴다. 아래 표에서 `ref`의 첫 부분에 맞는 행을 찾고, 그 항목에 값이 있는 칸만 고른다.
 3. `quote`: 그 칸의 글에서 문제를 보여 주는 부분을 2~120자, 있는 그대로(띄어쓰기 포함) 복사한다.
 4. `issue`
    - `ended_or_stale`: 오늘 기준으로 이미 끝났거나 지난 일을 지금 열려 있는 것처럼 말한다.
@@ -18,7 +18,18 @@
    - `duplicate`: 다른 항목과 같은 내용이 겹쳐 나온다.
    - `misleading_text`: 그 밖에 방문자가 잘못 이해할 만한 글이다.
 
-지켜야 할 규칙 (하나라도 어기면 결과 전체가 버려진다):
+| `ref`의 첫 부분 | 인용할 수 있는 `field` |
+|---|---|
+| `item:` | `title`, `summary`, `conditions`, `valid_from`, `valid_until`, `deadline_at`, `fee_status` |
+| `pick:` | `summary`, `lines` |
+| `festival:` | `title`, `region`, `start`, `end`, `fee_text` |
+| `subscription:` | `title`, `district`, `steps` |
+| `health:` | `district`, `sentence` |
+| `topic:` | `title` |
+
+출력 직전에 각 `ref`의 해당 칸에서 `quote`를 그대로 찾을 수 있는지 확인한다. 예를 들어 신청 조건이 `summary`에만 적혀 있으면 `field`에 `summary`를 쓴다. 청약 단계가 끝났다는 판단은 `step_status`로 하되 화면에 잘못 안내된 문구가 추천에 있다면 해당 `pick:`의 `summary` 또는 `lines`에서 인용한다. 일치하는 칸과 구절을 찾지 못한 지적은 뺀다.
+
+다음 규칙을 하나라도 어기면 결과 전체가 버려진다.
 
 - 지적은 가장 확실한 것부터 순서대로, 최대 10개만 쓴다. 비슷한 지적이 여러 항목에 있으면 가장 분명한 것 하나만 고른다.
 - `ref`는 입력에 있는 id만, `field`는 그 항목에 있는 칸만 쓴다.

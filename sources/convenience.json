@@ -3,34 +3,8 @@
   "schema_version": 1,
   "id": "convenience",
   "name": "편의점 공식 제휴",
-  "status": "active",
-  "collect": {
-    "tier": "C",
-    "domains": [
-      "membership.kt.com",
-      "pay.naver.com",
-      "www.gsretail.com",
-      "cu.bgfretail.com"
-    ],
-    "routes": [
-      "https://membership.kt.com/",
-      "https://pay.naver.com/",
-      "https://cu.bgfretail.com/service/credit_info.do?category=service&depth2=2&sf=N",
-      "https://cu.bgfretail.com/service/membership_info.do?category=service&depth2=2&depth3=1"
-    ],
-    "feed_url": null,
-    "html_url": "https://cu.bgfretail.com/service/membership_info.do?category=service&depth2=2&depth3=1",
-    "article_path_pattern": "/service/membership_info.do",
-    "keywords": [
-      "제휴"
-    ],
-    "collection_scope": "CU 공식 제휴 멤버십 안내 · 다른 편의점·앱 전용 행사 미포함"
-  },
-  "monitoring": {
-    "expect": "known_failing",
-    "since": "2026-12-16",
-    "reason": "2026-12-09부터 GitHub 러너에서 시간 초과(23회 연속). cu.bgfretail.com이 해외 IP의 TCP 연결을 받지 않는다: 2026-12-16 해외 측정 지점 8곳 모두 연결 시간 초과, 한국 IP에서는 200(대조: emart24.co.kr은 해외에서도 연결됨)."
-  },
+  "status": "excluded",
+  "reason": "2026-12-29 기준 운영 러너에서 59회 연속 실패(시간 초과). 로컬에서 CU 멤버십 목록 응답을 확인했으나 운영 경로 복구는 확인되지 않았다.",
   "runbook": {
     "checked_at": "2026-11-06",
     "entry_urls": [

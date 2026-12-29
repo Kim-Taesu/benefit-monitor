@@ -199,6 +199,12 @@ class CollectTests(unittest.TestCase):
     def setUp(self):
         cost_policy.reset(s.MAX_REQUESTS)
 
+    def test_deadline_keeps_calendar_without_starting_details(self):
+        fetch, _ = fake_fetch()
+        with patch.object(s, 'fetch', fetch):
+            bundle = s.collect(SOURCE, NOW, deadline=0)
+        self.assertEqual([i['detail'] for i in bundle['items']], ['failed', 'failed'])
+
     def test_collects_two_months_and_enriches_with_details(self):
         fetch, calls = fake_fetch({'2026000497': text('detail_apt.html'), '2026950090': text('detail_officetel.html')})
         with patch.object(s, 'fetch', fetch):
@@ -325,6 +331,24 @@ class PublishTests(unittest.TestCase):
                                              collection=dict(online=True, successful_sources=['test'], successful_districts=0)))
         save(self.root / 'public/verified.json', [dict(item, public_release=True)])
         self.save = save
+
+    def test_previous_day_is_displayable_but_not_a_collection_success(self):
+        from benefit_monitor import cli, collection_snapshot
+        from benefit_monitor.store import load
+        self.save(self.root / 'sources.yaml', dict(sources=[SOURCE]))
+        self.save(self.root / s.FILE, SanitizeTests().bundle())
+        report = cli.run(self.root, online=True, now=NOW + timedelta(minutes=20))
+        self.assertEqual(report['collection']['successful_sources'], ['subscriptions'])
+        later = NOW + timedelta(days=1)
+        report = cli.run(self.root, online=True, now=later)
+        self.assertFalse(report['collection']['successful_sources'])
+        self.assertEqual(report['verification_limits'][0]['reason'], 'SubscriptionsPreviousDay')
+        self.assertIsNotNone(s.sanitize(load(self.root / s.FILE, None), later))
+        snapshot = load(self.root / collection_snapshot.SNAPSHOT, None)
+        cli.run(self.root, online=True, now=later + timedelta(minutes=1), snapshot=snapshot)
+        health = load(self.root / 'cache/operational_state.json', {})['sources']['subscriptions']
+        self.assertEqual(health['consecutive_failures'], 1)
+        self.assertEqual(health['last_success_at'], NOW.isoformat())
 
     def test_export_and_public_snapshot_carry_fresh_bundle_and_drop_tampered_one(self):
         from benefit_monitor import public_snapshot, publish

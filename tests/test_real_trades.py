@@ -94,6 +94,15 @@ class ParseTests(unittest.TestCase):
 
 
 class UpdateTests(unittest.TestCase):
+    def test_deadline_does_not_replace_previous_month_with_partial_page(self):
+        key = 'silv|11710|202611'
+        old = {'entries': {key: {'fetched_at': (NOW - timedelta(days=1)).isoformat(), 'latest': {}}}}
+        fetch, calls = fake_fetch({('silv', '11710', '202611', '1'): response(SILV_JULY, total=rt.ROWS + 1)})
+        with unittest.mock.patch.object(rt, 'monotonic', side_effect=[1, 3]):
+            cache, used = rt.update([sub()], NOW, old, KEY, DOMAINS, fetch=fetch, deadline=2)
+        self.assertEqual(used, 1)
+        self.assertEqual(cache['entries'], old['entries'])
+
     def test_fetches_both_apis_for_twelve_months_once_per_district(self):
         fetch, calls = fake_fetch({('silv', '11710', '202607', '1'): response(SILV_JULY)})
         cache, used = rt.update([sub(), sub(id='2026000001', name='다른 단지')], NOW, None, KEY, DOMAINS, fetch=fetch)

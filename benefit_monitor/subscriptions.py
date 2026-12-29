@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 import html as htmlmod
 import json
 import re
+from time import monotonic
 
 from .collectors.rss import AGENT, fetch
 from .robots import allowed, crawl_delay
@@ -303,12 +304,14 @@ def _months(today):
     return [first.strftime("%Y%m"), following.strftime("%Y%m")]
 
 
-def supplement_prices(items, domains):
+def supplement_prices(items, domains, *, deadline=None):
     from .notice_prices import extract
     if PDF_HOST not in domains:
         return
     robot = None
     for item in items:
+        if deadline is not None and monotonic() >= deadline:
+            return
         url = item.get("notice_pdf") or ""
         if (not item["types"] or any(r["price"] is not None for r in item["types"])
                 or not re.fullmatch(r"https://static\.applyhome\.co\.kr/ai/aia/getAtchmnfl\.do\?houseManageNo="
@@ -338,7 +341,7 @@ def supplement_prices(items, domains):
             continue  # 첨부나 표를 확인하지 못하면 기존 요약 정보만 사용한다.
 
 
-def collect(source, now, previous=None):
+def collect(source, now, previous=None, *, deadline=None):
     """Bundle of complexes with receipts in the next two weeks. A calendar failure raises (nothing saved);
     a detail failure keeps the calendar-only card."""
     domains = [d for d in source["domains"] if d == "www.applyhome.co.kr"]
@@ -369,7 +372,7 @@ def collect(source, now, previous=None):
                 item["dong"] = prior["dong"]
             item.update({k: prior[k] for k in DETAIL_KEYS}, steps=prior["steps"], detail="checked",
                         checked_at=prior["checked_at"])
-        elif used < MAX_DETAILS and not exhausted:
+        elif used < MAX_DETAILS and not exhausted and (deadline is None or monotonic() < deadline):
             used += 1
             try:
                 url, data = detail_request(g)
@@ -394,7 +397,7 @@ def collect(source, now, previous=None):
         except BAD:
             item = base  # 상세 값 하나가 이상하면 그 단지만 달력 정보로 강등(묶음 전체를 버리지 않는다)
         items.append(item)
-    supplement_prices(items, source["domains"])
+    supplement_prices(items, source["domains"], deadline=deadline)
     return {"schema_version": 1, "source": SOURCE, "fetched_at": now.isoformat(), "window_days": WINDOW_DAYS,
             "notice": NOTICE, "items": items}
 
@@ -564,20 +567,25 @@ def main(argv=None, now=None):
     config = load(args.root / "sources.yaml", None)
     source = next(s for s in config["sources"] if s["id"] == SOURCE)
     cost_policy.reset(MAX_REQUESTS)
+    # 15분 작업 제한 안에서 캐시 복원·저장과 진행 중 요청을 위한 여유를 둔다.
+    deadline = monotonic() + 600
     previous, sha = (None, None) if args.dry_run else mirror._get(args.repository, NAME)
-    collected = collect(source, now, previous)
+    collected = collect(source, now, previous, deadline=deadline)
     used = cost_policy.budget.used
     # 같은 단지 실거래(2026-11-17 승인, 별도 상한 300회). 키는 환경 변수에서만 읽고 어디에도 남기지 않는다.
     import os
     from . import real_trades
     trade_cache = None
+    trade_sha = None
     if not args.dry_run:
         try:
-            trade_cache, _ = mirror._get(args.repository, real_trades.NAME)
+            trade_cache, trade_sha = mirror._get(args.repository, real_trades.NAME)
         except Exception:
             trade_cache = None
     trade_cache, trade_requests = real_trades.update(collected["items"], now, trade_cache, os.environ.get(real_trades.ENV, ""),
-                                                     [d for d in source["domains"] if d == "apis.data.go.kr"])
+                                                     [d for d in source["domains"] if d == "apis.data.go.kr"], deadline=deadline)
+    if monotonic() >= deadline:
+        print("청약 부가 조회 시간 소진. 확인한 일정과 상세만 저장합니다.")
     real_trades.attach(collected["items"], trade_cache, now)
     bundle = sanitize(collected, now)
     if bundle is None:
@@ -593,7 +601,6 @@ def main(argv=None, now=None):
                   [(r["label"], r["trade"]) for r in item["types"] if r["trade"]])
         return 0
     try:  # 실거래 캐시는 briefing.json에 싣지 않는 보조 자료: 저장 실패가 청약 묶음 저장을 막지 않는다
-        _, trade_sha = mirror._get(args.repository, real_trades.NAME)
         mirror._put(args.repository, real_trades.NAME, trade_cache, trade_sha)
     except Exception:
         print("Real-trade cache not saved; next run refetches")

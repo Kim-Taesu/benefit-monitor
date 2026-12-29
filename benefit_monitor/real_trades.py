@@ -10,6 +10,7 @@ Same-complex latest trades and separate neighborhood medians (approved 2026-12-1
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from threading import Lock
+from time import monotonic
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 import re
@@ -139,7 +140,7 @@ def _due(entry, ym, today, recent):
     return (today - fetched).days >= OLD_REFRESH_DAYS
 
 
-def update(items, now, previous, key, domains, fetch=fetch):
+def update(items, now, previous, key, domains, fetch=fetch, *, deadline=None):
     """Refresh the auxiliary cache for every district that has a complex. Returns (cache, requests used).
     A failed month keeps its previous entry; budget exhaustion stops the run. Never raises for network errors."""
     today = now.astimezone(SEOUL).date()
@@ -164,6 +165,9 @@ def update(items, now, previous, key, domains, fetch=fetch):
                                        and lawd(i["area"], i["district"]) == code} if api == "apt" and ym in window[:6] else {}
                             merged, page, total, counts = {}, 1, 1, []
                             while (page - 1) * ROWS < total and page <= MAX_PAGES:
+                                if deadline is not None and monotonic() >= deadline:
+                                    # 미완성 월은 덮어쓰지 않고 이전 캐시를 유지한다.
+                                    return {"schema_version": 1, "entries": entries}, budget.used
                                 query = urlencode(dict(serviceKey=key, LAWD_CD=code, DEAL_YMD=ym, numOfRows=ROWS, pageNo=page))
                                 body = fetch(url + "?" + query, domains)
                                 reported, latest = parse(body, api, samples, counts)

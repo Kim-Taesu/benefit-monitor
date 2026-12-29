@@ -3,37 +3,8 @@
   "schema_version": 1,
   "id": "seongnam",
   "name": "성남시",
-  "status": "active",
-  "collect": {
-    "tier": "A",
-    "domains": [
-      "www.seongnam.go.kr",
-      "snvision.seongnam.go.kr"
-    ],
-    "routes": [
-      "https://www.seongnam.go.kr/",
-      "https://snvision.seongnam.go.kr/"
-    ],
-    "feed_url": "https://snvision.seongnam.go.kr/rss/rss_news.php",
-    "keywords": [
-      "혜택",
-      "할인",
-      "지원",
-      "상품권",
-      "무료",
-      "모집",
-      "접수",
-      "신청",
-      "체험",
-      "축제",
-      "페스티벌"
-    ]
-  },
-  "monitoring": {
-    "expect": "known_failing",
-    "since": "2026-11-05",
-    "reason": "GitHub 러너와 로컬 모두 RSS TLS handshake 실패(SSLV3_ALERT_HANDSHAKE_FAILURE). 2026-11-06 공개 기록 5회 연속 실패."
-  },
+  "status": "excluded",
+  "reason": "2026-12-29 기준 운영 러너에서 167회 연속 실패(최근 시간 초과). 로컬 RSS도 TLS 협상에 실패했다.",
   "runbook": {
     "checked_at": "2026-11-05",
     "entry_urls": [

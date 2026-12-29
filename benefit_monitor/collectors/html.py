@@ -1,6 +1,6 @@
 """Official HTML links are candidates, never automatically verified benefits."""
 from html.parser import HTMLParser
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 import re
 from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 from .rss import AGENT, fetch
@@ -115,6 +115,8 @@ def collect(source, robots=None):
     host_key = f"//{u.netloc}"
     if robots is not None and host_key in robots:
         robot = robots[host_key]
+        if robot is None:
+            raise TimeoutError("robots timed out earlier in this run")
     else:
         try:
             robot = fetch(f"{u.scheme}://{u.netloc}/robots.txt", source["domains"]).decode("utf-8")
@@ -123,6 +125,11 @@ def collect(source, robots=None):
             if error.code != 404:
                 raise
             robot = ""
+        except (TimeoutError, URLError) as error:
+            # fetch already retried. Do not spend two more attempts per ministry on the same robots file.
+            if robots is not None and isinstance(getattr(error, "reason", error), TimeoutError):
+                robots[host_key] = None
+            raise
         if robots is not None:
             robots[host_key] = robot
     if not allowed(robot, route, AGENT):
