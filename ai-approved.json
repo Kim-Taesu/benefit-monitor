@@ -192,7 +192,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": "2026-10-13",
       "basis": {
         "period_quotes": [],
@@ -389,7 +389,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:12:17.916818+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -776,7 +776,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -821,7 +821,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": "2026-12-09",
       "basis": {
         "period_quotes": [],
@@ -865,7 +865,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": "2026-12-09",
       "basis": {
         "period_quotes": [],
@@ -908,7 +908,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": "2026-12-19",
       "basis": {
         "period_quotes": [],
@@ -1046,7 +1046,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1092,7 +1092,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1306,7 +1306,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:12:17.916818+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": "2026-12-16",
       "basis": {
         "period_quotes": [
@@ -1562,7 +1562,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:12:17.916818+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1708,7 +1708,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T18:21:27.171818+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1769,6 +1769,10 @@
       "original_body_hash": "61440062275a4054b0b88e6402bc5980225387f46b313c4b2409b61dc13b9993"
     },
     "title_key": "나만의행운도어벨만들기슈링클스체험프로그램|문화·예약",
-    "decided_at": "2026-12-29T04:21:17.201815+09:00"
+    "decided_at": "2026-12-29T04:21:17.201815+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-29T18:21:27.171818+09:00",
+    "recheck_priority": true
   }
 }
