@@ -535,7 +535,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T19:01:28.156877+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -582,7 +582,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T19:01:28.156877+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1371,7 +1371,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T19:01:28.156877+09:00",
       "published_at": "2026-12-21",
       "basis": {
         "period_quotes": [
@@ -1470,7 +1470,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T19:01:28.156877+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1534,7 +1534,11 @@
       "original_body_hash": "d74fc831958dd30e8310a23453a9189bc77cfb8b1461a328ce2998c9c920b94b"
     },
     "title_key": "마리앙투아네트스타일|국립중앙박물관",
-    "decided_at": "2026-12-25T03:46:21.826547+09:00"
+    "decided_at": "2026-12-25T03:46:21.826547+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-29T19:01:28.156877+09:00",
+    "recheck_priority": true
   },
   "7953a05f36595d980edf21aa": {
     "schema_version": 1,
@@ -1663,7 +1667,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-29T04:21:17.201815+09:00",
+      "checked_at": "2026-12-29T19:01:28.156877+09:00",
       "published_at": "2026-11-17",
       "basis": {
         "period_quotes": [],
