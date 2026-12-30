@@ -142,6 +142,21 @@ class ReviewTests(unittest.TestCase):
         for word in ['광화문 마켓에서', '광화문 마켓도']:
             self.assertIn('summary_item', bp.review(draft(summary=word+' 야간 자율주행버스와 함께 즐겨 보세요.'), host))
 
+    def test_shared_location_and_generic_terms_are_not_other_event_names(self):
+        cases = [
+            ("'광화문 마켓'에서 즐기는 크리스마스", '광화문에 숨은 어린이 역사탐험대', '광화문에서 어린이 역사탐험대를'),
+            ('서울광장 겨울 나들이', '겨울에도 찜! 하늘전망대', '겨울에도 하늘전망대를'),
+            ('할인 시니어 동행상점', '이마트 선물세트', '이마트 할인 선물세트를'),
+            ('상설 심폐소생술 교육', '서울하수도과학관 전시해설', '서울하수도과학관 상설 전시해설을'),
+            ('수원 도자기 공방', '성곽 걷기', '수원에서 성곽 걷기를'),
+        ]
+        for other, title, phrase in cases:
+            host = bp.host([dict(YOGA, title=other), ROOM, BUS,
+                            dict(COGPE, title=title, summary='수원에서 진행하는 성곽 걷기')], NOW)
+            self.assertEqual(bp.review(draft(summary=phrase+' 살펴보세요. 화상면접실도 있어요.'), host), [], phrase)
+        host = bp.host([dict(YOGA, title=cases[0][0]), ROOM, BUS, dict(COGPE, title=cases[0][1])], NOW)
+        self.assertIn('summary_item', bp.review(draft(summary='광화문 마켓에서 어린이 역사탐험대도 살펴보세요.'), host))
+
     def test_summary_names_unpicked_benefit(self):
         bad = bp.review(draft(summary='화상면접실은 무료로 쓰고 요가 강좌도 무료예요 확인해 보세요.',
                               picks=[dict(id=RID, line='화상면접실 이용'), dict(id=BID, line='버스 체험'), dict(id=CID, line='상품권으로 받아요')]), HOST)
@@ -346,6 +361,35 @@ class RefreshTests(unittest.TestCase):
         result, _, pick, _ = self.run_refresh(model=one(CID, '최대 15% 할인'))
         self.assertEqual(pick['source'], 'rule')
         self.assertIn('claim', result['errors'])
+
+    def test_summary_only_conflict_salvages_checked_lines_without_second_call(self):
+        for line, expected in [('화상면접실 이용', 'ai'), ('종암동 요가 강좌', 'rule'), ('누구나 이용', 'rule')]:
+            with self.subTest(line=line), tempfile.TemporaryDirectory(dir=Path(bp.__file__).resolve().parents[1]) as tmp:
+                root = Path(tmp)
+                run = root / '.tools/claude-trial/live/runs' / ('a' * 64)
+                bad = draft(summary='종암동 요가 강좌와 화상면접실을 함께 살펴보세요.')
+                bad['picks'][2]['line'] = line
+                save(run / 'input.json', HOST)
+                save(run / 'validation.json', {'valid': False, 'errors': bp.review(bad, HOST)})
+                save(run / 'normalized-output.json', bad)
+                result, calls, pick, _ = self.run_refresh(root=root, invoke_result={'status':'rejected_draft','run_id':'a' * 64})
+                self.assertEqual((len(calls), pick['source'], pick['summary']), (1, expected, None))
+                self.assertNotIn('요가', str(result))
+                if expected == 'ai':
+                    self.assertIn('summary:'+YID+':word', result['detail'])
+                    self.assertEqual(pick['picks'], bad['picks'])
+                    self.assertEqual(bp.public(pick, ITEMS, [], NOW)['source'], 'ai')
+                    self.assertEqual(bp.public(pick, ITEMS, [dict(kind=bp.TAKEDOWN_KIND, day=HOST['day'])], NOW)['source'], 'rule')
+
+    def test_rejected_summary_cannot_reuse_different_candidate_input(self):
+        with tempfile.TemporaryDirectory(dir=Path(bp.__file__).resolve().parents[1]) as tmp:
+            root = Path(tmp)
+            run = root / '.tools/claude-trial/live/runs' / ('b' * 64)
+            save(run / 'validation.json', {'valid': False, 'errors': ['summary_item']})
+            save(run / 'input.json', dict(HOST, day='2026-11-13'))
+            save(run / 'normalized-output.json', draft(summary='종암동 요가 강좌와 화상면접실을 함께 살펴보세요.'))
+            result, _, pick, _ = self.run_refresh(root=root, invoke_result={'status':'rejected_draft','run_id':'b' * 64})
+            self.assertEqual((pick['source'], result['detail']), ('rule', ['input_mismatch']))
 
     def test_refresh_reports_why_a_draft_was_rejected(self):
         tmp = tempfile.TemporaryDirectory(dir=Path(bp.__file__).resolve().parents[1])

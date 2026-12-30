@@ -4,8 +4,8 @@ Approved 2026-11-14 (same exception as grocery_pick and festival_pick): the mode
 published with an "AI 작성" label, only after review() confirms every date and number belongs to the benefit it
 describes and no guarantee, eligibility or stock claim appears. Cost words (free or paid) are allowed since
 2026-11-18 (user decision); the page still shows each line's fee_status from the data, so a line may not call a paid
-or unknown benefit free. Titles, links and conditions on the page always come from the published items. Any failure falls
-back to rule_pick(): no model text. A pick never changes which benefits are published or their order.
+or unknown benefit free. Titles, links and conditions on the page always come from the published items.
+Only a summary_item rejection can retain separately rechecked lines without the summary. A pick never changes which benefits are published or their order.
 """
 from datetime import timedelta
 import hashlib
@@ -131,22 +131,44 @@ def _without_title_numbers(text, titles):
     return text
 
 
-def _mentions(text, rows):
-    """[(end, candidate)] for every occurrence of a distinctive title part, in text order."""
+# 단독으로는 특정 행사나 기관을 지칭하지 않는 표현. 따옴표 안의 행사명은 별도로 검사한다.
+COMMON_WORDS = frozenset('봄 여름 가을 겨울 연말 계절 할인 적립 증정 결제 구매 예약 사전예약 체험 교육 강좌 '
+                        '상설 전시 해설 나들이 모집 이상 이하 확대 선착순 어린이 성인 시니어 미리'.split())
+PLACE_END = re.compile(r'(?:특별시|광역시|특별자치도|시|군|구|동|읍|면|역|광장)$')
+SUFFIX = r'(?:에서|까지|부터|으로|에도|이라면|입니다|은|는|이|가|을|를|에|와|과|도|로|만|의)?(?![0-9A-Za-z가-힣])'
+
+
+def _conflicts(text, rows, chosen):
+    """선택 밖의 후보 ID와 일치 유형만 돌려준다. 모델 문구를 로그로 보내지 않는다."""
     names = _names(rows)
-    found = []
+    evidence = [f"{c['title']} {c.get('summary') or ''} {c.get('region') or ''}"
+                for c in rows if c['id'] in chosen]
     for c in rows:
-        for name in names[c['id']]:
-            # 짧은 제목 낱말은 독립된 단어나 조사가 붙은 형태만 인정한다.
-            # '미리내집'의 '미리', '겨울숲'의 '겨울'은 별개 행사명이 아니다.
-            pattern = re.escape(name)
+        if c['id'] in chosen:
+            continue
+        title = c['title']
+        quoted = {q.strip() for q in QUOTED.findall(title) if q.strip()}
+        if title and title in text:
+            yield c['id'], 'title'
+            continue
+        if any(q in text for q in quoted):
+            yield c['id'], 'quoted'
+            continue
+        for name in sorted(names[c['id']] - quoted):
+            if not name or name in COMMON_WORDS or name not in text:
+                continue
+            # 제목의 '광화문에'와 다른 기사의 '광화문'처럼 조사만 다른 경우도 공유 근거다.
+            token = r'(?<![0-9A-Za-z가-힣])' + re.escape(name) + r'(?=' + SUFFIX + ')'
+            if any(re.search(token, field) for field in evidence):
+                continue
+            if PLACE_END.search(name) and any(name in field for field in evidence):
+                continue
             if WORD.fullmatch(name) and (len(name) == NAME_MIN or any(
                     name in other['title'] for other in rows if other['id'] != c['id'])):
-                pattern = (r'(?<![0-9A-Za-z가-힣])' + pattern
-                           + r'(?=(?:에서|까지|부터|으로|에도|이라면|입니다|은|는|이|가|을|를|에|와|과|도|로|만|의)?(?![0-9A-Za-z가-힣]))')
-            for m in re.finditer(pattern, text):
-                found.append((m.end(), len(name), c))
-    return [(end, c) for end, _, c in sorted(found, key=lambda f: (f[0], f[1]))]
+                if not re.search(token, text):
+                    continue
+            yield c['id'], 'word'
+            break
 
 
 def _check(summary, picks, host):
@@ -183,7 +205,9 @@ def _check(summary, picks, host):
         errors.append('number')
     if any(FREE.search(p['line']) and (by_id.get(p['id']) or {}).get('fee_status') != 'free' for p in picks):
         errors.append('free')
-    if summary is not None and any(c['id'] not in ids for _, c in _mentions(summary, host['candidates'])):
+    if summary is None and any(any(_conflicts(p['line'], host['candidates'], {p['id']})) for p in picks):
+        errors.append('line_item')
+    if summary is not None and any(_conflicts(summary, host['candidates'], ids)):
         errors.append('summary_item')
     return errors
 
@@ -274,6 +298,32 @@ def public(pick, items, takedowns, now):
         return None
 
 
+def _review_rejected_summary(model, current, now, errors):
+    """당일 동일 입력의 정규화된 초안만 검사한다. 요약은 다시 사용하지 않는다."""
+    run_id = model.get('run_id')
+    if not isinstance(run_id, str) or not re.fullmatch(r'[0-9a-f]{64}', run_id):
+        return None, []
+    folder = TRIAL_RUNS / run_id
+    try:
+        if load(project_path(TRIAL_RUNS, folder / 'input.json'), None) != current:
+            return None, ['input_mismatch']
+        draft = load(project_path(TRIAL_RUNS, folder / 'normalized-output.json'), None)
+    except (OSError, ValueError):
+        return None, ['draft_unreadable']
+    if review(draft, current) != errors:
+        return None, ['validation_mismatch']
+    picks, rows = draft['picks'], current['candidates']
+    ids = {p['id'] for p in picks}
+    detail = [f'summary:{cid}:{kind}' for cid, kind in _conflicts(draft['summary'], rows, ids)][:10]
+    if errors != ['summary_item']:
+        return None, detail
+    line_errors = _check(None, picks, current)
+    if line_errors:
+        return None, detail + line_errors
+    return dict(schema_version=1, generated_at=now.isoformat(), day=current['day'],
+                source='ai', summary=None, picks=picks), detail + ['lines_only']
+
+
 def refresh(root, now, execute=False, items=None):
     """At most one paid call a day; writes cache/benefit_pick/pick.json (AI pick, rule pick or None)."""
     root = Path(root).resolve()
@@ -297,7 +347,9 @@ def refresh(root, now, execute=False, items=None):
                                                      lambda draft: review(draft, current), now, invoke, TRIAL_RUNS)
         elif isinstance(previous, dict) and common.keep(previous, now.date().isoformat(), now, MAX_AGE_HOURS):
             pick = previous  # Publication re-checks it against the live items.
+        detail = []
+        if model['status'] == 'rejected_draft' and 'summary_item' in errors:
+            pick, detail = _review_rejected_summary(model, current, now, errors)
         pick = pick or rule_pick(_input(rows, now), now)
         save(out, pick)
-        # detail: kept for the run summary's shape (pick_report); price words are no longer a rejection (2026-11-18).
-        return {'status': 'completed', 'source': pick['source'], 'model': model, 'errors': errors, 'detail': []}
+        return {'status': 'completed', 'source': pick['source'], 'model': model, 'errors': errors, 'detail': detail}

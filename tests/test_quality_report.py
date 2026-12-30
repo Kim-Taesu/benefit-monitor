@@ -120,6 +120,14 @@ class StageAndStateTests(unittest.TestCase):
         self.assertNotIn('group: quality-report', workflow)
         self.assertIn("steps.data.outputs.fresh == 'true'", workflow)
 
+    def test_possible_duplicate_needs_matching_dates_and_shared_evidence(self):
+        a = dict(title="먹거리와 마켓 '커튼 콜 가든'", summary='세종문화회관 뒤뜰에서 만나는 겨울마켓',
+                 valid_from='2026-11-17', valid_until='2027-01-03', url='https://example.org/a')
+        b = dict(a, title='세종문화회관 겨울마켓', summary="세종문화회관 뒤뜰 '커튼 콜 가든'", url='https://example.org/b')
+        self.assertIn('중복 의심', qr._items(dict(items=[a,b]), NOW)[0].message)
+        for other in (dict(b, valid_from='2026-11-18'), dict(b, summary='세종문화회관의 다른 공연'), a):
+            self.assertFalse(qr._items(dict(items=[a, other]), NOW))
+
     def test_missing_festivals_excludes_ended_and_present_ids(self):
         before = dict(festivals=dict(items=[dict(id='a', name='종료', end='2026-11-23'),
                                             dict(id='b', name='누락', end='2026-11-24'),

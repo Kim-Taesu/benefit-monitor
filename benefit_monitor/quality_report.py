@@ -98,6 +98,28 @@ def _missing_festivals(data, previous):
                     + ', '.join(missing[:5]))]
 
 
+def _duplicate_events(items):
+    """기간이 같고 행사명과 장소 근거가 겹치는 별도 URL만 수동 검토 대상으로 표시한다."""
+    from .benefit_pick import QUOTED, WORD
+    groups = {}
+    for row in items:
+        period = row.get('valid_from'), row.get('valid_until')
+        if not all(period) or not row.get('url'):
+            continue
+        title, summary = row.get('title') or '', row.get('summary') or ''
+        names = {q.strip() for q in QUOTED.findall(title) if len(q.strip()) >= 4}
+        words = {w for w in WORD.findall(summary) if len(w) >= 4 and not any(ch.isdigit() for ch in w)}
+        group = groups.setdefault(period, [])
+        for other, other_names, other_words in group:
+            if row['url'] == other['url']:
+                continue
+            shared = {q for q in names if q in (other.get('summary') or '')} | {q for q in other_names if q in summary}
+            same_title = len(title) >= 8 and title == other.get('title')
+            if same_title or (shared and any(all(w not in q for q in shared) for w in words & other_words)):
+                yield Finding('warn', '혜택', f"동일 행사 중복 의심 · {(other.get('title') or '')[:60]} / {title[:60]}")
+        group.append((row, names, words))
+
+
 def _items(data, now):
     found = []
     today = now.astimezone(KST).date()
@@ -120,6 +142,7 @@ def _items(data, now):
                 if month == end.month and int(m['d']) != end.day:
                     found.append(Finding('warn', '혜택', f'요약은 {month}월 {m["d"]}일까지인데 표시 기한은 {until}입니다: {title}'))
                     break
+    found.extend(_duplicate_events(data.get('items') or []))
     return found
 
 
