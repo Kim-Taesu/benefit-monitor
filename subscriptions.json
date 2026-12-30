@@ -1,76 +1,10 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-30T03:31:05.580511+09:00",
+  "fetched_at": "2026-12-31T03:31:06.028350+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
-    {
-      "id": "2026930054",
-      "name": "동작 보라매역 프리센트",
-      "area": "서울",
-      "kind": "remain",
-      "supply": "계약취소 재공급",
-      "steps": [
-        {
-          "label": "특별공급",
-          "start": "2026-12-29",
-          "end": "2026-12-29"
-        },
-        {
-          "label": "일반공급",
-          "start": "2026-12-30",
-          "end": "2026-12-30"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
-      "detail": "checked",
-      "checked_at": "2026-12-28T03:51:05.153873+09:00",
-      "district": "동작구",
-      "units": 2,
-      "area_min": 42.76,
-      "area_max": 43.21,
-      "price_min": 66100,
-      "price_max": 68700,
-      "move_in": null,
-      "regulation": [],
-      "announce": "2027-01-05",
-      "contract_start": "2027-01-19",
-      "contract_end": "2027-01-21",
-      "notice_date": "2026-12-24",
-      "types": [
-        {
-          "label": "42C",
-          "area": 42.76,
-          "pyeong": 21,
-          "general": 1,
-          "special": 0,
-          "price": 66100,
-          "trade": {
-            "amount": 66900,
-            "month": "2026-11",
-            "kind": "분양권"
-          }
-        },
-        {
-          "label": "43D",
-          "area": 43.21,
-          "pyeong": 21,
-          "general": 0,
-          "special": 1,
-          "price": 68700,
-          "trade": {
-            "amount": 66331,
-            "month": "2026-10",
-            "kind": "분양권"
-          }
-        }
-      ],
-      "special_kinds": [],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026930054&pblancNo=2026930054&atchmnflSeqNo=2070041&atchmnflSn=4",
-      "trade_status": "checked",
-      "dong": "신대방동"
-    },
     {
       "id": "2026950104",
       "name": "선유 노블레르",
@@ -114,89 +48,6 @@
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950104&pblancNo=2026950104&atchmnflSeqNo=2045146&atchmnflSn=4",
       "trade_status": "checked",
       "dong": "양평동6가"
-    },
-    {
-      "id": "2026000642",
-      "name": "지웰 엘리움 양주 덕계역(2회차)",
-      "area": "경기",
-      "kind": "apt",
-      "supply": "아파트 분양",
-      "steps": [
-        {
-          "label": "특별공급",
-          "start": "2026-12-28",
-          "end": "2026-12-28"
-        },
-        {
-          "label": "1순위",
-          "start": "2026-12-29",
-          "end": "2026-12-29"
-        },
-        {
-          "label": "2순위",
-          "start": "2026-12-30",
-          "end": "2026-12-30"
-        }
-      ],
-      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642",
-      "detail": "checked",
-      "checked_at": "2026-12-29T09:09:46.642210+09:00",
-      "district": "양주시",
-      "units": 240,
-      "area_min": 49.99,
-      "area_max": 49.99,
-      "price_min": 35100,
-      "price_max": 35100,
-      "move_in": "2029-04",
-      "regulation": [],
-      "announce": "2027-01-06",
-      "contract_start": "2027-01-18",
-      "contract_end": "2027-01-20",
-      "notice_date": "2026-12-18",
-      "types": [
-        {
-          "label": "49",
-          "area": 49.99,
-          "pyeong": 20,
-          "general": 108,
-          "special": 132,
-          "price": 35100,
-          "trade": {
-            "amount": 33280,
-            "month": "2026-06",
-            "kind": "분양권"
-          }
-        }
-      ],
-      "special_kinds": [
-        {
-          "name": "신혼부부",
-          "count": 36
-        },
-        {
-          "name": "다자녀가구",
-          "count": 24
-        },
-        {
-          "name": "신생아",
-          "count": 24
-        },
-        {
-          "name": "기관추천",
-          "count": 24
-        },
-        {
-          "name": "생애최초",
-          "count": 17
-        },
-        {
-          "name": "노부모부양",
-          "count": 7
-        }
-      ],
-      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000642&pblancNo=2026000642&atchmnflSeqNo=2059170&atchmnflSn=2",
-      "trade_status": "checked",
-      "dong": "덕계동"
     },
     {
       "id": "2026000613",
