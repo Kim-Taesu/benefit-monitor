@@ -192,7 +192,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": "2026-10-13",
       "basis": {
         "period_quotes": [],
@@ -389,7 +389,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -535,7 +535,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-30T03:45:37.782295+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -582,7 +582,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -776,7 +776,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1046,7 +1046,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1092,7 +1092,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1306,7 +1306,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": "2026-12-16",
       "basis": {
         "period_quotes": [
@@ -1371,7 +1371,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": "2026-12-21",
       "basis": {
         "period_quotes": [
@@ -1470,7 +1470,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1566,7 +1566,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1667,7 +1667,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-30T13:25:44.642035+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": "2026-11-17",
       "basis": {
         "period_quotes": [],
@@ -1727,7 +1727,11 @@
       "original_body_hash": "73a7cdc68ae0cc8fc03c571b2aa53c38f4a15068f38c8fcf7d4b71ca0167ea04"
     },
     "title_key": "연간/6세이상~성인서울하수도과학관전시해설프로그램전시실+재이용수처리실|문화·예약",
-    "decided_at": "2026-12-29T04:21:17.201815+09:00"
+    "decided_at": "2026-12-29T04:21:17.201815+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "body_changed",
+    "withdrawn_at": "2026-12-31T03:42:18.553464+09:00",
+    "recheck_priority": true
   },
   "a7de95f586813acabb760cbd": {
     "schema_version": 1,
@@ -1757,7 +1761,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-30T03:45:37.782295+09:00",
+      "checked_at": "2026-12-31T03:42:18.553464+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
