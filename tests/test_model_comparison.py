@@ -46,6 +46,11 @@ class Store:
 
 
 class ComparisonTests(unittest.TestCase):
+    def workspace(self):
+        parent = Path(__file__).resolve().parents[1] / '.tools' / 'verification-tmp'
+        parent.mkdir(parents=True, exist_ok=True)
+        return tempfile.TemporaryDirectory(dir=parent)
+
     def test_migration_frozen_baseline_and_rolling_calendar(self):
         original = ai_usage.add_day(None,'2026-12-31',kinds(.2))
         original = ai_usage.add_day(original,'2027-01-01',kinds())
@@ -124,7 +129,7 @@ class ComparisonTests(unittest.TestCase):
             self.assertIs(row.get('deployed'),expected)
 
     def test_only_aggregate_validated_drafts_with_measured_latency(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with self.workspace() as tmp:
             rows = []
             for i in range(3):
                 folder = Path(tmp)/str(i)
@@ -149,7 +154,7 @@ class ComparisonTests(unittest.TestCase):
 
     def test_cloud_review_exports_only_new_ledger_rows_and_links_report(self):
         store = Store()
-        with tempfile.TemporaryDirectory() as tmp:
+        with self.workspace() as tmp:
             root = Path(tmp)
             budget = TrialBudget.initialize(root/cloud_daily.BUDGET,HAIKU,'0.10','0.50')
             for i in (1,2):

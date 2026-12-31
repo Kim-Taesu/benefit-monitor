@@ -309,7 +309,7 @@ def day_review(root,store,now,start,visibility=None,snapshot=None):
     run = f'{run_id}.{attempt}' if run_id.isdigit() and attempt.isdigit() else None
     comparison_status = ai_usage.upload(store,now.date().isoformat(),kinds,corpus,review,runtime,
                                         model=selected_model(), run=run, measurements=measurements, snapshot=snapshot)
-    if comparison_status != 'published':
+    if run and comparison_status != 'published':
         print('::warning::AI comparison ' + comparison_status)
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
