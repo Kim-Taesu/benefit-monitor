@@ -293,3 +293,12 @@ test('전주 하락 목록은 전일 대체가·결측·상승 품목을 제외�
   {...row,current:100,weekAgo:200},{...row,current:90,weekAgo:100}]);
  assert.deepEqual(drops.map(x=>x.drop),[50,10]);
 });
+
+import {summaryWithUnits} from '../src/groceries.ts';
+test('추천 요약은 품목과 금액이 일치하는 단위만 덧붙인다',()=>{
+ const rows=[prow({name:'토마토',current:4539,unit:'1kg'}),prow({name:'돼지 삼겹살',current:2790,unit:'원/100g'})];
+ assert.equal(summaryWithUnits('토마토(4,539원), 돼지 삼겹살(2,790원)',rows),'토마토(4,539원 / 1kg), 돼지 삼겹살(2,790원 / 100g)');
+ for(const s of ['토마토 1kg 4,539원','토마토 4,539원 / 1kg','토마토 2,790원','가격 4,539원'])assert.equal(summaryWithUnits(s,rows),s);
+ assert.equal(summaryWithUnits('토마토 4,539원',[...rows,{...rows[0],unit:'2kg'}]),'토마토 4,539원');
+ assert.equal(summaryWithUnits('양파 4,539원',[{...rows[0],name:'파'}]),'양파 4,539원');
+});

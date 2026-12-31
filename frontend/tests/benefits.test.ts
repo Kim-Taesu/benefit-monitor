@@ -207,3 +207,24 @@ test('공통 안내 접두사만 다른 문화 행사를 묶되 회차와 조건
  const rows=[b,{...b,title:'[공식] 봄 음악회 1회'},{...b,title:'[행사] 봄 음악회 1회'},{...b,title:'[안내] 봄 음악회 2회'}];
  assert.deepEqual(groupBenefits(rows).map(g=>g.length),[2,1,1]);
 });
+
+import {attentionRank,timingBadge as dateBadge} from '../src/benefits.ts';
+test('행사명·장소·기간과 조건을 확인하고 다른 기사 제목으로도 검색한다',()=>{
+ const base=adapt(snapshot([item({title:"야간 축제 '달빛 산책길'",summary:"서울숲공원에서 열리는 '달빛 산책길' 축제",deadline_at:null})]),NOW).items[0];
+ const other={...base,url:base.url+'2',title:'숲속 조명 따라 걷기',summary:"서울숲공원에서 만나는 ‘달빛 산책길’ 축제"};
+ const groups=groupBenefits([base,other]);
+ assert.equal(groups.length,1);
+ assert.equal(select([groups[0][0]],readFilters('?q=조명'),NOW).length,1);
+ for(const change of [{conditions:'선착순'},{valid_until:'2026-11-07'},{fee_status:'free' as const},{title:'2회차 숲속 축제'},{summary:"다른공원에서 열리는 '달빛 산책길' 축제"},{summary:"서울숲공원에서 열리는 '별빛 산책길' 축제"}])
+  assert.equal(groupBenefits([base,{...other,...change}]).length,2);
+});
+test('한국 날짜 기준 오늘 마감, 오늘 시작, 새 소식, 기존 추천 순으로 정한다',()=>{
+ const base=adapt(snapshot(),NOW).items[0];
+ const start={...base,valid_from:'2026-11-04',deadline_at:null};
+ const end={...base,deadline_at:'2026-11-04T17:00:00+09:00'};
+ assert.ok(attentionRank(end,NOW,false)<attentionRank(start,NOW,false));
+ assert.ok(attentionRank(start,NOW,false)<attentionRank(base,NOW,true));
+ assert.ok(attentionRank(base,NOW,true)<attentionRank(base,NOW,false));
+ assert.match(dateBadge(start,NOW).label,/오늘 시작/);
+ assert.doesNotMatch(dateBadge(start,Date.parse('2026-11-03T14:59:59Z')).label,/오늘 시작/);
+});

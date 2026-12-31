@@ -127,6 +127,17 @@ class AutoPublishTests(unittest.TestCase):
                 result = self.decide(host(D1, D2), period_facts(applicant=sup(applicant, 'd1s4')))
                 self.assertTrue(result['publish'], result['reasons'])
 
+    def test_retail_range_conflict_blocks_new_approval(self):
+        base = host(D1, D2)
+        base['candidates'][0]['source_id'] = 'retail'
+        for d in base['documents']:
+            d['source_id'] = 'retail'
+        for end in (29, 30):
+            facts = period_facts(summary=sup(f'11월 1일~{end}일 할인 행사', 'd1s1'))
+            result = self.decide(base, facts)
+            self.assertEqual(result['reasons'], ['retail_period'] if end == 29 else [])
+            self.assertEqual(result['publish'], end == 30)
+
     def test_period_item_with_two_documents_publishes(self):
         base = host(D1, D2)
         result = self.decide(base, period_facts())

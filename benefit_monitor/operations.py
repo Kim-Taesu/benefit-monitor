@@ -50,6 +50,13 @@ def observe(state, incoming, approved, now):
 
 
 ABSENT_DAYS=3
+TIMEOUT_STAGES = ('robots', 'robots_cached', 'listing')
+
+
+def absent_without_deadline(row, now):
+    seen = row.get('last_seen_at') or row.get('first_seen_at')
+    return (not row.get('deadline') and not row.get('pending_deadline') and bool(seen)
+            and now - datetime.fromisoformat(seen) >= timedelta(days=ABSENT_DAYS))
 
 
 def queue(report,state,now,max_age=7,successful=None):
@@ -84,9 +91,7 @@ def queue(report,state,now,max_age=7,successful=None):
         if key in present or not row.get('pending_reason') or row.get('ai_dismissed'):continue
         deadline=row.get('pending_deadline')
         expired=deadline and (datetime.fromisoformat(deadline)<=now if 'T' in deadline else deadline<now.date().isoformat())
-        seen=row.get('last_seen_at') or row.get('first_seen_at')
-        delisted=(not deadline and row['source'] in successful and seen
-                  and now-datetime.fromisoformat(seen)>=timedelta(days=ABSENT_DAYS))
+        delisted=row['source'] in successful and absent_without_deadline(row, now)
         if expired or delisted:
             row.pop('pending_reason',None);row.pop('pending_deadline',None)
             continue
@@ -310,6 +315,8 @@ def sanitize(state,source_ids,now):
         category=row.get('error_category','')
         if category in ('dns','tls','timeout','connection','robots_denied','request_budget','parse_or_empty','no_eligible_link','other') or re.fullmatch('http_[1-5][0-9]{2}',category):
             out['error_category']=category
+        if category == 'timeout' and row.get('timeout_stage') in TIMEOUT_STAGES:
+            out['timeout_stage'] = row['timeout_stage']
         clean['sources'][key]=out
     return clean
 
@@ -331,7 +338,10 @@ def error_info(error):
     elif isinstance(error,NoEligibleLink):category='no_eligible_link'
     elif isinstance(error,(ValueError,UnicodeError)):category='parse_or_empty'
     else:category='other'
-    return dict(category=category,error_type=kind)
+    info = dict(category=category,error_type=kind)
+    if category == 'timeout' and getattr(error, 'timeout_stage', None) in TIMEOUT_STAGES:
+        info['timeout_stage'] = error.timeout_stage
+    return info
 
 
 def health(state,successes,failures,now):
@@ -344,3 +354,6 @@ def health(state,successes,failures,now):
         row.update(last_attempt_at=now.isoformat(),
                    consecutive_failures=row.get('consecutive_failures',0)+1,
                    error_category=failure.get('category','other'))
+        row.pop('timeout_stage', None)
+        if row['error_category'] == 'timeout' and failure.get('timeout_stage') in TIMEOUT_STAGES:
+            row['timeout_stage'] = failure['timeout_stage']

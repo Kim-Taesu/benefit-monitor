@@ -26,7 +26,7 @@ export interface ReviewDocument {url:string;title:string}
 export type Review={kind:'human'}|{kind:'ai_auto';documentCount:number;documents:ReviewDocument[];checkedAt:string};
 export interface Benefit {
  source:string; sourceName:string; url:string; title:string; summary:string; conditions:string;
- entryNote?:string; districts:string[]; regions:string[]; category:string; labels:Record<string,string>;
+ relatedText?:string; entryNote?:string; districts:string[]; regions:string[]; category:string; labels:Record<string,string>;
  verified_at:string; display_until:string; valid_from:string|null; valid_until:string|null;
  deadline_at:string|null; validity_kind:string; fee_status:string; payment_terms:Record<string,string>; benefitValue:BenefitValue|null; review:Review;
 }
@@ -194,7 +194,7 @@ export function select(items:Benefit[],f:Filters,now=Date.now()):Benefit[] {
  const terms=f.q.toLocaleLowerCase('ko').trim().split(/\s+/).filter(Boolean);
  const cost=terms.filter(t=>t==='무료'||t==='유료');
  const words=terms.filter(t=>t!=='무료'&&t!=='유료');
- return items.filter(i=>cost.every(t=>fees[i.fee_status]===t)&&matchesRegion(i,f.region)&&(!f.category||i.category===f.category)&&(!f.status||(f.status==='urgent'?timing(i,now).urgent:now-timestamp(i.verified_at)<=DAY))&&words.every(t=>[i.title,i.category,i.summary,i.conditions,i.sourceName,...i.regions,...Object.values(i.labels)].join(' ').toLocaleLowerCase('ko').includes(t))).sort((a,b)=>{
+ return items.filter(i=>cost.every(t=>fees[i.fee_status]===t)&&matchesRegion(i,f.region)&&(!f.category||i.category===f.category)&&(!f.status||(f.status==='urgent'?timing(i,now).urgent:now-timestamp(i.verified_at)<=DAY))&&words.every(t=>[i.title,i.category,i.summary,i.conditions,i.relatedText,i.sourceName,...i.regions,...Object.values(i.labels)].join(' ').toLocaleLowerCase('ko').includes(t))).sort((a,b)=>{
   const title=cardHeadline(a).localeCompare(cardHeadline(b),'ko');
   if(f.sort==='title')return title;
   if(f.sort==='verified')return timestamp(b.verified_at)-timestamp(a.verified_at)||title;
@@ -215,12 +215,21 @@ export function regionOptions(items:Benefit[]):string[] {
  return [...new Set(items.flatMap(i=>i.regions).concat(items.some(i=>matchesRegion(i,'서울'))?['서울']:[]))].sort((a,b)=>a.localeCompare(b,'ko'));
 }
 export const monthDay=(ms:number)=>{const d=new Date(ms+9*3600000);return `${d.getUTCMonth()+1}.${d.getUTCDate()}`;};
+// 같은 우선순위에서는 추천 원래 순서를 유지한다.
+export function attentionRank(item:Benefit,now:number,fresh:boolean){
+ const t=timing(item,now);
+ if(t.days===0)return 0;
+ if(kstDay(dateValue(item.valid_from))===kstDay(now))return 1;
+ if(t.urgent&&t.days===1)return 2;
+ return fresh?3:4;
+}
 /** 카드 배지용 짧은 기간 표현. 판정은 timing과 같고 문구만 짧다. */
 export function timingBadge(item:Benefit,now:number):{label:string;urgent:boolean} {
  const t=timing(item,now),application=timestamp(item.deadline_at),end=dateValue(item.valid_until);
  const soon=t.days!==null&&t.days<=7;
  if(Number.isFinite(application))return {label:t.days===0?'오늘 신청 마감':soon?`신청 마감 ${t.days}일 남음`:`${monthDay(application)} 신청 마감`,urgent:t.urgent};
  if(t.upcoming)return {label:`${kstDay(dateValue(item.valid_from))-kstDay(now)}일 뒤 시작`,urgent:false};
+ if(Number.isFinite(end)&&t.days!==0&&kstDay(dateValue(item.valid_from))===kstDay(now))return {label:'오늘 시작 · '+monthDay(end)+'까지',urgent:t.urgent};
  if(Number.isFinite(end))return {label:t.days===0?'오늘 끝남':soon?`${t.days}일 남음`:`${monthDay(end)}까지`,urgent:t.urgent};
  return {label:item.validity_kind==='ongoing'?'상시':'기간 미확인',urgent:false};
 }
@@ -236,8 +245,20 @@ export function updatedLabel(v:string|null|undefined,now:number):string {
  return kstDay(n)===kstDay(now)?`오늘 ${clock} 갱신`:`${monthDay(n)} ${clock} 갱신`;
 }
 
+// 이름만 같은 순회 행사와 회차별 신청을 구분한다. 조건과 지역 등은 아래 그룹 키에서 다시 비교한다.
+function namedEvent(i:Benefit){
+ if(i.category!=='문화·체험'||!i.valid_from||!i.valid_until||i.deadline_at||i.districts.length!==1)return null;
+ const text=i.title+' '+i.summary;
+ if(/\d+\s*(?:회|차|부|기|시|월|일|원|명|세|층|관)|\d+:\d+|오전|오후|회차|모집|선착순|예약|신청|예매|유료|무료|어린이|청소년|성인/.test(text))return null;
+ const names=new Set([...text.matchAll(/['‘“「〈《"]([^'’”」〉》"]{4,50})['’”」〉》"]/gu)].map(m=>m[1].trim()));
+ const places=new Set([...i.summary.matchAll(/([가-힣A-Za-z0-9]{2,}(?:공원|광장|문화회관|박물관|미술관|도서관|공연장|극장|전시장))(?:에서|에|의|\s|$)/gu)].map(m=>m[1]));
+ if(names.size!==1||places.size!==1)return null;
+ const [name]=names,[place]=places;
+ return name.length>=4&&!name.includes(place)?['event',name,place]:null;
+}
+
 /** 같은 행사 또는 조건이 일치하는 공개 항목을 한 카드로 묶는다. 원문·승인 자료는 각 항목에 남긴다. */
-export function groupBenefits(items:Benefit[]){
+export function groupBenefits(items:Benefit[],preferred=new Set<string>()){
  const groups=new Map<string,Benefit[]>();
  for(const original of items){
   const market=marketIdentity(original);
@@ -245,12 +266,19 @@ export function groupBenefits(items:Benefit[]){
   // 여러 공지의 행사명이 같아도 회차·기간·참가 조건이 다르면 합치지 않는다.
   const eventTitle=item.category==='문화·체험'&&item.valid_from&&item.valid_until&&item.districts.length===1
    ?item.title.trim().replace(/^\[(공지|안내|행사)\]\s*/,'').replace(/\s+/g,' '):item.title.trim();
-  const key=market??JSON.stringify([item.source,eventTitle,item.summary.trim(),item.conditions.trim(),
+  const key=market??JSON.stringify([item.source,namedEvent(item)??[eventTitle,item.summary.trim()],item.conditions.trim(),
    item.valid_from,item.valid_until,item.validity_kind,item.deadline_at,item.fee_status,
    item.regions,item.districts,item.category,item.labels,item.payment_terms,item.benefitValue,item.review.kind]);
   const group=groups.get(key);
   if(group)group.push(item);
   else groups.set(key,[item]);
+ }
+ for(const group of groups.values()){
+  const index=group.findIndex(i=>preferred.has(i.source+'\n'+i.url));
+  if(index>0)group.unshift(...group.splice(index,1));
+  const [first,...others]=group;
+  const aliases=others.filter(i=>i.title!==first.title||i.summary!==first.summary);
+  if(aliases.length)group[0]={...first,relatedText:aliases.map(i=>i.title+' '+i.summary).join(' ')};
  }
  return [...groups.values()];
 }

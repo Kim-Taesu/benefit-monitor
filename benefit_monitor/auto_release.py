@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 
+from . import retail
 from .auto_publish import FRESH_HOURS, KST, ONGOING_DAYS, takedown_matches
 from .store import save
 
@@ -177,7 +178,7 @@ def current_releases(approved, takedowns, sources, now):
             formed[key] = public[key] = None
             continue
         formed[key] = item
-        if record.get('status') == 'withdrawn' or takedown_matches(record, takedowns):
+        if record.get('status') == 'withdrawn' or takedown_matches(record, takedowns) or retail.hold_reason(item):
             continue
         until = display_until(record, item, now)
         if until:
@@ -346,8 +347,8 @@ def rule_withdrawals(approved, now):
             text = ' '.join(str(record.get(k) or '') for k in ('title', 'summary', 'conditions'))
             quotes = [q for v in ((record['review'].get('basis') or {}).values()) for q in (v or []) if isinstance(q, str)]
             reason = ('not_personal' if organisation_applies(text)
-                      else 'past_signal' if past_text(str(record.get('title') or ''), quotes) else None)
-        except (AttributeError, TypeError):
+                      else 'past_signal' if past_text(str(record.get('title') or ''), quotes) else retail.hold_reason(record))
+        except (AttributeError, TypeError, ValueError):
             continue
         if reason:
             record.update(status='withdrawn', withdrawn_reason='rule_' + reason, withdrawn_at=now.isoformat(),

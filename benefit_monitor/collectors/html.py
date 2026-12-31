@@ -116,7 +116,9 @@ def collect(source, robots=None):
     if robots is not None and host_key in robots:
         robot = robots[host_key]
         if robot is None:
-            raise TimeoutError("robots timed out earlier in this run")
+            error = TimeoutError("robots timed out earlier in this run")
+            error.timeout_stage = "robots_cached"
+            raise error
     else:
         try:
             robot = fetch(f"{u.scheme}://{u.netloc}/robots.txt", source["domains"]).decode("utf-8")
@@ -129,6 +131,7 @@ def collect(source, robots=None):
             # fetch already retried. Do not spend two more attempts per ministry on the same robots file.
             if robots is not None and isinstance(getattr(error, "reason", error), TimeoutError):
                 robots[host_key] = None
+                getattr(error, "reason", error).timeout_stage = "robots"
             raise
         if robots is not None:
             robots[host_key] = robot
@@ -138,7 +141,13 @@ def collect(source, robots=None):
         robots[source["id"]] = robot
     parser = ArticleLinks(route, source["domains"], source["article_path_pattern"], source["keywords"], source.get("require_any"),
                           source.get("exclude_any"))
-    parser.feed(fetch(route, source["domains"]).decode("utf-8"))
+    try:
+        parser.feed(fetch(route, source["domains"]).decode("utf-8"))
+    except (TimeoutError, URLError) as error:
+        cause = getattr(error, "reason", error)
+        if isinstance(cause, TimeoutError):
+            cause.timeout_stage = "listing"
+        raise
     result = []
     for url, title in parser.items.items():
         if allowed(robot, url, AGENT):

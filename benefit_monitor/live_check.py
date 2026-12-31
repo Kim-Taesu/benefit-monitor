@@ -90,10 +90,19 @@ def check(data, before=None, now=None, max_age_hours=36):
     ai_state = (data.get('ai_status') or {}).get('state')
     if ai_state and ai_state != 'ok':
         warnings.append(f'ai_status.state={ai_state}')
+    stages = {'robots': 'robots 요청', 'robots_cached': '공유 robots 실패 재사용', 'listing': '목록 요청'}
+    failed = {r['source'] for r in (data.get('coverage') or {}).get('sources', [])
+              if r.get('status') == 'failed' and r.get('source')}
+    timeouts = []
     for name, health in sorted((data.get('source_health') or {}).items()):
         fails = (health or {}).get('consecutive_failures') or 0
+        if name in failed and fails and health.get('error_category') == 'timeout':
+            stage = stages.get(health.get('timeout_stage'))
+            timeouts.append(f'{name}({stage})' if stage else name)
         if fails >= SOURCE_FAILURE_WARN:
             warnings.append(f'출처 {name} 연속 실패 {fails}회 ({health.get("error_category", "?")})')
+    if len(timeouts) >= 2:
+        warnings.append(f'같은 수집에서 시간 초과 영향 {len(timeouts)}곳 · ' + ', '.join(timeouts))
     return Result(failures, warnings, facts)
 
 

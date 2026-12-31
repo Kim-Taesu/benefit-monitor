@@ -25,7 +25,7 @@ from importlib import import_module
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import live_check, tuning
+from . import live_check, operations, retail, tuning
 from .tab_picks import TAB_PICKS
 
 KST = ZoneInfo('Asia/Seoul')
@@ -134,6 +134,9 @@ def _items(data, now):
         except ValueError:
             found.append(Finding('error', '혜택', f'날짜를 읽을 수 없습니다: {title}'))
             continue
+        reason = retail.hold_reason(item)
+        if reason:
+            found.append(Finding('warn', '혜택', f'{retail.REASONS[reason]}: {title}'))
         # 2026-11-24 트레이더스: the summary said "29일까지" while valid_until was the 26th.
         if until:
             end = date.fromisoformat(until)
@@ -382,11 +385,16 @@ def source_facts(data, now):
     for source, _ in {(i.get('source'), i.get('url')) for i in data.get('items', []) if i.get('url')}:
         visible[source] += 1
     waiting = Counter()
+    retained = Counter()
+    snapshot = datetime.fromisoformat(data.get('generated_at') or now.isoformat())
     oldest = {}
     for row in data.get('review_queue') or []:
         source = row.get('source')
         waiting[source] += 1
+        health = (data.get('source_health') or {}).get(source, {})
         try:
+            if health.get('consecutive_failures') and operations.absent_without_deadline(row, snapshot):
+                retained[source] += 1
             age = (today - _kst_day(row.get('first_seen_at'))).days
         except (ValueError, TypeError):
             continue
@@ -402,7 +410,11 @@ def source_facts(data, now):
             success = '미확인'
         age = f'{oldest[source]}일' if source in oldest else '미확인'
         facts.append(f'{source} · 공개 URL {visible[source]}건 · 검토 큐 {waiting[source]}건'
-                     f' · 최초 관측 후 최장 {age} · 연속 실패 {failures}회 · 마지막 성공 {success}')
+                     f' · 최초 관측 후 최장 {age} · 연속 실패 {failures}회 · 마지막 성공 {success}'
+                     f' · 검토 대상 {waiting[source]-retained[source]}건 · 장애 보존 {retained[source]}건')
+    if waiting:
+        total, kept = sum(waiting.values()), sum(retained.values())
+        facts.append(f'검토 큐 합계 {total}건 · 검토 대상 {total-kept}건 · 장애 보존 {kept}건')
     return facts
 
 

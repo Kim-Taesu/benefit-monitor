@@ -47,7 +47,7 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
     <p v-if="lead" class="bcard-lead" :class="{'pick-line':pick?.line}">{{ lead }}</p>
     <p class="bcard-facts">{{ [compactRegion||'지역 조건 확인 필요',item.labels.audience,item.entryNote||fees[item.fee_status],item.labels.action].filter(Boolean).join(' · ') }}</p>
     <p v-if="registrationNote(item)" class="registration">{{ registrationNote(item) }}</p>
-    <p class="bcard-foot"><span>{{ item.sourceName }} · {{ age }}</span><b aria-hidden="true">자세히 ›</b></p>
+    <p class="bcard-foot"><span>{{ item.sourceName }}<template v-if="sources&&sources.length>1"> · 원문 {{ sources.length }}건</template> · {{ age }}</span><b aria-hidden="true">자세히 ›</b></p>
     <button class="favorite-toggle bcard-fav" type="button" :aria-pressed="Boolean(saved)" :aria-label="item.summary+' 즐겨찾기'" @click="emit('toggleFavorite')"><span aria-hidden="true">{{ saved?'★':'☆' }}</span></button>
     <dialog ref="dialog" class="benefit-modal sheet" :aria-labelledby="titleId" @cancel.prevent="closeDetails" @click="backdrop">
       <div class="sheet-head"><h2 :id="titleId">{{ item.summary }}</h2><button type="button" class="modal-close sheet-close" aria-label="상세 조건 닫기" autofocus @click="closeDetails"><span aria-hidden="true">✕</span></button></div>
@@ -70,7 +70,7 @@ const missing=computed(()=>[['대상',props.item.labels.audience],['신청 마�
         <section v-if="item.benefitValue" class="value-evidence" aria-label="혜택 수치 근거"><p><strong>{{ benefitValueLabel(item.benefitValue) }}</strong></p><p>수치 적용 조건: {{ item.benefitValue.conditions }}</p><details><summary>수치 검증 근거</summary><p>근거 문구: {{ item.benefitValue.evidence_quote }}</p><a :href="item.benefitValue.evidence_url" target="_blank" rel="noopener noreferrer">금액 근거 원문<span class="sr-only"> (새 창)</span></a><p class="fine-print">공식 확인 시점의 조건부 수치이며 개인별 수령·절약액을 보장하지 않습니다. 참여 비용·최소 지출·결제 한도와 구분하세요.</p></details></section>
         <details v-if="sources&&sources.length>1">
           <summary>{{ item.entryNote?'같은 행사 안내 · 세부 조건은 원문별 확인':'동일 조건의 공식 원문' }} {{ sources.length }}건</summary>
-          <p v-for="(source,n) in sources" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.sourceName }} 원문 {{ n+1 }}</a> · {{ formatDate(source.verified_at) }} 확인</p>
+          <p v-for="(source,n) in sources" :key="source.url"><a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.sourceName }} 원문 {{ n+1 }} · {{ source.title }}</a> · {{ formatDate(source.verified_at) }} 확인</p>
         </details>
         <CalendarLink v-if="item.deadline_at" :rows="[{title:'신청 마감 · '+item.title,link:item.url,when:Date.parse(item.deadline_at)}]" :now="now" />
         <ShareLink :url="shareUrl" :title="item.summary"/>

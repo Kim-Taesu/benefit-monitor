@@ -51,7 +51,7 @@ function tabKey(event:KeyboardEvent,index:number){
 import type {Benefit} from './benefits';
 import {benefitKey,loadFavorites,saveFavorites,clearFavorites} from './favorites';
 import {loadInterests,saveInterests,clearInterests,initialInterests} from './preferences';
-import { isExhibition, groupBenefits, adapt, select, timing, coverageLabels, readFilters, filterUrl, formatDate, updatedLabel, minutesLabel, kstDay, monthDay } from './benefits';
+import { attentionRank, isExhibition, groupBenefits, adapt, select, timing, coverageLabels, readFilters, filterUrl, formatDate, updatedLabel, minutesLabel, kstDay, monthDay } from './benefits';
 const raw=ref<unknown>(undefined),loading=ref(true),error=ref(''),now=ref(Date.now());
 // Parsed once per minute, not on every 1-second tick. Rounding down stays within the 5-minute
 // future tolerance, so data collected minutes ago is not mistaken for future data (an hour key did that).
@@ -135,7 +135,11 @@ const draft=ref(filters.q);let debounce:ReturnType<typeof setTimeout>|undefined;
 let interval:ReturnType<typeof setInterval>|undefined;let controller:AbortController|undefined;let navigation=false;
 const data=computed(()=>{if(raw.value===undefined)return null;try{return adapt(raw.value,now.value);}catch{return null;}});
 const validItems=computed(()=>(data.value?.items||[]).filter(isSeoulCandidate));
-const groups=computed(()=>groupBenefits(validItems.value));
+const groups=computed(()=>{
+ // 추천 문장을 다른 원문에 옮기지 않고 해당 URL을 대표로 삼는다.
+ const picked=new Set(parseBenefitPick(raw.value,validItems.value)?.picks.map(p=>benefitKey(p.item)));
+ return groupBenefits(validItems.value,picked);
+});
 const all=computed(()=>groups.value.map(group=>group[0]));
 const related=computed(()=>new Map(groups.value.flatMap(group=>group.map(item=>[benefitKey(item),group] as const))));
 function favoriteOf(item:Benefit){
@@ -169,10 +173,11 @@ const picked=computed(()=>pool.value.filter(item=>pickOf.value.has(benefitKey(it
 const visit=ref<Visit|null>(null);let visitDone=false;
 watch(data,value=>{
  if(visitDone||value?.state!=='partial')return;visitDone=true;
- const next=nextVisit(loadVisit(localStore,now.value),all.value.map(visitKey),now.value);
+ const next=nextVisit(loadVisit(localStore,now.value),validItems.value.map(visitKey),now.value);
  saveVisit(localStore,next.record);visit.value=next;
 });
-const isFresh=(item:Benefit)=>Boolean(visit.value?.fresh.has(visitKey(item)));
+// 대표 원문만 바뀐 행사는 새 혜택으로 다시 표시하지 않는다.
+const isFresh=(item:Benefit)=>(related.value.get(benefitKey(item))??[item]).every(row=>visit.value?.fresh.has(visitKey(row)));
 const freshCount=computed(()=>pool.value.filter(isFresh).length);
 const showIntro=computed(()=>Boolean(visit.value?.first&&!visit.value.record.introClosed));
 function closeIntro(){if(!visit.value)return;visit.value={...visit.value,record:{...visit.value.record,introClosed:true}};saveVisit(localStore,visit.value.record);}
@@ -194,7 +199,11 @@ const results=computed(()=>{
  const sorted=select(base,search,now.value);
  if(filters.region&&!active.value)sorted.sort((a,b)=>Number(b.districts.length===1)-Number(a.districts.length===1));
  const lead=primaryPick.value;
- return lead?[lead,...sorted.filter(i=>benefitKey(i)!==benefitKey(lead))]:sorted;
+ if(!lead)return sorted;
+ // 오늘 마감·시작하는 일반 항목도 주간 추천 뒤에 가려지지 않게 한다.
+ const ranked=[lead,...sorted.filter(i=>benefitKey(i)!==benefitKey(lead))];
+ const priority=(i:Benefit)=>filters.region&&i.districts.length!==1?3:Math.min(2,attentionRank(i,now.value,false));
+ return ranked.sort((a,b)=>priority(a)-priority(b));
 });
 // Collection/publication time differs from human approval time.
 const updated=computed(()=>data.value?.sourceReportAt||data.value?.generatedAt||null);
@@ -204,8 +213,10 @@ const primaryPick=computed(()=>{
  if(sharedBenefit.value||active.value||draft.value)return null;
  const keys=new Set(pool.value.map(benefitKey));
  const picks=benefitPick.value?.picks.filter(p=>keys.has(benefitKey(p.item)))??[];
- if(filters.region&&pool.value.some(i=>i.districts.length===1))return picks.find(p=>p.item.districts.length===1)?.item??null;
- return picks[0]?.item??null;
+ const local=filters.region&&pool.value.some(i=>i.districts.length===1);
+ const eligible=picks.filter(p=>!local||p.item.districts.length===1);
+ const rank=(i:Benefit)=>attentionRank(i,now.value,isFresh(i));
+ return eligible.sort((a,b)=>rank(a.item)-rank(b.item))[0]?.item??null;
 });
 const heading=computed(()=>selectedTopic.value?selectedTopic.value.title:({free:'무료 혜택',exhibitions:'전시회',related:'저장한 분야의 새 혜택',closing:'곧 끝나는 저장 혜택',urgent:'곧 끝나는 혜택',saved:'저장한 혜택',new:'새로 올라온 혜택',pick:'이번 주 추천 혜택'} as Record<string,string>)[chip.value]||'발견한 혜택');
 const state=computed(()=>error.value?'load_error':raw.value!==undefined&&!data.value?'invalid':data.value?.state||'loading');

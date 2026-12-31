@@ -145,3 +145,24 @@ test('전시회 필터는 무료와 유료 전시를 함께 보여 주고 판매
  await noOverflow(page);
  await page.screenshot({path:SHOTS+'/exhibitions.png'});
 });
+
+test('오늘 일정과 복수 원문 검색 및 추천 연결',async({page})=>{
+ const event={summary:"서울숲공원에서 여는 '달빛 산책길' 축제",deadline_at:null,fee_status:'free',valid_from:'2026-11-04',
+  conditions:'테스트 행사. 현장 입장료 없음.',labels:{category:'문화·체험'}};
+ const rows=[item({...event,url:urls[0],title:'야간 조명 산책'}),item({...event,url:urls[1],title:'야간 축제',summary:"서울숲공원에서 만나는 ‘달빛 산책길’ 축제"}),...items.slice(2)];
+ const picks=benefitPick().picks.slice(1).reverse();
+ await open(page,390,{items:rows,benefit_pick:benefitPick({picks})});
+ const cards=page.locator('#results .benefit-card');
+ await expect(cards).toHaveCount(6);
+ await expect(cards.first()).toHaveClass(/benefit-pick/);
+ await expect(cards.first().locator('.timing')).toContainText('오늘 시작');
+ await expect(cards.first().locator('.bcard-foot')).toContainText('원문 2건');
+ await page.locator('#search').fill('조명');
+ await expect(cards).toHaveCount(1);
+ await cards.first().locator('.card-open').click();
+ const dialog=page.getByRole('dialog');
+ await dialog.locator('summary',{hasText:'원문 2건'}).click();
+ for(const url of urls.slice(0,2))await expect(dialog.locator('details a[href="'+url+'"]').first()).toBeVisible();
+ await noOverflow(page);
+ await page.screenshot({path:SHOTS+'/grouped-390.png'});
+});

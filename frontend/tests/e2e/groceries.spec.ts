@@ -26,7 +26,7 @@ test('weekly pick card shows the AI summary, linked prices and the rule fallback
  await page.getByRole('tab',{name:'장보기'}).click();
  const card=page.locator('#groceries .pick-card');
  await expect(card.locator('.grocery-badge').first()).toHaveText('🤖 AI 작성');
- await expect(card).toContainText('[테스트] 이번 주는 파(2,597원)가 싸요.');
+ await expect(card).toContainText('[테스트] 이번 주는 파(2,597원 / 1kg)가 싸요.');
  await expect(card.locator('li')).toHaveText([/파 2,597원.*파전/,/양파 1,893원.*양파볶음/,/돼지 삼겹살 2,768원.*수육/]);
  pick={...weekly,source:'rule',summary:null,picks:weekly.picks.map(p=>({...p,menu:null}))};
  await page.reload();

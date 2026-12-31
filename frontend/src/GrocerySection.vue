@@ -3,7 +3,7 @@ import ShoppingCart from './ShoppingCart.vue';
 import { computed, ref, watch, nextTick } from 'vue';
 import GroceryQuickCheck from './GroceryQuickCheck.vue';
 import PickCard from './PickCard.vue';
-import { weeklyDrops, featuredRows, verdict, guideFor, wikiLink, won, foodEmoji, CATEGORY_EMOJI, GROCERY_EMOJI_FALLBACK, CATEGORIES, BASIS_LABEL, KAMIS_SOURCE, EKAPE_SOURCE, type PriceRow, type BasketItem, quickMatch, type FeaturedRow, type GroceryBundle, type WeeklyPick, type DiscountLink } from './groceries';
+import { summaryWithUnits, weeklyDrops, featuredRows, verdict, guideFor, wikiLink, won, foodEmoji, CATEGORY_EMOJI, GROCERY_EMOJI_FALLBACK, CATEGORIES, BASIS_LABEL, KAMIS_SOURCE, EKAPE_SOURCE, type PriceRow, type BasketItem, quickMatch, type FeaturedRow, type GroceryBundle, type WeeklyPick, type DiscountLink } from './groceries';
 import GroceryCalc from './GroceryCalc.vue';
 import { formatDate } from './benefits';
 const props=defineProps<{bundle:GroceryBundle;weekly:WeeklyPick|null;basket?:BasketItem[];discounts?:DiscountLink[]}>();
@@ -79,7 +79,7 @@ function pick(c:string){category.value=c;q.value='';shown.value=PAGE;}
       <div class="field"><label for="grocery-sort">정렬</label><select id="grocery-sort" v-model="sort"><option value="cheap">많이 싼 순</option><option value="official">분류 순</option></select></div>
     </div>
     <GroceryQuickCheck :q="q" :basket="basketItems" :rows="bundle.rows" :produce-date="bundle.produceDate" :meat-date="bundle.meatDate" :discounts="discounts" @pick="pickName" @more="emit('more')" />
-    <PickCard v-if="weekly" id="grocery-pick" class="grocery-pick" title="이번 주 장보기 추천" :source="weekly.source" :summary="weekly.summary" :count="weekly.picks.length" v-slot="{limit}"
+    <PickCard v-if="weekly" id="grocery-pick" class="grocery-pick" title="이번 주 장보기 추천" :source="weekly.source" :summary="summaryWithUnits(weekly.summary,weekly.picks.map(p=>p.row))" :count="weekly.picks.length" v-slot="{limit}"
       :note="weekly.source==='ai'?'AI가 공식 조사값 안에서 쓴 문장이에요. 문장 속 숫자와 품목은 공개 전에 코드가 원본과 대조했어요.':'평년보다 많이 싼 순서로 자동 선정했어요.'">
       <ul class="pick-list pick-tiles">
         <li v-for="p in weekly.picks.slice(0,limit)" :key="p.row.kind+p.row.id">

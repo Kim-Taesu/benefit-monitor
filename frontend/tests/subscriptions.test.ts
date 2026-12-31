@@ -42,7 +42,7 @@ test('timeline marks done, today and upcoming, then announcement and contract',(
 test('badge says what happens next in plain words',()=>{
  const r=(steps:unknown[])=>parseSubscriptions(raw([item({steps})]),NOW)!.items[0];
  assert.deepEqual(badge(r([step('1순위','2026-11-17','2026-11-18')]),'2026-11-17'),{text:'1순위 접수 중 · 11/18까지',tone:'urgent'});
- assert.deepEqual(badge(r([step('2순위','2026-11-17')]),'2026-11-17'),{text:'2순위 오늘 접수',tone:'urgent'});
+ assert.deepEqual(badge(r([step('2순위','2026-11-17')]),'2026-11-17'),{text:'2순위 오늘 접수 마감',tone:'urgent'});
  assert.deepEqual(badge(r([step('1순위','2026-11-16','2026-11-17')]),'2026-11-17'),{text:'1순위 오늘 마감',tone:'urgent'});
  assert.deepEqual(badge(r([step('특별공급','2026-11-18')]),'2026-11-17'),{text:'특별공급 내일 접수',tone:'soon'});
  assert.deepEqual(badge(r([step('무순위 접수','2026-11-20')]),'2026-11-17'),{text:'무순위 접수 D-3',tone:'plain'});

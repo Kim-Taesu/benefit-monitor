@@ -151,6 +151,19 @@ export function guideFor(row:PriceRow):Guide|null{
 export function wikiLink(g:Guide):string|null{return g.wiki&&/^\d+$/.test(g.wiki)?guide.wiki_url+g.wiki:null;}
 export function won(n:number):string{return n.toLocaleString('ko-KR')+'원';}
 
+// 원문을 저장하거나 다시 생성하지 않고 표시할 때만 품목과 가격이 일치하는 단위를 붙인다.
+export function summaryWithUnits(summary:string|null,rows:PriceRow[]){
+ if(!summary)return summary;
+ return summary.replace(/(?<![\d,])\d[\d,]*원(?!\s*(?:\/|당|\())/g,(amount:string,offset:number)=>{
+  const before=summary.slice(0,offset).trimEnd().replace(/\($/,'').trimEnd();
+  const price=Number(amount.slice(0,-1).replaceAll(',',''));
+  const matches=rows.filter(r=>r.current===price&&before.endsWith(r.name)&&
+   !/[가-힣a-zA-Z0-9]$/.test(before.slice(0,-r.name.length)));
+  const units=new Set(matches.map(r=>r.unit.replace(/^원\//,'')));
+  return units.size===1?amount+' / '+[...units][0]:amount;
+ });
+}
+
 export interface WeeklyPick{source:'ai'|'rule';summary:string|null;surveyDate:string;picks:{row:PriceRow;menu:string|null}[]}
 /** The weekly pick (grocery_pick), already re-checked by the publisher; prices come from the bundle rows. */
 export function parsePick(raw:unknown,bundle:GroceryBundle):WeeklyPick|null{

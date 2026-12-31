@@ -13,6 +13,8 @@ import unicodedata
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from . import retail
+
 KST = ZoneInfo('Asia/Seoul')
 PROJECT = Path(__file__).resolve().parents[1]
 # 2026-11-18 (user "ok"): a bare "종료" held schedule lines ("운영 종료 30분 전", "사업 종료시 반납", "모집 종료일",
@@ -549,4 +551,7 @@ def decide(draft, host, now, takedowns):
                     basis=dict(period_quotes=list(dict.fromkeys(q for e in ends for q in e['quotes'])),
                                operating_quotes=list(dict.fromkeys(e['quote'] for e in operating)))),
         title_key=key)
+    reason = retail.hold_reason(record, (docs[ref]['body'] for ref in cited))
+    if reason:
+        return _hold([reason])
     return {'publish': True, 'reasons': [], 'record': record}

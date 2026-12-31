@@ -134,7 +134,7 @@ export function nextStep(item:Subscription,today:string):SubStep{
 export function badge(item:Subscription,today:string):{text:string;tone:'urgent'|'soon'|'plain'}{
  const s=nextStep(item,today),base=s.label.replace(/ 접수$/,'');
  if(s.start<=today){
-  if(s.start===s.end)return {text:`${base} 오늘 접수`,tone:'urgent'};
+  if(s.start===s.end)return {text:`${base} 오늘 접수 마감`,tone:'urgent'};
   if(s.end===today)return {text:`${base} 오늘 마감`,tone:'urgent'};
   return {text:`${base} 접수 중 · ${md(s.end)}까지`,tone:'urgent'};
  }

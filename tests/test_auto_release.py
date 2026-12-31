@@ -39,6 +39,17 @@ def record(**kw):
     return value
 
 
+class RetailReleaseTests(unittest.TestCase):
+    def test_previous_approval_is_hidden_before_the_next_recheck(self):
+        sources = {'retail': dict(SOURCE, id='retail')}
+        row = record(source='retail', valid_from='2026-11-01', summary='11월 1일~30일 행사')
+        self.assertEqual(len(auto_release.public_items({CID:row}, [], sources, NOW)), 1)
+        row['summary'] = '11월 1일~29일 행사'
+        formed, public = auto_release.current_releases({CID:row}, [], sources, NOW)
+        self.assertTrue(formed)
+        self.assertFalse(public)
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         # Inside the checkout: the cloud delivery path refuses roots outside it.
