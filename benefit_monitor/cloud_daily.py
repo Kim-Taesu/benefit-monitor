@@ -271,17 +271,28 @@ def publish_snapshot(root,store,now,key,*,expected_sha,crawl=None):
             'pick_visibility':pick_visibility(clean, now.astimezone(SEOUL).date().isoformat())}
 
 
-def day_review(root,store,now,start,visibility=None):
+def day_review(root,store,now,start,visibility=None,snapshot=None):
     """After the day's paid work (2026-11-24): the AI operations review of the published page (one paid request,
     phase F 2026-11-25, report only), per-kind usage and cost to briefing-data ai-usage.json, and the gate corpus
     extended and replayed with the current code. Codes, counts and quotes of public text only; never fails the day.
     `start` is the ledger length before the day, so the review's own request is counted too."""
-    from . import ai_usage,gate_corpus,ops_review
+    from . import ai_usage,gate_corpus,ops_review,model_comparison
     runs=safe_path(root,'.tools/claude-trial/live/runs')
     try:review=ops_review.refresh_from_delivery(root,now,execute=True)
     except Exception as error:review={'status':'failed','reason':type(error).__name__}
-    try:kinds=ai_usage.summarize(TrialBudget(safe_path(root,BUDGET)).summary()['requests'][start:],runs)
-    except Exception:kinds={}
+    measurements = None
+    try:
+        rows = TrialBudget(safe_path(root,BUDGET)).summary()['requests'][start:]
+        if any(row.get('model') != selected_model() for row in rows):
+            raise ValueError('unexpected model in daily ledger slice')
+        kinds = ai_usage.summarize(rows, runs)
+    except Exception:
+        kinds = {}
+    if kinds:
+        try:
+            measurements = model_comparison.metrics(rows, runs)
+        except Exception:
+            print('::warning::AI validation metrics unavailable')
     for kind, shown in (visibility or {}).items():
         if kind in kinds:
             kinds[kind]['shown'] = shown
@@ -293,13 +304,21 @@ def day_review(root,store,now,start,visibility=None):
         from .discovery_search import funnel
         discovery=funnel(root,now)
     except Exception as error:discovery={'leads':0,'error':type(error).__name__}
-    ai_usage.upload(store,now.date().isoformat(),kinds,corpus,review,runtime)
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    attempt = os.environ.get('GITHUB_RUN_ATTEMPT', '1')
+    run = f'{run_id}.{attempt}' if run_id.isdigit() and attempt.isdigit() else None
+    comparison_status = ai_usage.upload(store,now.date().isoformat(),kinds,corpus,review,runtime,
+                                        model=selected_model(), run=run, measurements=measurements, snapshot=snapshot)
+    if comparison_status != 'published':
+        print('::warning::AI comparison ' + comparison_status)
     summary=os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         try:
-            with open(summary,'a',encoding='utf-8') as stream:stream.write(ai_usage.markdown(kinds,corpus,review,runtime,discovery))
+            with open(summary,'a',encoding='utf-8') as stream:
+                stream.write(ai_usage.markdown(kinds,corpus,review,runtime,discovery))
+                stream.write(f'\n[AI 모델 비교](https://github.com/{REPOSITORY}/blob/briefing-data/{model_comparison.REPORT}) · {comparison_status}\n')
         except OSError:pass
-    return {'usage':kinds,'gate_corpus':corpus,'ops_review':review,'runtime':runtime,'discovery':discovery}
+    return {'usage':kinds,'comparison_status':comparison_status,'gate_corpus':corpus,'ops_review':review,'runtime':runtime,'discovery':discovery}
 
 
 def runtime_report(root,top=8):
@@ -479,7 +498,7 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         write_ai_status(root,'ok' if status=='completed' else 'failed',day,now);upload_ai_status(root,store)
         delivery=publish_snapshot(root,store,now,key,expected_sha=public_lease,crawl=crawl)
         session.finish(day,'completed')
-        try:review=day_review(root,store,now,summary['requests'],delivery.get('pick_visibility'))  # After publication: it never delays or blocks the day.
+        try:review=day_review(root,store,now,summary['requests'],delivery.get('pick_visibility'),delivery.get('snapshot_commit'))  # After publication: it never delays or blocks the day.
         except Exception:review={}
         # 2026-11-28: the review's paid answers, probe record and day record were written after the runtime save
         # and lost every day. Save once more; a failure here leaves the published day as it is.

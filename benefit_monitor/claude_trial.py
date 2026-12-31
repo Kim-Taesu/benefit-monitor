@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+from time import monotonic_ns
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener
 
@@ -196,6 +197,7 @@ class AIClient:
             digest = hashlib.sha256((digest+'\nmanual_retry_1').encode()).hexdigest()
         self.last_request_id = digest
         self.last_cached = False
+        self.response_ms = None
         amount = 0 if body is None else int((
             (Decimal(len(body) + 4096 + searches * SEARCH_RESULT_TOKENS) * self.provider.input_ceiling
              + Decimal(payload['max_tokens']) * self.provider.output_rate) * 2
@@ -228,8 +230,10 @@ class AIClient:
             raise TrialError('previous request unresolved; no automatic retry') from None
         request = Request(self.provider.origin + path, data=body, headers=self._headers())
         try:
+            started = monotonic_ns()
             with network_open(request) as response:
                 raw = response.read(MAX_RESPONSE + 1)
+            self.response_ms = (monotonic_ns() - started) // 1_000_000
             if len(raw) > MAX_RESPONSE or self.key.encode() in raw:
                 raise ValueError('response size or secret echo')
             result = json.loads(raw)
@@ -967,7 +971,7 @@ def main():
     metadata = {'kind':args.kind,'model':selected_model(), 'request_id':run_id,
                 'input_sha256':hashlib.sha256(json.dumps(host,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
                 'prompt_sha256':hashlib.sha256(system.encode()).hexdigest(),'repair_of':args.repair_from,
-                'cached':client.last_cached,'wire_decoder':'structured-output-v1','usage':result['usage'],
+                'cached':client.last_cached,'response_ms':client.response_ms,'wire_decoder':'structured-output-v1','usage':result['usage'],
                 'preflight':client.last_preflight,'variant':args.variant,
                 'contract_sha256':None if 'investigation' in host else contract_fingerprint(root,args.kind,host),
                 'schema_sha256':hashlib.sha256(json.dumps(schema,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),

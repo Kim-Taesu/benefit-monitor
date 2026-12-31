@@ -2,7 +2,7 @@ name: Daily benefit briefing
 # The gate, the Cloudflare cron and the AI timing tell collection runs apart by this name.
 run-name: >-
   ${{ github.event_name == 'push' && 'main 반영 검사'
-  || inputs.deploy_approved_snapshot && '승인 스냅샷 게시'
+  || inputs.deploy_approved_snapshot && format('승인 스냅샷 게시 {0}', inputs.snapshot_commit)
   || inputs.apply_takedowns && '내림 적용' || '수집' }}
 on:
   schedule:

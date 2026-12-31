@@ -212,3 +212,21 @@ python3 -c "from benefit_monitor.topic_publication import policy_hash; print(pol
 
 2026-11-25 수동 추가 실행이 저장 단계에서 암호문 8 MiB 상한에 걸려 멈췄다(유료 요청은 원장에 기록됨, 결과·공개본 미반영). 사용자가 보관 기간을 조사 기록 3→2일, 검증 실행 3→1일로 줄이는 것을 승인했다([정책 대응표](policy-map.md) 같은 날 항목). 원장·응답 캐시·검토 큐·현재 참조 항목은 그대로 보존한다.
 
+
+## 모델별 누적 비교
+
+[운영 비교표](https://github.com/Kim-Taesu/benefit-monitor/blob/briefing-data/ai-comparison.md)는 정규 AI 실행의 사후 점검이 끝날 때 갱신한다. 기존 GitHub Actions에서 정산이 끝난 요청과 검증 파일을 읽는다. 보고서를 만들려고 모델을 다시 호출하지 않는다.
+
+- `briefing-data/ai-usage.json`의 `days`에는 기존대로 최근 31개 관측일을 둔다. `model_runs`는 모델과 실행별 집계만 저장한다. 같은 실행 번호와 시도 번호는 한 번만 반영하고 같은 날의 추가 실행은 비용과 요청 수를 더한다. 기존 일별 표의 추천 여부는 해당 종류의 마지막 확인값이다.
+- 2027년 1월 1일 전환 이전에 남아 있던 Claude 기록과 전환 후 첫 30일은 보존한다. 나머지는 최근 180일만 유지한다. 이전 31개 관측일은 전환일을 기준으로 분류했다. 2026년 12월 14~15일은 미관측이며 0원으로 보정하지 않는다. 1월 1일 배포는 [운영 검증 로그](https://github.com/Kim-Taesu/benefit-monitor/actions/runs/53023600449)와 스냅샷 커밋을 대조했다.
+- 최근 7·30·90일 표는 마지막 기록일을 포함하는 달력 구간이다. 전환 비교는 전환 직전과 직후의 7·14·30일을 각각 고정한다. 양쪽 관측일이 모두 찼을 때만 변화율을 표시한다. 운영량과 검색 사용량이 다르므로 동일 입력 대조 실험으로 해석하지 않는다.
+- 검증 통과율과 통과당 비용은 검증 결과가 남은 신규 초안만 대상으로 한다. 평균 응답은 해당 생성 요청의 전송부터 수신 완료까지 측정한다. 추천 중복은 `picks_duplicate`, 숫자·요금 위반은 `number`, `summary_number`, `free` 코드 기준이다. 날짜 지적은 AI 점검의 `date_mismatch`, `ended_or_stale`이며 실제 오류로 확정하지 않는다.
+- 추천 표시는 배포 요청 당시 공개용 파일에서 확인한다. 실제 배포는 다음 집계 때 최근 수동 실행 30건에서 스냅샷 커밋이 같은 워크플로를 찾아 운영 파일 확인 단계의 결과로 집계한다. 배포 자체가 실패한 경우도 실패로 센다. 확인되지 않은 결과는 분모에서 뺀다.
+- 저장 실패 시 Actions의 `comparison_status`를 확인한다. `usage_failed`이면 기존 기록을 초기화하지 말고 읽기 및 쓰기 권한과 파일을 점검한다. `report_failed`이면 집계는 저장됐고 다음 집계 때 표를 다시 생성한다. 보고서 때문에 유료 작업을 다시 실행하지 않는다.
+
+로컬에서 [공개 집계 파일](https://github.com/Kim-Taesu/benefit-monitor/blob/briefing-data/ai-usage.json)을 프로젝트 안에 저장한 후 아래처럼 재생할 수 있다. 잔액은 직접 확인한 현재 금액을 로컬에서만 선택적으로 입력한다. 최근 7일 중 현재 모델이 관측된 날의 평균을 사용한다. 다른 서비스 지출과 별도 시험은 반영하지 않는다.
+
+```sh
+python3 -m benefit_monitor.model_comparison .tools/verification-tmp/ai-usage.json
+python3 -m benefit_monitor.model_comparison .tools/verification-tmp/ai-usage.json --balance "$CURRENT_USD"
+```

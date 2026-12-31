@@ -13,9 +13,10 @@ from collections import defaultdict
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import json
+import re
 from pathlib import Path
 
-from . import tuning
+from . import model_comparison as comparison, tuning
 
 FILE = 'ai-usage.json'
 KEEP_DAYS = tuning.value('usage.keep_days')  # config/tuning.json
@@ -84,24 +85,96 @@ def add_day(history, day, kinds, corpus=None, review=None, runtime=None):
     return dict(schema_version=1, days=days[-KEEP_DAYS:])
 
 
-def upload(store, day, kinds, corpus=None, review=None, runtime=None):
-    """Best effort: read, add today's row and write briefing-data ai-usage.json. Never raises."""
+def combine(previous, current):
+    """Accumulate paid activity, retaining the last known visibility for each kind."""
+    merged = {k:dict(v) for k,v in previous.items()}
+    for kind, values in current.items():
+        entry = merged.setdefault(kind, {})
+        for metric in ('requests', 'failed', 'web_searches', 'usd'):
+            entry[metric] = entry.get(metric, 0) + values[metric]
+        entry['usd'] = round(entry['usd'], 6)
+        if 'shown' in values:
+            entry['shown'] = values['shown']
+    return merged
+
+
+def update(data, day, kinds, corpus, review, runtime, model, run, measurements):
+    previous = comparison.history(data)
+    if any(r.get('run') == run for r in previous):
+        return data
+    if previous and day < previous[-1]['day']:
+        raise ValueError('out-of-order AI usage')
+    row = comparison.sample(day, model, kinds, review, measurements)
+    old = next((d['kinds'] for d in data['days'] if d['day'] == day), {})
+    result = add_day(data, day, combine(old, kinds), corpus, review, runtime)
+    result['model_runs'] = comparison.append(previous, row, run)
+    return result
+
+
+def _write(store, filename, sha, content):
+    body = {'message': 'Update ' + filename, 'branch': 'briefing-data',
+            'content': base64.b64encode(content.encode()).decode()}
+    if sha:
+        body['sha'] = sha
+    store._api('contents/' + filename, body)
+
+
+def reconcile_deployments(store, rows):
+    """The snapshot is dispatched asynchronously. Count only a matching release job."""
+    pending = {r['snapshot']:r for r in rows if r.get('snapshot') and 'deployed' not in r}
+    if not pending:
+        return
+    path = 'actions/workflows/briefing-pages.yml/runs?branch=main&event=workflow_dispatch&per_page=30'
+    for run in store._api(path)['workflow_runs']:
+        snapshot = run.get('display_title', '').removeprefix('승인 스냅샷 게시 ')
+        if snapshot not in pending or run['status'] != 'completed' or type(run['id']) is not int:
+            continue
+        jobs = store._api(f"actions/runs/{run['id']}/jobs")['jobs']
+        results = [step['conclusion'] for job in jobs if job['name'] == 'deploy-cloudflare'
+                   for step in job.get('steps',[]) if step['name'] == 'Verify the release served by ktslab.xyz']
+        if results in (['success'], ['failure']):
+            pending[snapshot]['deployed'] = results == ['success']
+        elif run['conclusion'] == 'failure':
+            pending[snapshot]['deployed'] = False
+        del pending[snapshot]
+
+
+def publish_report(store, rows):
+    text = comparison.dashboard(rows)
     try:
-        try:
-            meta = store._api('contents/' + FILE + '?ref=briefing-data')
-            sha = meta.get('sha')
-            history = json.loads(base64.b64decode(meta.get('content') or ''))
-        except ValueError:
-            sha, history = None, None  # Not created yet.
-        data = add_day(history, day, kinds, corpus, review, runtime)
-        body = {'message': 'Update AI usage', 'branch': 'briefing-data',
-                'content': base64.b64encode((json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()).decode()}
-        if sha:
-            body['sha'] = sha
-        store._api('contents/' + FILE, body)
-        return True
+        meta = store._api('contents/' + comparison.REPORT + '?ref=briefing-data')
+    except ValueError as error:
+        if str(error) != 'GitHub state request failed: http_404':
+            raise
+        meta = {}
+    if meta and base64.b64decode(meta['content']).decode() == text:
+        return
+    _write(store, comparison.REPORT, meta.get('sha'), text)
+
+
+def upload(store, day, kinds, corpus, review, runtime, *, model, run, measurements, snapshot=None):
+    """Never recreate missing history. A repeated run can repair a failed report write."""
+    try:
+        meta = store._api('contents/' + FILE + '?ref=briefing-data')
+        data = json.loads(base64.b64decode(meta['content']))
+        if not data['days'] or not meta['sha'] or not run or not kinds:
+            return 'missing_data'
+        result = update(data, day, kinds, corpus, review, runtime, model, run, measurements)
+        if result is not data:
+            if snapshot and re.fullmatch('[0-9a-f]{40}', snapshot):
+                result['model_runs'][-1]['snapshot'] = snapshot
+            try:
+                reconcile_deployments(store, result['model_runs'])
+            except (ValueError, KeyError, TypeError, OSError):
+                print('::warning::AI deployment evidence unavailable')
+            _write(store, FILE, meta['sha'], json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     except Exception:
-        return False
+        return 'usage_failed'
+    try:
+        publish_report(store, result['model_runs'])
+        return 'published'
+    except Exception:
+        return 'report_failed'
 
 
 def markdown(kinds, corpus=None, review=None, runtime=None, discovery=None):

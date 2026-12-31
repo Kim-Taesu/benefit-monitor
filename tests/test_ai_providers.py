@@ -50,8 +50,10 @@ class ProviderTests(unittest.TestCase):
         with patch(NETWORK, side_effect=[reply({'input_tokens':1000}), reply(response())]) as send:
             result = self.client.message('system', '공고', output_schema=schema, preflight=True)
             self.assertEqual(answer_text(result), '{"ok":true}')
+            self.assertGreaterEqual(self.client.response_ms, 0)
             self.assertEqual(self.client.message('system', '공고', output_schema=schema), result)
             self.assertTrue(self.client.last_cached)
+            self.assertIsNone(self.client.response_ms)
         count, generate = [call.args[0] for call in send.call_args_list]
         self.assertEqual(count.full_url, 'https://api.openai.com/v1/responses/input_tokens')
         self.assertEqual(generate.full_url, 'https://api.openai.com/v1/responses')
