@@ -79,6 +79,7 @@ def validate_control(root,data):
                 if bound.tzinfo is None or not expiry<=bound<=MAX_EXPIRY:raise ValueError
         elif revision not in REVISION_CAPS:raise ValueError
         budget=data['budget'];TrialBudget(safe_path(root,BUDGET))._validate(budget)
+        # This pins the original 30-request handoff, not the model selected for new rows.
         if (policy['model']!='claude-haiku-5-5' or budget['model']!=policy['model']
                 or len(budget['requests'])<30 or requests_digest(budget['requests'][:30])!=policy['baseline_requests_sha256']
                 or TrialBudget._exposure(budget)<policy['baseline_exposure_microdollars']):raise ValueError
@@ -214,7 +215,7 @@ class CloudSession:
         if not allow_unresolved and (data['budget']['halted'] or any(row['status']=='reserved' for row in data['budget']['requests'])):
             requests = data['budget']['requests']
             if data['budget']['halted'] and requests and requests[-1].get('error_code') == 'http_401':
-                raise ValueError('AI provider returned HTTP 401; verify ANTHROPIC_API_KEY before reviewing the halt')
+                raise ValueError('AI provider returned HTTP 401; verify the failed model API key before reviewing the halt')
             raise ValueError('unresolved cloud budget requires manual review')
         if data['runtime_sha'] is not None:
             runtime,_=store.read('runtime',data['runtime_sha']);restore_runtime(result.root,runtime)

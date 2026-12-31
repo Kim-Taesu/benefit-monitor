@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import stat
 
+from .ai_providers import PROVIDERS, provider_for
+
 # User approval 2026-11-07 ("금액은 난 월 $10~20 도 괜찮은거같음"): the cumulative $5 / 200 requests /
 # 14 run days trial becomes a monthly cap. A month is the Asia/Seoul calendar month of a row's
 # `started_at`. Ledgers created under the earlier approvals (LEGACY_*) stay valid, their rows are
@@ -45,7 +47,7 @@ class TrialBudget:
 
     @classmethod
     def initialize(cls, path, model, input_rate, output_rate):
-        if not re.fullmatch(r'claude-haiku-5-5(?:[-.][a-zA-Z0-9]+)*', model):
+        if model not in PROVIDERS:
             raise ValueError('unapproved trial model')
         if (input_rate, output_rate) != ('0.10', '0.50'):
             raise ValueError('unapproved rate card')
@@ -77,7 +79,8 @@ class TrialBudget:
             if (type(state['cap_microdollars']) is not int or state['version'] != 1
                     or type(state['halted']) is not bool
                     or (state['input_rate'], state['output_rate']) != ('0.10', '0.50')
-                    or not re.fullmatch(r'claude-haiku-5-5(?:[-.][a-zA-Z0-9]+)*', state['model'])
+                    or (state['model'] not in PROVIDERS
+                        and not re.fullmatch(r'claude-haiku-5-5(?:[-.][a-zA-Z0-9]+)*', state['model']))
                     or not isinstance(state['requests'], list)):
                 raise ValueError
             seen = set()
@@ -90,6 +93,8 @@ class TrialBudget:
                 for key in ('reserved_microdollars', 'charged_microdollars'):
                     if type(row[key]) is not int or row[key] < 0:
                         raise ValueError
+                if 'model' in row:
+                    provider_for(row['model'])
                 uses = row.get('web_search_max_uses', 0)
                 if type(uses) is not int or not 0 <= uses <= MAX_WEB_SEARCH_USES:
                     raise ValueError
@@ -196,7 +201,7 @@ class TrialBudget:
                     'day_web_searches':self.day_web_searches(state, now),
                     'confirmed_microdollars':sum(r['charged_microdollars'] for r in state['requests'])}
 
-    def reserve(self, request_id, amount, now=None, web_search_uses=0):
+    def reserve(self, request_id, amount, now=None, web_search_uses=0, model=None):
         now = now or datetime.now(timezone.utc)
         if not re.fullmatch('[0-9a-f]{64}', request_id) or type(amount) is not int or not 0 <= amount <= MONTHLY_CAP:
             raise ValueError('invalid reservation')
@@ -220,6 +225,9 @@ class TrialBudget:
                     raise ValueError('daily web search limit reached')
             row = dict(id=request_id, status='reserved', reserved_microdollars=amount,
                        charged_microdollars=0, started_at=now.isoformat())
+            if model is not None:
+                provider_for(model)
+                row['model'] = model
             if web_search_uses:
                 row['web_search_max_uses'] = web_search_uses
             state['requests'].append(row)

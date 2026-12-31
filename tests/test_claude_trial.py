@@ -294,7 +294,7 @@ class ClaudeTrialTests(unittest.TestCase):
         host_path.write_text(json.dumps({'mode':'api_agent','synthetic':True}))
         with patch('sys.argv',['trial','run','--kind','research','--input',str(host_path)]), \
              patch('benefit_monitor.claude_trial.load_key',return_value='fake-secret-for-tests'), \
-             patch('benefit_monitor.claude_trial.ClaudeClient') as client:
+             patch('benefit_monitor.claude_trial.AIClient') as client:
             with self.assertRaisesRegex(ValueError,'non-fixture'):
                 main()
             client.return_value.message.assert_not_called()
@@ -495,6 +495,34 @@ class ClaudeTrialTests(unittest.TestCase):
         self.assertEqual(result['claims'][0]['quotes'],['GOLD / SILVER 1,000원당 50원 차감 할인.'])
         self.assertEqual(json.loads((Path(status['output'])/'metadata.json').read_text())['model_output_contract'],'verify-wire-v1')
 
+        # Switch the same ledger and host to Responses and exercise the real CLI decoder and gate.
+        def luna(request):
+            self.assertTrue(request.full_url.startswith('https://api.openai.com/v1/responses'))
+            if request.full_url.endswith('/input_tokens'):
+                return self.response({'input_tokens':500})
+            payload=json.loads(request.data)
+            self.assertEqual(payload['model'],'gpt-6-luna')
+            probe=payload['max_output_tokens']==16
+            return self.response(dict(model='gpt-6-luna',status='incomplete' if probe else 'completed',
+                incomplete_details={'reason':'max_output_tokens'} if probe else None,
+                usage=dict(input_tokens=900,output_tokens=16 if probe else 200,input_tokens_details={'cached_tokens':0}),
+                output=[] if probe else [dict(type='message',role='assistant',
+                    content=[dict(type='output_text',text=json.dumps(wire,ensure_ascii=False))])]))
+        output=io.StringIO()
+        with patch.dict(os.environ,BENEFIT_AI_MODEL='gpt-6-luna'), \
+             patch('sys.argv',['trial','run','--root',str(root),'--kind','verify','--input',str(path)]), \
+             patch('benefit_monitor.claude_trial.__file__',str(root/'benefit_monitor/claude_trial.py')), \
+             patch('benefit_monitor.claude_trial.load_key',return_value='fake-secret-for-tests') as load, \
+             patch('benefit_monitor.claude_trial.network_open',side_effect=luna) as send,redirect_stdout(output):
+            self.assertEqual(main(),0)
+        load.assert_called_once_with(root/'.env.openai','OPENAI_API_KEY')
+        self.assertEqual(send.call_count,3)
+        switched=json.loads(output.getvalue())
+        self.assertEqual(switched['status'],'validated_draft')
+        self.assertNotEqual(switched['run_id'],status['run_id'])
+        self.assertEqual(json.loads((Path(switched['output'])/'result.json').read_text()),result)
+        self.assertEqual(json.loads((Path(switched['output'])/'metadata.json').read_text())['model'],'gpt-6-luna')
+
     def test_preflight_rejection_stops_before_reservation(self):
         client=ClaudeClient(self.root,self.budget,'fake-secret-for-tests')
         error=HTTPError('https://api.anthropic.com/v1/messages/count_tokens',400,'bad',{},
@@ -538,7 +566,7 @@ class ClaudeTrialTests(unittest.TestCase):
         path=self.root/'missing-basis.json';path.write_text(json.dumps(host))
         with patch('sys.argv',['trial','run','--kind','topic','--input',str(path)]), \
              patch('benefit_monitor.claude_trial.TrialBudget',return_value=self.budget), \
-             patch('benefit_monitor.claude_trial.ClaudeClient',side_effect=lambda _,budget,key: ClaudeClient(self.root/'live',budget,key)), \
+             patch('benefit_monitor.claude_trial.AIClient',side_effect=lambda _,budget,key: ClaudeClient(self.root/'live',budget,key)), \
              patch('benefit_monitor.claude_trial.load_key',return_value='fake-secret-for-tests'), \
              patch('benefit_monitor.claude_trial.network_open',side_effect=AssertionError('preflight must precede transport')):
             with self.assertRaisesRegex(ValueError,'topic basis'):

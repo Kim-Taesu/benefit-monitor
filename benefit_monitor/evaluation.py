@@ -15,6 +15,7 @@ import subprocess
 import time
 
 from . import auto_publish, verify_contract, wire_format
+from .ai_providers import recorded_response
 from .claude_trial import evaluate_draft, parse_draft, SYSTEM_PROMPTS, system_prompt, TASKS
 from .quality_baseline import classify, current_gate
 
@@ -181,7 +182,7 @@ def summarize_events(events, expected_runs=None):
 def _saved_draft(root, run, run_id):
     response=root/'responses'/(run_id+'.json')
     if response.exists():
-        raw=read_json(response,root)
+        raw=recorded_response(read_json(response,root))
         if raw.get('stop_reason')!='end_turn' or any(b.get('type')!='text' for b in raw.get('content',[])):
             return None,'incomplete_response'
         return parse_draft(''.join(b['text'] for b in raw['content'])),None

@@ -20,6 +20,7 @@ import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .ai_providers import HAIKU, provider_for, token_cost
 from .ai_review import invoke
 from .official_reader import project_path
 from .store import load, lock, save
@@ -30,8 +31,6 @@ BASELINE = 'baseline'
 MEASURED = ('adaptive-medium', 'adaptive-high')
 STATE = 'cache/variant_trial/results.json'
 MAX_ROWS = 600
-# Microdollars per token, the ledger's fixed Haiku 5.5 rate card.
-INPUT_RATE, OUTPUT_RATE = 0.10, 0.50
 
 
 def _run_report(run_id):
@@ -50,9 +49,11 @@ def _run_report(run_id):
     except (OSError, ValueError, AttributeError):
         pass
     try:
-        usage = json.loads((folder / 'metadata.json').read_text())['usage']
+        metadata = json.loads((folder / 'metadata.json').read_text())
+        usage = metadata['usage']
+        provider = provider_for(metadata.get('model', HAIKU))
         row['input_tokens'], row['output_tokens'] = usage['input_tokens'], usage['output_tokens']
-        row['microdollars'] = round(usage['input_tokens'] * INPUT_RATE + usage['output_tokens'] * OUTPUT_RATE, 2)
+        row['microdollars'] = float(round(token_cost(provider, usage), 2))
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return row

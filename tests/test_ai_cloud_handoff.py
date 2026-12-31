@@ -68,9 +68,14 @@ class HandoffTests(unittest.TestCase):
         self.assertIn("cron: '*/15 0-14,21-23 * * *'", raw)
         self.assertIn('cancel-in-progress: false', raw)
         self.assertNotIn('pull_request', raw)
-        self.assertEqual(raw.count('${{ secrets.ANTHROPIC_API_KEY }}'), 1)
+        for workflow in ('ai-daily', 'frontend-checks'):
+            body = (root / f'.github/workflows/{workflow}.yml').read_text()
+            self.assertIn("BENEFIT_AI_MODEL: ${{ vars.BENEFIT_AI_MODEL || 'gpt-6-luna' }}", body)
+            for model, secret in [('gpt-6-luna','OPENAI_API_KEY'), ('claude-haiku-5-5','ANTHROPIC_API_KEY')]:
+                self.assertEqual(body.count('secrets.' + secret), 1)
+                self.assertIn(f"== '{model}' && secrets.{secret} || ''", body)
+                self.assertLess(body.index('Install verified project-local age'), body.index('secrets.' + secret))
         self.assertEqual(raw.count('${{ secrets.BENEFIT_AI_STATE_IDENTITY }}'), 1)
-        self.assertLess(raw.index('Install verified project-local age'), raw.index('${{ secrets.ANTHROPIC_API_KEY }}'))
 
 
 if __name__ == '__main__':

@@ -12,7 +12,8 @@ from urllib.error import HTTPError,URLError
 from .age_state import AgeState,runtime_headroom
 from .ai_daily import daily
 from .briefing import SEOUL
-from .claude_trial import API_VERSION, ClaudeClient, configured_key, network_open
+from .ai_providers import provider_for, selected_model
+from .claude_trial import AIClient, configured_key, network_open
 from .cost_policy import AI_SNAPSHOT_HTTP_LIMIT, GENERAL_HTTP_LIMIT
 from .cloud_state import CloudSession,GitHubStateStore,REPOSITORY,BUDGET,snapshot_digest
 from . import auto_release,runtime_retention
@@ -321,20 +322,21 @@ def runtime_report(root,top=8):
 
 def verify_provider_key(key, model):
     """Check access to the configured model without reserving a generation request."""
-    request = Request('https://api.anthropic.com/v1/models/' + model, headers={
-        'x-api-key': key, 'anthropic-version': API_VERSION, 'Accept': 'application/json',
-    })
+    provider = provider_for(model)
+    request = Request(provider.origin + '/v1/models/' + model,
+                      headers={**provider.headers(key), 'Accept': 'application/json'})
     try:
         with network_open(request) as response:
             model_info = json.loads(response.read(65536))
-        if not isinstance(model_info, dict) or model_info.get('type') != 'model' or not model_info.get('id'):
+        if (not isinstance(model_info, dict) or model_info.get(provider.model_object_field) != 'model'
+                or model_info.get('id') != model):
             raise ValueError('unexpected model response')
     except HTTPError as error:
         code = error.code
         error.close()
-        raise ValueError(f'Anthropic authentication check failed: HTTP {code}') from None
+        raise ValueError(f'{provider.name} authentication check failed: HTTP {code}') from None
     except (OSError, ValueError):
-        raise ValueError('Anthropic authentication check unavailable') from None
+        raise ValueError(f'{provider.name} authentication check unavailable') from None
 
 
 def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,probe_only=False,close_unresolved=False,investigate=True,refresh_completed=False,verify_auth=False):
@@ -361,10 +363,11 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
     key = configured_key(root)
     budget = preflight.control['budget']
     requests = budget['requests']
-    auth_halt = bool(budget['halted'] and requests and requests[-1].get('error_code') == 'http_401')
+    auth_halt = bool(budget['halted'] and requests and requests[-1].get('error_code') == 'http_401'
+                     and requests[-1].get('model', budget['model']) == selected_model())
     recover_auth = auth_halt and (verify_auth or resume or not check_only)
     if verify_auth or recover_auth:
-        verify_provider_key(key, budget['model'])
+        verify_provider_key(key, selected_model())
     day=now.date().isoformat()
     closed_retry=preflight.close_unresolved(day,now) if close_unresolved else False
     if resume or recover_auth:
@@ -377,7 +380,7 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         if TrialBudget.exhausted(budget,now):return {'status':'trial_budget_limit'}
     session=CloudSession.restore(root,store)
     budget=TrialBudget(safe_path(root,BUDGET)).summary()
-    summary={'requests':len(budget['requests']),'exposure_microdollars':budget['exposure_microdollars'],
+    summary={'model':selected_model(),'requests':len(budget['requests']),'exposure_microdollars':budget['exposure_microdollars'],
              'day_status':session.control['days'].get(day,{}).get('status'),'active':session.control['active'],
              'halt_resumed':resumed}
     if verify_auth or recover_auth:
@@ -386,7 +389,7 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
         # Paid but tiny; never marks a day. Persists the probe cache and the ledger row.
         full=runtime_room(root,now)
         if full:return dict(summary,**full)
-        client=ClaudeClient(safe_path(root,'.tools/claude-trial/live'),
+        client=AIClient(safe_path(root,'.tools/claude-trial/live'),
                             TrialBudget(safe_path(root,BUDGET),checkpoint=session.checkpoint_budget),key)
         schema=research_wire_schema()
         if investigate:

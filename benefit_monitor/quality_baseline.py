@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 from .ai_contract import validate
+from .ai_providers import recorded_response
 from .claude_trial import evaluate_draft, parse_draft
 from .research_guard import REQUIRED_FIELDS
 
@@ -47,7 +48,7 @@ def _draft(run_id):
     """Prefer the exact provider response; fall back to the saved model output."""
     raw = TRIAL/'responses'/(run_id+'.json')
     if raw.exists():
-        response = _json(raw)
+        response = recorded_response(_json(raw))
         if response.get('stop_reason') != 'end_turn' or any(c.get('type') != 'text' for c in response.get('content', [])):
             return None, 'invalid_or_truncated_model_output'
         return parse_draft(''.join(c['text'] for c in response['content'])), None

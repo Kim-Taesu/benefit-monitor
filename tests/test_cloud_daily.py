@@ -77,7 +77,7 @@ class CloudDailyTests(unittest.TestCase):
             with self.subTest(field=field),patch.dict(os.environ,{field:value}):
                 with self.assertRaises(ValueError):claude_trial.configured_key(self.root)
         with patch.dict(os.environ,{'BENEFIT_AI_CLOUD':'0'}),patch.object(claude_trial,'load_key',return_value='local-key') as local:
-            self.assertEqual(claude_trial.configured_key(self.root),'local-key');local.assert_called_once_with(self.root/'.env.claude')
+            self.assertEqual(claude_trial.configured_key(self.root),'local-key');local.assert_called_once_with(self.root/'.env.claude','ANTHROPIC_API_KEY')
 
     def test_check_only_and_completed_day_never_collect(self):
         m=self.module()
@@ -390,6 +390,21 @@ class CloudDailyTests(unittest.TestCase):
         self.assertEqual(m.exit_code({'status':'completed'}),0)
         self.assertEqual(json.loads(self.fixture.store().read('control')[0])['days']['2026-11-06']['status'],'completed')
 
+    def test_luna_check_uses_selected_secret_without_changing_ledger(self):
+        import io
+        m = self.module()
+        before = json.loads(self.fixture.store().read('control')[0])['budget']
+        info = {'object':'model','id':'gpt-6-luna'}
+        with patch.dict(os.environ, BENEFIT_AI_MODEL='gpt-6-luna', OPENAI_API_KEY='openai-fixture-credential'), \
+                patch.object(m, 'network_open',return_value=io.BytesIO(json.dumps(info).encode())) as send, \
+                patch.object(m, 'daily',side_effect=AssertionError('no paid work')):
+            result = m.cloud_run(self.root,now=NOW,store=self.fixture.store(),verify_auth=True)
+        self.assertEqual((result['model'],result['provider_auth']),('gpt-6-luna','passed'))
+        req = send.call_args.args[0]
+        self.assertEqual(req.full_url,'https://api.openai.com/v1/models/gpt-6-luna')
+        self.assertEqual(req.get_header('Authorization'),'Bearer openai-fixture-credential')
+        self.assertEqual(json.loads(self.fixture.store().read('control')[0])['budget'],before)
+
     def test_rotated_secret_check_and_auth_recovery_preserve_requests(self):
         m = self.module()
         def halt(control):
@@ -494,7 +509,7 @@ class CloudDailyTests(unittest.TestCase):
             def web_search_probe(self):
                 probed.append('web_search');return {'status':outcome[0],'schema_sha256':'1'*64,'cached':False}
         outcome=['passed'];probed=[]
-        with patch.object(m,'ClaudeClient',Fake),patch.object(m,'daily',side_effect=AssertionError('no daily')),\
+        with patch.object(m,'AIClient',Fake),patch.object(m,'daily',side_effect=AssertionError('no daily')),\
                 patch.object(m,'disable_workflow') as disable:
             with patch.dict(os.environ,{'GITHUB_EVENT_NAME':'schedule'}),self.assertRaisesRegex(ValueError,'manual'):
                 m.cloud_run(self.root,now=NOW,store=self.fixture.store(),probe_only=True)
@@ -519,7 +534,7 @@ class CloudDailyTests(unittest.TestCase):
         with patch.object(m,'runtime_headroom',return_value='runtime_packed_near_limit'),\
                 patch.object(m,'todays_refresh',return_value='ready'),\
                 patch.object(m,'daily',side_effect=AssertionError('no paid work')),\
-                patch.object(m,'ClaudeClient',side_effect=AssertionError('no paid probe')):
+                patch.object(m,'AIClient',side_effect=AssertionError('no paid probe')):
             full=m.cloud_run(self.root,now=NOW,check_only=False,store=self.fixture.store())
             probe=m.cloud_run(self.root,now=NOW,store=self.fixture.store(),probe_only=True)
         self.assertEqual((full['status'],full['reason']),('runtime_too_large','runtime_packed_near_limit'))

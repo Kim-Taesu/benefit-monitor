@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from .ai_contract import validate
+from .ai_providers import recorded_response
 from .claude_trial import parse_draft
 from .daily_topics import fallback
 from .topic_semantics import review
@@ -39,7 +40,7 @@ def _recorded(root, request_id, ledger, kind):
     row=ledger[request_id]
     if row['status'] != 'completed' or hashlib.sha256(raw).hexdigest() != row['response_sha256']:
         raise ValueError('recorded response hash mismatch')
-    response=json.loads(raw)
+    response=recorded_response(json.loads(raw))
     if response['stop_reason'] != 'end_turn' or any(c['type'] != 'text' for c in response['content']):
         raise ValueError('recorded response incomplete')
     return host,parse_draft(''.join(c['text'] for c in response['content']))

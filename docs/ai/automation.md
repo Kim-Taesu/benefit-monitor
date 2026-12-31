@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   A[기존 공식 수집기] --> B[본문 변경 감지]
-  B --> C[Claude 추출 v3]
+  B --> C[선택한 모델로 추출]
   C --> D[코드 검증]
   D --> E[비공개 검토 대기]
   E --> F[사람의 사실 승인]
@@ -26,7 +26,7 @@ python3 -m benefit_monitor.cli --online --ai-review --ai-max-candidates 2
 
 이 명령은 공식 본문을 읽고 입력을 준비하지만 API를 호출하지 않는다. 이번 일회 실험 안에서 실제 생성까지 허용하려면 `--ai-allow-spend`를 별도로 지정한다. 모든 실행은 동일한 `.tools/claude-trial/live/budget.json`을 사용한다. 하위 시험 runtime을 만들어도 별도 API 원장을 만들지 않는다.
 
-HTTP 수집의 `cost_policy`는 공식 페이지 수집만 기록한다. Claude 사용 여부는 `ai_review.api_spend_requested`, 실제 사용량·비용은 별도 누적 원장으로 확인한다. 무료 HTTP telemetry를 전체 작업의 API 무과금 증거로 사용하지 않는다.
+HTTP 수집의 `cost_policy`는 공식 페이지 수집만 기록한다. AI 사용 여부는 `ai_review.api_spend_requested`, 실제 사용량·비용은 별도 누적 원장으로 확인한다. 무료 HTTP telemetry를 전체 작업의 API 무과금 증거로 사용하지 않는다.
 
 검토 결과는 `cache/ai_review/queue/`에 남으며, 계약 통과도 `pending_human_review`다. 공개 승인 파일에 자동 쓰지 않는다. 같은 본문·프롬프트 입력은 재호출하지 않고 작은 후보 한도 안에서 미확인 항목을 순환한다. 중단 후 입력을 동일하게 재사용해 시각 변경 때문에 새 유료 요청이 생기지 않게 한다. 본문 변경 시 기존 승인 항목을 재검토 보류한다.
 
@@ -109,13 +109,29 @@ LaunchAgent 설치와 설정 활성화는 현재 하지 않았다. 사용자 요
 
 새 `ai-daily.yml`은 공개 표준 ubuntu-24.04 runner에서 KST06:00~23:45의15분 점검을 수행한다. 당일 main 무료 수집 완료 후 최신 보류 상태를 병합하고 하루1회 처리한다. 한 concurrency group과 원격 CAS로 실행을 직렬화한다. handoff가 완료되지 않은 control에서는 과금하지 않는다. 누적 한도·4회·기존 만료에 도달하면 자기 AI workflow만 중지하며, API 실패로 workflow 중지에 실패해도 프로그램 gate가 호출을 막는다. 기존 무료 workflow는 유지한다.
 
-키는 AI step의 ANTHROPIC_API_KEY, 암호화 identity는 BENEFIT_AI_STATE_IDENTITY Secret에서 읽는다. 명시적 cloud 모드·개인 저장소·schedule/workflow_dispatch가 아니면 환경변수 키를 받지 않는다. 로컬 기본 loader는 `.env.claude` 그대로다. runner에는 개인 장기 GitHub 토큰을 옮기지 않고 해당 job의 단기 GITHUB_TOKEN만 사용한다. frontend/npm/PR 테스트에 AI Secret을 전달하지 않는다.
+### AI 모델 선택과 키 교체
 
-Anthropic 키 교체는 GitHub Actions Secret `ANTHROPIC_API_KEY`를 갱신하면 다음 실행에 적용된다. 원격 control의 기존 키 해시는 과거 상태 호환용이며 키 승인에 사용하지 않는다. 교체 직후에는 main의 AI daily trial을 `check_only=true`, `verify_provider_auth=true`로 실행한다. 설정된 모델의 메타데이터 조회가 통과하면 `provider_auth=passed`가 표시된다. 이 점검은 생성 요청이나 비용 예약 없이 실행한다. 기존 HTTP 401로 중단된 원장은 모델 조회가 성공하고 기존 원장 재개 조건을 만족할 때만 해제하며, 당일 실행 기록과 비용 내역은 보존한다.
+GitHub Actions의 저장소 변수 `BENEFIT_AI_MODEL`로 모델을 선택한다. 두 워크플로 모두 변수가 비어 있으면 `gpt-6-luna`를 사용한다. 기존 작업이 끝난 날에는 모델을 변경해도 일일 작업을 다시 실행하지 않는다.
+
+| 모델 | Actions Secret | 로컬 키 파일 |
+|---|---|---|
+| `gpt-6-luna` | `OPENAI_API_KEY` | `.env.openai` |
+| `claude-haiku-5-5` | `ANTHROPIC_API_KEY` | `.env.claude` |
+
+1. 변경 전에 해당 모델의 Secret과 계정 접근 권한을 준비한다. 선택한 키만 AI 단계에서 받는다. 알 수 없는 모델이나 키 누락은 전송 전에 중단한다. 다른 공급자로 자동 재시도하지 않는다.
+2. 운영 반영 후 main에서 AI daily trial을 `check_only=true`, `verify_provider_auth=true`로 실행한다. 결과의 `model`과 `provider_auth=passed`를 확인한다. 모델 정보 조회는 생성·검색·스키마 호환성을 검증하지 않는다. 같은 모델에서 발생한 401 중단은 기존 복구 조건을 만족할 때만 자동 해제한다.
+3. 실제 생성은 승인된 비용 범위에서만 진행한다. 첫 정규 실행에서 문법 시험, 검증 결과, 검색 횟수, 원장 정산을 확인한다. 이전 키는 다른 사용처와 복구 필요 여부까지 확인한 뒤 폐기한다.
+4. 복귀하려면 유효한 기존 Secret을 확인하고 저장소 변수를 `claude-haiku-5-5`로 설정한 뒤 인증 점검을 반복한다. 원장·원격 제어 파일을 초기화하지 않는다.
+
+로컬 실행은 기존 호환을 위해 기본값이 Haiku다. Luna를 선택할 때는 같은 셸에서 `export BENEFIT_AI_MODEL=gpt-6-luna`를 설정한다. 키 파일은 프로젝트 루트에 권한 600으로 두고 위 표의 변수 하나만 저장한다. 키 값은 명령 인자·로그·커밋에 넣지 않는다. `python3 -m benefit_monitor.claude_trial status`의 `active_model`이 실행 모델이다. 원장 최상위 `model`과 `public/ai-cloud-trial.json`의 모델은 최초 인계 기록을 보존한다.
+
+두 모델은 월 30달러와 서울 기준 하루 검색 50회의 한도를 공유한다. 새 요청 행에 모델을 기록한다. 최초 전환 시 문법 시험 캐시와 재조사 식별자가 달라져 기존 후보가 다시 조사될 수 있다. 요청 전 비용 예약과 기존 검증·공개 기준은 유지한다. 실제 청구액은 공급자 사용 내역에서 확인한다.
+
+공급자를 추가할 때는 `benefit_monitor/ai_providers.py`의 등록표, API 주소·인증, 입력 토큰 산정, 구조화 출력, 검색 출처와 요금 계산을 검토한다. 두 워크플로의 Secret 선택 조건과 저장 응답 재생 테스트도 함께 갱신한다. [Luna 모델 문서](https://developers.openai.com/api/docs/models/gpt-6-luna), [캐시 과금](https://developers.openai.com/api/docs/guides/prompt-caching), [웹 검색](https://developers.openai.com/api/docs/guides/tools-web-search)을 참고한다.
 
 평문 원장·검토 대기·모델 응답은 cache/artifact로 올리지 않는다. 공식 SHA256을 검증한 프로젝트 내부 age가 기존 briefing-data에 control/runtime 암호문을 저장한다. control은 비용 예약 전 원격 확인과 최신 날짜 기록을 담당하며, 이전 runtime이 원장을 되돌릴 수 없다. 누락·손상·미정산·충돌은 자동 초기화하지 않고 중단한다. 공개 전달은 기존 validator를 통과한 JSON의 고정 snapshot과 main SHA로 기존 Pages workflow를 dispatch한다.
 
-무과금 점검은 Actions의 Frontend P0 checks → Run workflow → 작업 브랜치 → check_ai_cloud=true로 실행한다. 이 경로는 등록된 Secret과 암복호화·원격 쓰기만 검증하며 당일 시도·Claude·배포를 수행하지 않는다. main 반영 후에는 AI daily trial의 check_only=true도 같은 검증을 수행한다.
+무과금 점검은 Actions의 Frontend P0 checks → Run workflow → 작업 브랜치 → check_ai_cloud=true로 실행한다. 이 경로는 등록된 Secret과 암복호화·원격 쓰기만 검증하며 당일 시도·모델 호출·배포를 수행하지 않는다. main 반영 후에는 AI daily trial의 check_only=true도 같은 검증을 수행한다.
 
 중단은 Actions의 AI daily trial에서 Disable workflow를 선택한다. 진행 중 작업까지 이미 지출한 비용을 되돌리지는 않는다. cloud 전환 후 Mac enabled를 임의로 다시 켜지 않는다. 최신 원격 원장과 미정산 예약을 복원·대조한 뒤 하나의 실행 주체만 재개해야 한다. 복구 명령은 `python3 scripts/ai_cloud_handoff.py restore`이며 미정산 예약도 보존해 검토할 수 있고 스케줄을 자동 재개하지 않는다. 원격 control 검증만 하려면 `check`를 쓴다. 전환용 `prepare`·`activate`는 은퇴했다(2026-11-07 원장 개정 뒤의 revision 2 control을 로컬 캡처로 바꾸면 안 된다). 실행하면 안내 문구와 함께 종료값 2로 멈춘다.
 
@@ -143,7 +159,7 @@ GitHub 예약 실행이 크게 늦거나 빠져서 트리거를 바꿨다. 모�
 - AI 실행이 기다리는 "오늘의 수집"에 예약 실행뿐 아니라 수동 실행도 넣었다. push 실행은 수집하지 않아 넣지 않는다.
 - 10:00 KST까지 그날 수집 실행이 하나도 없으면 AI 실행이 공개 브리핑을 한 번 수동 실행한다. 그 완료가 다시 AI 실행을 시작한다.
 - 요청이 공급자에게 거절된 날은 브리핑 공개는 그대로 하되 Actions 결과를 실패로 표시한다.
-- 원장이 중단되면 사람이 원인을 확인한 뒤 Actions → AI daily trial → Run workflow에서 `resume_reviewed_halt`를 켜서 해제한다. `check_only`를 함께 켜면 Claude 호출 없이 해제만 한다.
+- 원장이 중단되면 사람이 원인을 확인한 뒤 Actions → AI daily trial → Run workflow에서 `resume_reviewed_halt`를 켜서 해제한다. `check_only`를 함께 켜면 생성 요청 없이 해제만 한다.
 - 그날 요청이 모두 무과금 4xx 거절이었다면 같은 수동 실행에서 `retry_rejected_day`(check_only 끔)를 켜서 그날을 한 번 다시 시도할 수 있다. 실행일 수는 늘지 않고 원래 결과는 `retry_of`에 남는다.
 - 수동 실행에서 `grammar_probe_only`를 켜면 조사 스키마의 문법 컴파일만 유료 1건(출력 16토큰, $0.001 미만)으로 시험한다. 날짜 기록을 쓰지 않고, 거절되면 실험을 멈추지 않은 채 Actions 결과만 실패로 표시한다.
 

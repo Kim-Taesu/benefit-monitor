@@ -17,11 +17,11 @@ on:
         type: boolean
         default: true
       check_only:
-        description: '복원·Secret·원격 저장만 검증, Claude 호출 없음'
+        description: '복원·Secret·원격 저장만 검증, 생성 요청 없음'
         type: boolean
         default: true
       verify_provider_auth:
-        description: 'check_only에서 Anthropic 모델 접근 확인 (생성 호출 없음)'
+        description: 'check_only에서 선택한 모델 접근 확인 (생성 호출 없음)'
         type: boolean
         default: false
       resume_reviewed_halt:
@@ -29,7 +29,7 @@ on:
         type: boolean
         default: false
       grammar_probe_only:
-        description: '조사 스키마 문법 컴파일만 시험 (유료 1건 미만 $0.001, 날짜 기록 없음, check_only 무시)'
+        description: '스키마·검색 도구 호환성 점검 (미검증 항목별 유료 요청, 날짜 기록 없음, check_only 무시)'
         type: boolean
         default: false
       close_unresolved_reservation:
@@ -73,7 +73,9 @@ jobs:
         run: python scripts/install_age.py
       - name: Run bounded AI trial or check only
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BENEFIT_AI_MODEL: ${{ vars.BENEFIT_AI_MODEL || 'gpt-6-luna' }}
+          OPENAI_API_KEY: ${{ (vars.BENEFIT_AI_MODEL || 'gpt-6-luna') == 'gpt-6-luna' && secrets.OPENAI_API_KEY || '' }}
+          ANTHROPIC_API_KEY: ${{ vars.BENEFIT_AI_MODEL == 'claude-haiku-5-5' && secrets.ANTHROPIC_API_KEY || '' }}
           BENEFIT_AI_STATE_IDENTITY: ${{ secrets.BENEFIT_AI_STATE_IDENTITY }}
           # 공유누리 OPEN API detail as the official body of 공유누리 resources (approved 2026-12-08).
           ESHARE_API_KEY: ${{ secrets.ESHARE_API_KEY }}

@@ -87,7 +87,9 @@ jobs:
         run: python scripts/install_age.py
       - name: Check cloud state without collection or provider calls
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BENEFIT_AI_MODEL: ${{ vars.BENEFIT_AI_MODEL || 'gpt-6-luna' }}
+          OPENAI_API_KEY: ${{ (vars.BENEFIT_AI_MODEL || 'gpt-6-luna') == 'gpt-6-luna' && secrets.OPENAI_API_KEY || '' }}
+          ANTHROPIC_API_KEY: ${{ vars.BENEFIT_AI_MODEL == 'claude-haiku-5-5' && secrets.ANTHROPIC_API_KEY || '' }}
           BENEFIT_AI_STATE_IDENTITY: ${{ secrets.BENEFIT_AI_STATE_IDENTITY }}
           GH_TOKEN: ${{ github.token }}
           BENEFIT_AI_CLOUD: '1'

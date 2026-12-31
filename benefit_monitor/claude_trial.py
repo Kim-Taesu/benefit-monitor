@@ -1,4 +1,4 @@
-"""Explicit Claude trial only. Does not modify free collectors or publish data."""
+"""Budgeted AI requests with provider-specific adapters. Does not modify free collectors or publish data."""
 import argparse
 from copy import deepcopy
 from datetime import datetime
@@ -17,9 +17,8 @@ from .research_probe import NoRedirect
 from .trial_budget import TrialBudget, secure_open, WEB_SEARCH_MICRODOLLARS, MAX_WEB_SEARCH_USES
 from .validation import official
 from . import wire_format
+from .ai_providers import API_VERSION, HAIKU, provider_for, selected_model, token_cost
 
-API = 'https://api.anthropic.com'
-API_VERSION = '2023-06-01'
 MAX_BYTES = 64_000
 # Host files keep local-gate metadata that is stripped before sending; the request body keeps MAX_BYTES.
 MAX_INPUT_FILE = 256_000
@@ -32,7 +31,7 @@ class TrialError(ValueError):
     pass
 
 
-def load_key(path):
+def load_key(path, variable='ANTHROPIC_API_KEY'):
     try:
         fd = secure_open(path, os.O_RDONLY)
         with os.fdopen(fd, 'r') as f:
@@ -40,7 +39,7 @@ def load_key(path):
         if len(text) > 4096:
             raise ValueError
         lines = [s.strip() for s in text.splitlines() if s.strip() and not s.lstrip().startswith('#')]
-        if len(lines) != 1 or not lines[0].startswith('ANTHROPIC_API_KEY='):
+        if len(lines) != 1 or not lines[0].startswith(variable + '='):
             raise ValueError
         value = lines[0].split('=', 1)[1].strip()
         if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
@@ -57,11 +56,13 @@ def load_key(path):
 
 
 def configured_key(root):
+    provider = provider_for(selected_model())
     if os.environ.get('BENEFIT_AI_CLOUD')!='1':
-        return load_key(Path(root)/'.env.claude')
+        path = Path(root)/provider.key_file
+        return load_key(path, provider.secret)
     from .cloud_daily import trusted_environment
     trusted_environment()
-    key=os.environ.get('ANTHROPIC_API_KEY','')
+    key=os.environ.get(provider.secret,'')
     if not re.fullmatch(r'[A-Za-z0-9_\-]{16,512}',key):
         raise ValueError('missing or invalid Actions API Secret')
     return key
@@ -82,7 +83,7 @@ def redacted_detail(error, key, raw=None):
         message = data.get('error', {}).get('message', '')
         if isinstance(message, str):
             detail = message.replace(key, '[redacted]')
-            return re.sub(r'sk-ant-[A-Za-z0-9_\-]+', '[redacted]', detail)[:400]
+            return re.sub(r'sk-[A-Za-z0-9_\-]+', '[redacted]', detail)[:400]
     except (ValueError, TypeError, AttributeError):
         pass
     finally:
@@ -161,9 +162,11 @@ def server_searches(usage, allowed):
     return used
 
 
-class ClaudeClient:
+class AIClient:
     def __init__(self, root, budget, key):
         self.root, self.budget, self.key = Path(root), budget, key
+        self.model = selected_model()
+        self.provider = provider_for(self.model)
         self.cache = self.root / 'responses'
         if not self.cache.resolve().is_relative_to(self.root.resolve()):
             raise ValueError('response directory escapes trial root')
@@ -171,11 +174,21 @@ class ClaudeClient:
 
     def _request(self, path, payload=None, retry_failed_once=False, probe=False):
         state = self.budget.summary()
-        body = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode() if payload is not None else None
+        searches = web_search_uses(payload)
+        body = None
+        if payload is None and path != self.provider.models_endpoint:
+            raise ValueError('unapproved metadata endpoint')
+        if payload is not None:
+            if payload['model'] != self.model:
+                raise ValueError('model mismatch')
+            path = self.provider.endpoint
+            wire = self.provider.encode(payload)
+            body = json.dumps(wire, ensure_ascii=False, separators=(',', ':')).encode()
         if body is not None and (len(body) > MAX_BYTES or self.key.encode() in body):
             raise ValueError('trial input exceeds limit or contains credentials')
         identity = b'' if body is not None else hashlib.sha256(self.key.encode()).digest()
-        digest = hashlib.sha256(path.encode() + b'\n' + (body or b'') + identity).hexdigest()
+        identity_path = path if self.model == HAIKU else self.provider.origin + path
+        digest = hashlib.sha256(identity_path.encode() + b'\n' + (body or b'') + identity).hexdigest()
         if retry_failed_once:
             original = next((r for r in state['requests'] if r['id'] == digest), None)
             if not original or original['status'] != 'failed' or original.get('error_code') != 'http_400':
@@ -183,13 +196,12 @@ class ClaudeClient:
             digest = hashlib.sha256((digest+'\nmanual_retry_1').encode()).hexdigest()
         self.last_request_id = digest
         self.last_cached = False
-        searches = web_search_uses(payload)
         amount = 0 if body is None else int((
-            (Decimal(len(body) + 4096 + searches * SEARCH_RESULT_TOKENS) * Decimal(state['input_rate'])
-             + Decimal(payload['max_tokens']) * Decimal(state['output_rate'])) * 2
+            (Decimal(len(body) + 4096 + searches * SEARCH_RESULT_TOKENS) * self.provider.input_ceiling
+             + Decimal(payload['max_tokens']) * self.provider.output_rate) * 2
         ).to_integral_value(rounding=ROUND_CEILING)) + searches * WEB_SEARCH_MICRODOLLARS
         try:
-            row = self.budget.reserve(digest, amount, web_search_uses=searches)
+            row = self.budget.reserve(digest, amount, web_search_uses=searches, model=self.model)
         except ValueError:
             raise TrialError('trial stopped by persistent budget') from None
         output = self.cache / (digest + '.json')
@@ -200,7 +212,8 @@ class ClaudeClient:
                     raw = f.read(MAX_RESPONSE + 1)
                 if len(raw) > MAX_RESPONSE or hashlib.sha256(raw).hexdigest() != row['response_sha256']:
                     raise ValueError
-                return json.loads(raw)
+                cached = json.loads(raw)
+                return cached if body is None else self.provider.decode(cached, self.model, searches)
             except (OSError, ValueError):
                 raise TrialError('completed response missing or corrupt; no repeat charge') from None
         # A reservation from an earlier process must not be submitted a second time.
@@ -213,7 +226,7 @@ class ClaudeClient:
             os.close(fd)
         except FileExistsError:
             raise TrialError('previous request unresolved; no automatic retry') from None
-        request = Request(API + path, data=body, headers=self._headers())
+        request = Request(self.provider.origin + path, data=body, headers=self._headers())
         try:
             with network_open(request) as response:
                 raw = response.read(MAX_RESPONSE + 1)
@@ -225,8 +238,7 @@ class ClaudeClient:
                     raise ValueError('metadata shape')
                 usage, cost = {}, 0
             else:
-                if result.get('model') != state['model']:
-                    raise ValueError('model mismatch')
+                result = self.provider.decode(result, self.model, searches)
                 usage = result['usage']
                 if (usage.get('service_tier') not in (None,'standard')
                         or usage.get('speed') not in (None,'standard')
@@ -235,14 +247,11 @@ class ClaudeClient:
                 for name in ('input_tokens', 'output_tokens'):
                     if type(usage[name]) is not int or usage[name] < 0:
                         raise ValueError('invalid usage')
-                if any(usage.get(k, 0) for k in ('cache_creation_input_tokens','cache_read_input_tokens')):
-                    raise ValueError('unexpected cache pricing')
                 if usage['input_tokens'] > 100_000 or usage['output_tokens'] > payload['max_tokens']:
                     raise ValueError('unexpected token range')
                 used = server_searches(usage, searches)
-                cost = int((Decimal(usage['input_tokens']) * Decimal(state['input_rate'])
-                            + Decimal(usage['output_tokens']) * Decimal(state['output_rate'])
-                            ).to_integral_value(rounding=ROUND_CEILING)) + used * WEB_SEARCH_MICRODOLLARS
+                cost = int(token_cost(self.provider, usage).to_integral_value(rounding=ROUND_CEILING))
+                cost += used * WEB_SEARCH_MICRODOLLARS
             fd = secure_open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
             with os.fdopen(fd, 'wb') as f:
                 f.write(raw)
@@ -257,33 +266,34 @@ class ClaudeClient:
             try:raw = error.read(8192)
             except Exception:raw = b''
             detail = redacted_detail(error, self.key, raw)
-            if is_credit_exhausted(error.code, raw.decode('utf-8', 'replace')):
+            if (is_credit_exhausted(error.code, raw.decode('utf-8', 'replace'))
+                    or (error.code == 429 and b'insufficient_quota' in raw)):
                 # Empty credit is an account state, not a bad request: skip the day, never halt.
                 self.budget.fail(digest, 'credit_exhausted', detail, halt=False)
-                failure = TrialError('Claude request failed: credit_exhausted')
+                failure = TrialError(self.provider.name + ' request failed: credit_exhausted')
                 failure.credit_exhausted = True
                 raise failure from None
             # A rejected grammar probe is unbilled and stops only the stage, not the trial.
             self.budget.fail(digest, code, detail, halt=not (probe and error.code == 400))
-            raise TrialError('Claude request failed: ' + code) from None
+            raise TrialError(self.provider.name + ' request failed: ' + code) from None
         except Exception:
             # Provider errors and arbitrary exception reprs may contain credentials.
             if next(r for r in self.budget.summary()['requests'] if r['id'] == digest)['status'] == 'reserved':
                 self.budget.fail(digest, 'transport_or_usage_failure')
-            raise TrialError('Claude response unavailable or usage unverified; reservation retained') from None
+            raise TrialError(self.provider.name + ' response unavailable or usage unverified; reservation retained') from None
 
     def _headers(self):
-        return {'x-api-key':self.key, 'anthropic-version':API_VERSION,
-                'Content-Type':'application/json', 'User-Agent':'BenefitMonitor-ClaudeTrial/1.0'}
+        return {**self.provider.headers(self.key), 'Content-Type':'application/json',
+                'User-Agent':'BenefitMonitor-AI/1.0'}
 
     def models(self):
-        return self._request('/v1/models?limit=100')
+        return self._request(self.provider.models_endpoint)
 
     def payload(self, system, user, max_tokens=4096, output_schema=None, variant='baseline'):
         if type(max_tokens) is not int or not 1 <= max_tokens <= 8192:
             raise ValueError('invalid output token limit')
         settings = VARIANTS[variant]
-        payload = dict(model=self.budget.summary()['model'], max_tokens=max_tokens, system=system,
+        payload = dict(model=self.model, max_tokens=max_tokens, system=system,
                        thinking=dict(settings['thinking']), messages=[{'role':'user','content':user}])
         if output_schema is not None:
             # Checked before the reservation so an over-limit schema never costs a request.
@@ -295,11 +305,11 @@ class ClaudeClient:
 
     def count_tokens(self, payload):
         """Free provider check of the exact request shape. Never reserves, settles or retries."""
-        body = json.dumps({k:v for k, v in payload.items() if k != 'max_tokens'},
+        body = json.dumps(self.provider.count_body(payload),
                           ensure_ascii=False, separators=(',', ':')).encode()
         if len(body) > MAX_BYTES or self.key.encode() in body:
             raise ValueError('trial input exceeds limit or contains credentials')
-        request = Request(API + '/v1/messages/count_tokens', data=body, headers=self._headers())
+        request = Request(self.provider.origin + self.provider.count_endpoint, data=body, headers=self._headers())
         try:
             with network_open(request) as response:
                 raw = response.read(65_536)
@@ -315,8 +325,9 @@ class ClaudeClient:
         except Exception:
             self._preflight_failure('transport_or_shape_failure', None)
             raise TrialError('preflight unavailable; no request reserved') from None
-        self.last_preflight = {'endpoint':'/v1/messages/count_tokens', 'anthropic_version':API_VERSION,
-                               'input_tokens':tokens, 'billed':False}
+        self.last_preflight = {'endpoint':self.provider.count_endpoint, 'input_tokens':tokens, 'billed':False}
+        if self.model == HAIKU:
+            self.last_preflight['anthropic_version'] = API_VERSION
         return tokens
 
     def _preflight_failure(self, code, detail):
@@ -336,13 +347,15 @@ class ClaudeClient:
         key = hashlib.sha256(json.dumps(schema, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         if variant != 'baseline':
             key = hashlib.sha256((key + '\n' + variant).encode()).hexdigest()
+        if self.model != HAIKU:
+            key = hashlib.sha256((self.model + ':' + key).encode()).hexdigest()
         path = self.root / 'grammar-probes.json'
         rows = json.loads(path.read_text()) if path.is_file() else {}
         if key in rows:
             return dict(rows[key], schema_sha256=key, cached=True)
         payload = self.payload(PROBE_SYSTEM, 'probe', PROBE_MAX_TOKENS, schema, variant)
         try:
-            result = self._request('/v1/messages', payload, probe=True)
+            result = self._request(None, payload, probe=True)
             row = {'status':'passed', 'at':datetime.now(ZoneInfo('Asia/Seoul')).isoformat(),
                    'request_id':self.last_request_id, 'usage':result['usage']}
         except TrialError:
@@ -370,17 +383,19 @@ class ClaudeClient:
             # ~$0.0001 each). Haiku 5.5 accepts a forced tool_choice; web_search is the only tool, so "any" forces
             # it. max_uses still bounds the searches; a max_uses_exceeded result is not billed.
             payload['tool_choice'] = {'type': 'any'}
-            return self._request('/v1/messages', payload, probe=True)
+            return self._request(None, payload, probe=True)
         web_search.validate(host)
         payload = self.payload(web_search.SYSTEM, web_search.user_text(host), web_search.MAX_TOKENS)
         payload['tools'] = [web_search.tool()]
-        return self._request('/v1/messages', payload, probe=True)
+        return self._request(None, payload, probe=True)
 
     def web_search_probe(self):
         """Paid, tiny request proving the provider accepts the web search tool for this key (Console setting).
         The prompt asks for no search; max_uses 1 bounds the cost if one happens. Cached like grammar probes."""
         from . import web_search
         key = hashlib.sha256(('tool\n' + json.dumps(web_search.tool(1), sort_keys=True)).encode()).hexdigest()
+        if self.model != HAIKU:
+            key = hashlib.sha256((self.model + ':' + key).encode()).hexdigest()
         path = self.root / 'grammar-probes.json'
         rows = json.loads(path.read_text()) if path.is_file() else {}
         if key in rows:
@@ -388,7 +403,7 @@ class ClaudeClient:
         payload = self.payload(web_search.PROBE_SYSTEM, 'probe', PROBE_MAX_TOKENS)
         payload['tools'] = [web_search.tool(1)]
         try:
-            result = self._request('/v1/messages', payload, probe=True)
+            result = self._request(None, payload, probe=True)
             row = {'status':'passed', 'at':datetime.now(ZoneInfo('Asia/Seoul')).isoformat(),
                    'request_id':self.last_request_id, 'usage':result['usage']}
         except TrialError:
@@ -410,7 +425,11 @@ class ClaudeClient:
             # A provider rejection here stops the run before any reservation or request count.
             self.count_tokens(payload)
         # A measurement variant the provider refuses (HTTP 400) must not halt the regular daily work.
-        return self._request('/v1/messages', payload, retry_failed_once=retry_failed_once, probe=variant != 'baseline')
+        return self._request(None, payload, retry_failed_once=retry_failed_once, probe=variant != 'baseline')
+
+
+# Compatibility for callers using the original public client name.
+ClaudeClient = AIClient
 
 
 def _host_now(host):
@@ -828,6 +847,8 @@ def contract_fingerprint(root, kind, host=None):
     version, schema, _, decoders = wire_format.WIRES[kind]
     parts = {'kind': kind, 'wire_version': version, 'system': system_prompt(root, kind), 'task': KINDS[kind].task,
              'schema': schema(host), 'decoders': [inspect.getsource(f) for f in decoders]}
+    if selected_model() != HAIKU:
+        parts['model'] = selected_model()
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
@@ -845,7 +866,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('init','status','auth','run','resume','preflight','probe','search'))
     parser.add_argument('--root', type=Path, default=Path.cwd())
-    parser.add_argument('--model', default='claude-haiku-5-5')
+    parser.add_argument('--model', help='initial ledger baseline only; use BENEFIT_AI_MODEL for requests')
     parser.add_argument('--retry-failed-once', action='store_true')
     parser.add_argument('--repair-from')
     parser.add_argument('--kind', choices=tuple(KINDS))
@@ -860,9 +881,11 @@ def main():
     path = folder/'budget.json'
     if not folder.resolve().is_relative_to(root):
         parser.error('trial directory escapes project root')
+    if args.model and args.command != 'init':
+        parser.error('set BENEFIT_AI_MODEL to select the request model')
     if args.command == 'init':
-        TrialBudget.initialize(path, args.model, '0.10', '0.50')
-        print('Claude trial initialized: cumulative $5; no API call')
+        TrialBudget.initialize(path, args.model or selected_model(), '0.10', '0.50')
+        print('AI budget initialized: monthly $30; no API call')
         return 0
     from .cloud_state import budget_checkpoint_from_environment
     budget = TrialBudget(path, checkpoint=budget_checkpoint_from_environment(root))
@@ -872,17 +895,18 @@ def main():
         return 0
     if args.command == 'status':
         s = budget.summary()
+        s['active_model'] = selected_model()
         print(json.dumps({k:v for k,v in s.items() if k != 'requests'}, ensure_ascii=False, indent=2))
         return 0
     if args.command == 'auth':
-        client = ClaudeClient(folder, budget, configured_key(root))
+        client = AIClient(folder, budget, configured_key(root))
         rows = client.models()['data']
         ids = [x['id'] for x in rows if isinstance(x.get('id'), str)]
-        print(json.dumps({'authentication':'passed','configured_model_available':budget.summary()['model'] in ids,
-                          'cached':client.last_cached,'haiku_model_ids':[x for x in ids if x.startswith('claude-haiku')]}, ensure_ascii=False))
-        return 0 if budget.summary()['model'] in ids else 1
+        print(json.dumps({'authentication':'passed','configured_model_available':selected_model() in ids,
+                          'cached':client.last_cached,'model':client.model}, ensure_ascii=False))
+        return 0 if selected_model() in ids else 1
     if args.command == 'probe' and args.kind == 'research' and not args.input:
-        result = ClaudeClient(folder, budget, configured_key(root)).grammar_probe(wire_format.research_wire_schema())
+        result = AIClient(folder, budget, configured_key(root)).grammar_probe(wire_format.research_wire_schema())
         print(json.dumps(dict(result, kind='research'), ensure_ascii=False))
         return 0 if result['status'] == 'passed' else 1
     if args.command == 'search':
@@ -916,13 +940,13 @@ def main():
         if not previous.resolve().is_relative_to(folder.resolve()):
             parser.error('repair path escapes trial root')
         user_input = repair_context(host,args.kind,previous,model_input)
-    client = ClaudeClient(folder, budget, configured_key(root))
+    client = AIClient(folder, budget, configured_key(root))
     user_text = user_message(args.kind, user_input)
     if args.command == 'preflight':
         # Free token count only: no reservation, no request count, no model output.
         tokens = client.count_tokens(client.payload(system, user_text, 8192, schema, args.variant))
         print(json.dumps({'status':'preflight_passed','kind':args.kind,'input_tokens':tokens,'billed':False,
-                          'variant':args.variant,'anthropic_version':API_VERSION,'schema_limits':{k:sorted(v) if isinstance(v,set) else v for k,v in wire_format.limits(schema).items()},
+                          'variant':args.variant,'model':selected_model(),'schema_limits':{k:sorted(v) if isinstance(v,set) else v for k,v in wire_format.limits(schema).items()},
                           'request_count':budget.summary()['request_count']},ensure_ascii=False))
         return 0
     probe = client.grammar_probe(schema)
@@ -940,7 +964,7 @@ def main():
     if old_validation.exists():
         old_bytes = old_validation.read_bytes()
         (destination/('validation-history-'+hashlib.sha256(old_bytes).hexdigest()+'.json')).write_bytes(old_bytes)
-    metadata = {'kind':args.kind,'model':budget.summary()['model'], 'request_id':run_id,
+    metadata = {'kind':args.kind,'model':selected_model(), 'request_id':run_id,
                 'input_sha256':hashlib.sha256(json.dumps(host,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),
                 'prompt_sha256':hashlib.sha256(system.encode()).hexdigest(),'repair_of':args.repair_from,
                 'cached':client.last_cached,'wire_decoder':'structured-output-v1','usage':result['usage'],
@@ -992,7 +1016,7 @@ def search_command(root, folder, budget, input_arg, parser):
         web_search.validate_discovery(host)
     else:
         web_search.validate(host)
-    client = ClaudeClient(folder, budget, configured_key(root))
+    client = AIClient(folder, budget, configured_key(root))
     try:
         result = client.web_search(host)
     except TrialError as error:
