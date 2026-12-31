@@ -2,136 +2,6 @@
   "schema_version": 1,
   "days": [
     {
-      "day": "2026-11-29",
-      "kinds": {
-        "benefit": {
-          "requests": 1,
-          "failed": 0,
-          "usd": 0.002217,
-          "web_searches": 0
-        },
-        "health": {
-          "requests": 10,
-          "failed": 0,
-          "usd": 0.005764,
-          "web_searches": 0
-        },
-        "research": {
-          "requests": 24,
-          "failed": 0,
-          "usd": 0.05362,
-          "web_searches": 0
-        },
-        "verify": {
-          "requests": 27,
-          "failed": 0,
-          "usd": 0.025781,
-          "web_searches": 0
-        }
-      },
-      "total_usd": 0.087382,
-      "total_requests": 62,
-      "gate_corpus": {
-        "status": "ok",
-        "added": 17,
-        "dropped": 0,
-        "records": 212,
-        "recorded_published": 33,
-        "oldest": "2026-11-25",
-        "newest": "2026-11-29",
-        "unchanged": 212,
-        "publish_to_held": 0,
-        "held_to_publish": 0,
-        "reasons_changed": 0,
-        "replay_failed": 0,
-        "reasons_added": {},
-        "reasons_removed": {}
-      },
-      "ops_review": {
-        "status": "already_tried"
-      },
-      "runtime": {
-        "packed": 5127513,
-        "files": 3278,
-        "groups": [
-          {
-            "group": ".tools/claude-trial/live/runs",
-            "files": 1825,
-            "bytes": 13290256,
-            "packed": 1849380
-          },
-          {
-            "group": ".tools/ai-inputs/",
-            "files": 407,
-            "bytes": 6109261,
-            "packed": 1297991
-          },
-          {
-            "group": "cache/ai_review/",
-            "files": 992,
-            "bytes": 4894463,
-            "packed": 1094420
-          },
-          {
-            "group": "cache/ai_daily/",
-            "files": 5,
-            "bytes": 1237651,
-            "packed": 116124
-          },
-          {
-            "group": "report.json",
-            "files": 1,
-            "bytes": 849093,
-            "packed": 90301
-          },
-          {
-            "group": "cache/ai_publish/",
-            "files": 7,
-            "bytes": 287983,
-            "packed": 73529
-          },
-          {
-            "group": ".tools/ai-topic-inputs/",
-            "files": 24,
-            "bytes": 697085,
-            "packed": 71258
-          },
-          {
-            "group": "cache/verified_items.json",
-            "files": 1,
-            "bytes": 421883,
-            "packed": 44746
-          }
-        ],
-        "references": {
-          "status": "ok",
-          "runs": {
-            "stored": 324,
-            "referenced": 211
-          },
-          "inputs": {
-            "stored": 407,
-            "referenced": 230
-          },
-          "documents": {
-            "stored": 464,
-            "referenced": 457
-          }
-        },
-        "retention": {
-          "runs": 121,
-          "inputs": 87,
-          "documents": 156,
-          "status": "pruned",
-          "forgotten": {
-            "candidates": 114,
-            "pages": 152,
-            "status": "ok"
-          }
-        }
-      }
-    },
-    {
       "day": "2026-11-30",
       "kinds": {
         "benefit": {
@@ -5589,6 +5459,214 @@
           "forgotten": {
             "candidates": 22,
             "pages": 23,
+            "status": "ok"
+          }
+        }
+      }
+    },
+    {
+      "day": "2027-01-01",
+      "kinds": {
+        "benefit": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001204,
+          "web_searches": 0,
+          "shown": true
+        },
+        "festival": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000908,
+          "web_searches": 0,
+          "shown": true
+        },
+        "grocery": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000424,
+          "web_searches": 0,
+          "shown": true
+        },
+        "health": {
+          "requests": 10,
+          "failed": 0,
+          "usd": 0.002625,
+          "web_searches": 0
+        },
+        "notice_triage": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000195,
+          "web_searches": 0
+        },
+        "ops_review": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001336,
+          "web_searches": 0
+        },
+        "other": {
+          "requests": 5,
+          "failed": 0,
+          "usd": 0.042993,
+          "web_searches": 4
+        },
+        "research": {
+          "requests": 33,
+          "failed": 0,
+          "usd": 0.042276,
+          "web_searches": 0
+        },
+        "subscription": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.000632,
+          "web_searches": 0,
+          "shown": true
+        },
+        "topic": {
+          "requests": 1,
+          "failed": 0,
+          "usd": 0.001605,
+          "web_searches": 0
+        },
+        "verify": {
+          "requests": 13,
+          "failed": 0,
+          "usd": 0.006568,
+          "web_searches": 0
+        }
+      },
+      "total_usd": 0.100766,
+      "total_requests": 68,
+      "gate_corpus": {
+        "status": "ok",
+        "added": 31,
+        "dropped": 0,
+        "records": 533,
+        "recorded_published": 86,
+        "oldest": "2026-11-25",
+        "newest": "2027-01-01",
+        "unchanged": 530,
+        "publish_to_held": 3,
+        "held_to_publish": 0,
+        "reasons_changed": 0,
+        "replay_failed": 0,
+        "reasons_added": {
+          "retail_unit": 2,
+          "retail_period": 1
+        },
+        "reasons_removed": {}
+      },
+      "ops_review": {
+        "status": "completed",
+        "findings": [
+          {
+            "ref": "item:2",
+            "field": "conditions",
+            "issue": "ended_or_stale",
+            "quote": "별도 예약·입장료 없이 누구나 자유 이용 가능."
+          },
+          {
+            "ref": "item:3",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "2026년 11월 17일부터 2027년 1월 3일까지 열리는 무료 입장 겨울마켓"
+          },
+          {
+            "ref": "pick:benefit_pick",
+            "field": "summary",
+            "issue": "ended_or_stale",
+            "quote": "겨울마켓의 무료 입장"
+          },
+          {
+            "ref": "pick:benefit_pick",
+            "field": "summary",
+            "issue": "misleading_text",
+            "quote": "주거 공고와 겨울 행사를 비교해 챙기기 좋습니다."
+          }
+        ],
+        "total": 4,
+        "screened": {}
+      },
+      "runtime": {
+        "packed": 7190972,
+        "files": 4396,
+        "groups": [
+          {
+            "group": ".tools/ai-inputs/",
+            "files": 829,
+            "bytes": 10077498,
+            "packed": 2294067
+          },
+          {
+            "group": ".tools/claude-trial/live/runs",
+            "files": 1750,
+            "bytes": 15855391,
+            "packed": 2078372
+          },
+          {
+            "group": "cache/ai_review/",
+            "files": 1730,
+            "bytes": 6538910,
+            "packed": 1518011
+          },
+          {
+            "group": "cache/ai_daily/",
+            "files": 5,
+            "bytes": 1767642,
+            "packed": 162196
+          },
+          {
+            "group": ".tools/ai-topic-inputs/",
+            "files": 55,
+            "bytes": 1725700,
+            "packed": 157776
+          },
+          {
+            "group": "report.json",
+            "files": 1,
+            "bytes": 1346369,
+            "packed": 133053
+          },
+          {
+            "group": "cache/ai_publish/",
+            "files": 7,
+            "bytes": 448516,
+            "packed": 115869
+          },
+          {
+            "group": "cache/verified_items.json",
+            "files": 1,
+            "bytes": 704528,
+            "packed": 68564
+          }
+        ],
+        "references": {
+          "status": "ok",
+          "runs": {
+            "stored": 383,
+            "referenced": 228
+          },
+          "inputs": {
+            "stored": 829,
+            "referenced": 262
+          },
+          "documents": {
+            "stored": 493,
+            "referenced": 482
+          }
+        },
+        "retention": {
+          "runs": 35,
+          "inputs": 3,
+          "documents": 13,
+          "prompts": 0,
+          "status": "pruned",
+          "forgotten": {
+            "candidates": 6,
+            "pages": 13,
             "status": "ok"
           }
         }
