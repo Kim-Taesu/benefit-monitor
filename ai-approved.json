@@ -41,53 +41,6 @@
     "title_key": "서울가족학교'아버지교실'안내|보건소공지",
     "decided_at": "2026-11-14T18:17:26.407557+09:00"
   },
-  "45a5c9fcd2650b69652dcdf8": {
-    "schema_version": 1,
-    "candidate_id": "45a5c9fcd2650b69652dcdf8",
-    "source": "eshare",
-    "url": "https://www.eshare.go.kr/UserPortal/Upv/UprResrcEdu/index.do?rsrc_no=EJ29L5730846&rsrc_dcd=CPS001.006",
-    "title": "[공유누리] 요가(오전2반) · 서울 성북구 종암로25길 29 (종암동)",
-    "summary": "서울 성북구 종암동 자치회관 요가(오전2반) 강좌, 월·수·금 11:00~12:00",
-    "conditions": "방문시 요금납부; 예약승인 후 공공목적 취소 가능; 예약확정 후 취소 시 환불 규정 적용. 비용: 기본요금 25,000원, 강좌 수강료 75,000원(분기). 결제 조건: 방문시 요금납부",
-    "fee_status": "paid",
-    "districts": [
-      "성북구"
-    ],
-    "valid_from": null,
-    "valid_until": null,
-    "deadline_at": null,
-    "validity_kind": "ongoing",
-    "labels": {},
-    "payment_terms": {},
-    "review": {
-      "kind": "ai_auto",
-      "documents": [
-        {
-          "url": "https://www.eshare.go.kr/UserPortal/Upv/UprResrcEdu/index.do?rsrc_no=EJ29L5730846&rsrc_dcd=CPS001.006",
-          "body_hash": "44002269600ba14a52899472180e83ef09955c6b183b7194ab45bb406e3a9ac9",
-          "title": "[공유누리] 요가(오전2반) · 서울 성북구 종암로25길 29 (종암동)"
-        }
-      ],
-      "document_count": 1,
-      "checked_at": "2026-11-27T03:47:41.782746+09:00",
-      "published_at": "2026-11-14",
-      "basis": {
-        "period_quotes": [],
-        "operating_quotes": [
-          "상세설명 종암동 자치회관 프로그램 ○강좌명: 요가(오전2반) ○시간: 월,수,금 11:00~12:00 ○수강료: 75,000원 (분기) 주의사항 □ 방문시 요금납부 □ 취소 및 환불 ▶ 예약승인 후에도 공공목적에 의해 취소될 수 있음을 양해하여 주시기 바랍니다.",
-          "▶ 예약확정 후 이용자 취소 시, 다음 규정에 따라 환불됩니다.",
-          "- 천재지변 또는 불가항력 등의 사유로 인하여 취소하는 경우 전액 반환 - 개강일 전일까지 수강취소원을 제출한 경우 전액 반환 ﻿ 이용후기 공유서비스를 직접 이용한 이용자들의 생생한 이용후기를 만나보세요!"
-        ]
-      },
-      "original_body_hash": "44002269600ba14a52899472180e83ef09955c6b183b7194ab45bb406e3a9ac9"
-    },
-    "title_key": "공유누리요가오전2반·서울성북구종암로25길29종암동|공유누리공공시설",
-    "decided_at": "2026-11-14T06:38:42.493393+09:00",
-    "status": "withdrawn",
-    "withdrawn_reason": "body_changed",
-    "withdrawn_at": "2026-12-08T11:08:34.925118+09:00",
-    "recheck_priority": true
-  },
   "9fbb7918c5079e2d43aabdca": {
     "schema_version": 1,
     "candidate_id": "9fbb7918c5079e2d43aabdca",
@@ -1158,58 +1111,6 @@
     "withdrawn_reason": "rule_retail_unit",
     "withdrawn_at": "2026-12-31T13:30:27.923386+09:00",
     "recheck_priority": false
-  },
-  "6813d11150075fc37b23b515": {
-    "schema_version": 1,
-    "candidate_id": "6813d11150075fc37b23b515",
-    "source": "seoul",
-    "url": "https://mediahub.seoul.go.kr/archives/2020192",
-    "title": "밤의 온실에서 즐기는 로맨틱한 산책! 서울식물원 야간개장",
-    "summary": "낮에만 개방하던 서울식물원 전시온실을 밤에도 개방해 이국적 식물, 조명, 음악이 어우러진 야간 관람 행사",
-    "conditions": "회차별 300명 사전예약제, 참가비 1인 5,000원(36개월 미만 무료), 12월 11~12일·24~27일 18:30~20:30 운영. 비용: 1인 5,000원, 36개월 미만 무료",
-    "fee_status": "paid",
-    "districts": [
-      "강서구"
-    ],
-    "valid_from": "2026-12-11",
-    "valid_until": "2026-12-27",
-    "deadline_at": null,
-    "validity_kind": "fixed",
-    "labels": {},
-    "payment_terms": {},
-    "review": {
-      "kind": "ai_auto",
-      "documents": [
-        {
-          "url": "https://mediahub.seoul.go.kr/archives/2020192",
-          "body_hash": "1a4dae4fa6cacaae609393955288c85a7cd520bf47ca4aa0a065d15dfc06d10a",
-          "title": "밤의 온실에서 즐기는 로맨틱한 산책! 서울식물원 야간개장"
-        },
-        {
-          "url": "https://mediahub.seoul.go.kr/archives/2020150",
-          "body_hash": "164f4edf44c945ca1d0598cf64c3cc7011417c9a0f2b807a81ead496c7290b76",
-          "title": ""
-        }
-      ],
-      "document_count": 2,
-      "checked_at": "2026-12-27T03:50:19.842974+09:00",
-      "published_at": null,
-      "basis": {
-        "period_quotes": [
-          "12월 야간개장은 ▴12월 11~12일과 ▴12월 24~27일 에 진행된다.",
-          "12월 야간개장은 ▴12월 11~12일과 ▴12월 24~27일에 진행 된다."
-        ],
-        "operating_quotes": [
-          "서울식물원은 평소 낮에만 만날 수 있었던 전시온실을 밤에도 개방해, 이국적인 식물과 은은한 조명, 감미로운 음악이 어우러진 특별한 겨울밤을 선사하고자 ‘서울식물원 야간개장’ 을 진행한다.",
-          "행사 장소는 서울식물원 식물문화센터 내 전시온실로 회차별 300명씩 총 3,000명을 대상으로 사전예약제로 운영하며, 참가비는 1인 5,000원 , 36개월 미만 영유아는 무료로 입장할 수 있다.",
-          "운영시간은 오후 6시 30분부터 8시 30분까지며, 오후 4시 30분부터는 영화 상영 등 사전 프로그램도 운영된다.",
-          "12월 야간개장은 ▴12월 11~12일과 ▴12월 24~27일 에 진행된다."
-        ]
-      },
-      "original_body_hash": "1a4dae4fa6cacaae609393955288c85a7cd520bf47ca4aa0a065d15dfc06d10a"
-    },
-    "title_key": "밤의온실에서즐기는로맨틱한산책!서울식물원야간개장|서울시",
-    "decided_at": "2026-12-19T03:48:00.130587+09:00"
   },
   "037415b600ff15117e487b1c": {
     "schema_version": 1,
