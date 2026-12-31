@@ -1,10 +1,373 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2026-12-31T03:31:06.028350+09:00",
+  "fetched_at": "2027-01-01T03:31:00.593458+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
+    {
+      "id": "2026000608",
+      "name": "디에이치 반포124",
+      "area": "서울",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2027-01-04",
+          "end": "2027-01-04"
+        },
+        {
+          "label": "1순위",
+          "start": "2027-01-05",
+          "end": "2027-01-06"
+        },
+        {
+          "label": "2순위",
+          "start": "2027-01-07",
+          "end": "2027-01-07"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000608&pblancNo=2026000608",
+      "detail": "checked",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
+      "district": "서초구",
+      "units": 1801,
+      "area_min": 59.98,
+      "area_max": 130.96,
+      "price_min": 244760,
+      "price_max": 480780,
+      "move_in": "2027-12",
+      "regulation": [
+        "투기과열지구",
+        "청약과열지역",
+        "분양가상한제"
+      ],
+      "announce": "2027-01-13",
+      "contract_start": "2027-01-30",
+      "contract_end": "2027-02-13",
+      "notice_date": "2026-12-24",
+      "types": [
+        {
+          "label": "59A",
+          "area": 59.98,
+          "pyeong": 24,
+          "general": 55,
+          "special": 70,
+          "price": 244760,
+          "trade": null
+        },
+        {
+          "label": "59B",
+          "area": 59.99,
+          "pyeong": 24,
+          "general": 68,
+          "special": 86,
+          "price": 245780,
+          "trade": null
+        },
+        {
+          "label": "80A",
+          "area": 80.72,
+          "pyeong": 32,
+          "general": 3,
+          "special": 2,
+          "price": 321360,
+          "trade": null
+        },
+        {
+          "label": "80B",
+          "area": 80.62,
+          "pyeong": 32,
+          "general": 9,
+          "special": 9,
+          "price": 319330,
+          "trade": null
+        },
+        {
+          "label": "84A",
+          "area": 84.98,
+          "pyeong": 34,
+          "general": 231,
+          "special": 281,
+          "price": 346790,
+          "trade": null
+        },
+        {
+          "label": "84B",
+          "area": 84.99,
+          "pyeong": 34,
+          "general": 368,
+          "special": 453,
+          "price": 347710,
+          "trade": null
+        },
+        {
+          "label": "84C",
+          "area": 84.96,
+          "pyeong": 34,
+          "general": 13,
+          "special": 12,
+          "price": 345020,
+          "trade": null
+        },
+        {
+          "label": "99A",
+          "area": 99.98,
+          "pyeong": 40,
+          "general": 71,
+          "special": 10,
+          "price": 400900,
+          "trade": null
+        },
+        {
+          "label": "114A",
+          "area": 114.92,
+          "pyeong": 46,
+          "general": 8,
+          "special": 0,
+          "price": 429870,
+          "trade": null
+        },
+        {
+          "label": "114B",
+          "area": 114.97,
+          "pyeong": 46,
+          "general": 26,
+          "special": 5,
+          "price": 453460,
+          "trade": null
+        },
+        {
+          "label": "114C",
+          "area": 114.98,
+          "pyeong": 46,
+          "general": 4,
+          "special": 0,
+          "price": 423110,
+          "trade": null
+        },
+        {
+          "label": "130A",
+          "area": 130.96,
+          "pyeong": 52,
+          "general": 10,
+          "special": 2,
+          "price": 480780,
+          "trade": null
+        },
+        {
+          "label": "130C",
+          "area": 130.89,
+          "pyeong": 52,
+          "general": 5,
+          "special": 0,
+          "price": 472820,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "신혼부부",
+          "count": 249
+        },
+        {
+          "name": "다자녀가구",
+          "count": 180
+        },
+        {
+          "name": "신생아",
+          "count": 166
+        },
+        {
+          "name": "기관추천",
+          "count": 165
+        },
+        {
+          "name": "생애최초",
+          "count": 116
+        },
+        {
+          "name": "노부모부양",
+          "count": 54
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000608&pblancNo=2026000608&atchmnflSeqNo=2057047&atchmnflSn=10",
+      "trade_status": "checked",
+      "dong": "반포동"
+    },
+    {
+      "id": "2026000652",
+      "name": "서대문포레스트힐 중앙하이츠",
+      "area": "서울",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2027-01-04",
+          "end": "2027-01-04"
+        },
+        {
+          "label": "1순위",
+          "start": "2027-01-05",
+          "end": "2027-01-06"
+        },
+        {
+          "label": "2순위",
+          "start": "2027-01-07",
+          "end": "2027-01-07"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000652&pblancNo=2026000652",
+      "detail": "checked",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
+      "district": "서대문구",
+      "units": 77,
+      "area_min": 36.85,
+      "area_max": 84.98,
+      "price_min": 53900,
+      "price_max": 156200,
+      "move_in": "2029-05",
+      "regulation": [
+        "투기과열지구",
+        "청약과열지역"
+      ],
+      "announce": "2027-01-13",
+      "contract_start": "2027-01-25",
+      "contract_end": "2027-01-27",
+      "notice_date": "2026-12-24",
+      "types": [
+        {
+          "label": "36G",
+          "area": 36.85,
+          "pyeong": 14,
+          "general": 2,
+          "special": 0,
+          "price": 53900,
+          "trade": null
+        },
+        {
+          "label": "59A",
+          "area": 59.96,
+          "pyeong": 22,
+          "general": 12,
+          "special": 16,
+          "price": 99600,
+          "trade": null
+        },
+        {
+          "label": "61B",
+          "area": 61.32,
+          "pyeong": 23,
+          "general": 3,
+          "special": 5,
+          "price": 94500,
+          "trade": null
+        },
+        {
+          "label": "73C",
+          "area": 73.09,
+          "pyeong": 27,
+          "general": 2,
+          "special": 1,
+          "price": 115600,
+          "trade": null
+        },
+        {
+          "label": "73D",
+          "area": 73.02,
+          "pyeong": 27,
+          "general": 2,
+          "special": 3,
+          "price": 112200,
+          "trade": null
+        },
+        {
+          "label": "73H",
+          "area": 73.15,
+          "pyeong": 27,
+          "general": 2,
+          "special": 1,
+          "price": 117100,
+          "trade": null
+        },
+        {
+          "label": "73P",
+          "area": 73.09,
+          "pyeong": 27,
+          "general": 2,
+          "special": 0,
+          "price": 135400,
+          "trade": null
+        },
+        {
+          "label": "79F",
+          "area": 79.08,
+          "pyeong": 29,
+          "general": 3,
+          "special": 4,
+          "price": 115100,
+          "trade": null
+        },
+        {
+          "label": "79P",
+          "area": 79.08,
+          "pyeong": 29,
+          "general": 1,
+          "special": 0,
+          "price": 138700,
+          "trade": null
+        },
+        {
+          "label": "84E",
+          "area": 84.98,
+          "pyeong": 31,
+          "general": 4,
+          "special": 12,
+          "price": 129700,
+          "trade": null
+        },
+        {
+          "label": "84P",
+          "area": 84.98,
+          "pyeong": 31,
+          "general": 2,
+          "special": 0,
+          "price": 156200,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "신혼부부",
+          "count": 12
+        },
+        {
+          "name": "다자녀가구",
+          "count": 8
+        },
+        {
+          "name": "신생아",
+          "count": 7
+        },
+        {
+          "name": "기관추천",
+          "count": 7
+        },
+        {
+          "name": "생애최초",
+          "count": 6
+        },
+        {
+          "name": "노부모부양",
+          "count": 2
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000652&pblancNo=2026000652&atchmnflSeqNo=2056991&atchmnflSn=7",
+      "trade_status": "checked",
+      "dong": "홍은동"
+    },
     {
       "id": "2026950104",
       "name": "선유 노블레르",
@@ -20,7 +383,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
       "detail": "checked",
-      "checked_at": "2026-12-28T03:51:05.153873+09:00",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
       "district": "영등포구",
       "units": 6,
       "area_min": 49.37,
@@ -50,6 +413,93 @@
       "dong": "양평동6가"
     },
     {
+      "id": "2026000651",
+      "name": "영등포자이 디그니티(조합원 취소분)",
+      "area": "서울",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "1순위",
+          "start": "2027-01-04",
+          "end": "2027-01-05"
+        },
+        {
+          "label": "2순위",
+          "start": "2027-01-06",
+          "end": "2027-01-06"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000651&pblancNo=2026000651",
+      "detail": "checked",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
+      "district": "영등포구",
+      "units": 4,
+      "area_min": 59.93,
+      "area_max": 84.91,
+      "price_min": 183400,
+      "price_max": 239400,
+      "move_in": "2027-01",
+      "regulation": [
+        "투기과열지구",
+        "청약과열지역"
+      ],
+      "announce": "2027-01-12",
+      "contract_start": "2027-01-25",
+      "contract_end": "2027-01-27",
+      "notice_date": "2026-12-23",
+      "types": [
+        {
+          "label": "59A",
+          "area": 59.99,
+          "pyeong": 24,
+          "general": 1,
+          "special": 0,
+          "price": 183400,
+          "trade": null
+        },
+        {
+          "label": "59C",
+          "area": 59.93,
+          "pyeong": 24,
+          "general": 1,
+          "special": 0,
+          "price": 183400,
+          "trade": null
+        },
+        {
+          "label": "84A",
+          "area": 84.91,
+          "pyeong": 34,
+          "general": 1,
+          "special": 0,
+          "price": 239400,
+          "trade": {
+            "amount": 220000,
+            "month": "2026-06",
+            "kind": "매매"
+          }
+        },
+        {
+          "label": "84B",
+          "area": 84.84,
+          "pyeong": 34,
+          "general": 1,
+          "special": 0,
+          "price": 234600,
+          "trade": {
+            "amount": 220000,
+            "month": "2026-06",
+            "kind": "매매"
+          }
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000651&pblancNo=2026000651&atchmnflSeqNo=2070058&atchmnflSn=2",
+      "trade_status": "checked",
+      "dong": "양평동1가"
+    },
+    {
       "id": "2026000613",
       "name": "장안 솔렌시아 아파트",
       "area": "서울",
@@ -74,7 +524,7 @@
       ],
       "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000613&pblancNo=2026000613",
       "detail": "checked",
-      "checked_at": "2026-12-28T03:51:05.153873+09:00",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
       "district": "동대문구",
       "units": 39,
       "area_min": 54.08,
@@ -193,6 +643,367 @@
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000613&pblancNo=2026000613&atchmnflSeqNo=2037012&atchmnflSn=9",
       "trade_status": "checked",
       "dong": "장안동"
+    },
+    {
+      "id": "2026910322",
+      "name": "청계 노르웨이숲(15차)",
+      "area": "서울",
+      "kind": "remain",
+      "supply": "무순위(사후접수)",
+      "steps": [
+        {
+          "label": "무순위 접수",
+          "start": "2027-01-04",
+          "end": "2027-01-05"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aib/selectSubscrptCalenderView.do",
+      "detail": "checked",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
+      "district": "중구",
+      "units": 10,
+      "area_min": 39.7,
+      "area_max": 39.7,
+      "price_min": null,
+      "price_max": null,
+      "move_in": "2028-07",
+      "regulation": [],
+      "announce": "2027-01-08",
+      "contract_start": "2027-01-14",
+      "contract_end": "2027-01-17",
+      "notice_date": "2026-12-28",
+      "types": [
+        {
+          "label": "39",
+          "area": 39.7,
+          "pyeong": null,
+          "general": null,
+          "special": null,
+          "price": null,
+          "trade": null
+        }
+      ],
+      "special_kinds": [],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910322&pblancNo=2026910322&atchmnflSeqNo=2048129&atchmnflSn=4",
+      "trade_status": "checked",
+      "dong": "황학동"
+    },
+    {
+      "id": "2026000636",
+      "name": "진위역 서희스타힐스 더 파크뷰(조합원 취소분)",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2027-01-07",
+          "end": "2027-01-07"
+        },
+        {
+          "label": "1순위",
+          "start": "2027-01-08",
+          "end": "2027-01-08"
+        },
+        {
+          "label": "2순위",
+          "start": "2027-01-11",
+          "end": "2027-01-11"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000636&pblancNo=2026000636",
+      "detail": "checked",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
+      "district": "평택시",
+      "units": 52,
+      "area_min": 59.75,
+      "area_max": 84.83,
+      "price_min": 49300,
+      "price_max": 66000,
+      "move_in": "2027-02",
+      "regulation": [],
+      "announce": "2027-01-18",
+      "contract_start": "2027-02-04",
+      "contract_end": "2027-02-06",
+      "notice_date": "2026-12-28",
+      "types": [
+        {
+          "label": "59A",
+          "area": 59.75,
+          "pyeong": 23,
+          "general": 4,
+          "special": 5,
+          "price": 49400,
+          "trade": {
+            "amount": 34435,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "59B",
+          "area": 59.77,
+          "pyeong": 23,
+          "general": 4,
+          "special": 6,
+          "price": 49300,
+          "trade": {
+            "amount": 34435,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "71A",
+          "area": 71.78,
+          "pyeong": 28,
+          "general": 1,
+          "special": 0,
+          "price": 53100,
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "71B",
+          "area": 71.7,
+          "pyeong": 28,
+          "general": 6,
+          "special": 8,
+          "price": 58500,
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "71C",
+          "area": 71.82,
+          "pyeong": 28,
+          "general": 2,
+          "special": 0,
+          "price": 58600,
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "71D",
+          "area": 71.5,
+          "pyeong": 28,
+          "general": 3,
+          "special": 0,
+          "price": 57800,
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "84A",
+          "area": 84.83,
+          "pyeong": 33,
+          "general": 3,
+          "special": 1,
+          "price": 64100,
+          "trade": {
+            "amount": 39300,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "84B",
+          "area": 84.72,
+          "pyeong": 33,
+          "general": 3,
+          "special": 5,
+          "price": 66000,
+          "trade": {
+            "amount": 39300,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        },
+        {
+          "label": "84C",
+          "area": 84.79,
+          "pyeong": 33,
+          "general": 1,
+          "special": 0,
+          "price": 62700,
+          "trade": {
+            "amount": 39300,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "신혼부부",
+          "count": 7
+        },
+        {
+          "name": "기관추천",
+          "count": 5
+        },
+        {
+          "name": "다자녀가구",
+          "count": 4
+        },
+        {
+          "name": "생애최초",
+          "count": 4
+        },
+        {
+          "name": "신생아",
+          "count": 4
+        },
+        {
+          "name": "노부모부양",
+          "count": 1
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000636&pblancNo=2026000636&atchmnflSeqNo=2062088&atchmnflSn=8",
+      "trade_status": "checked"
+    },
+    {
+      "id": "2026000647",
+      "name": "구리갈매역세권 S-1블록 우미 린 더 시그니처",
+      "area": "경기",
+      "kind": "apt",
+      "supply": "아파트 분양",
+      "steps": [
+        {
+          "label": "특별공급",
+          "start": "2027-01-11",
+          "end": "2027-01-11"
+        },
+        {
+          "label": "1순위",
+          "start": "2027-01-12",
+          "end": "2027-01-12"
+        },
+        {
+          "label": "2순위",
+          "start": "2027-01-13",
+          "end": "2027-01-13"
+        }
+      ],
+      "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000647&pblancNo=2026000647",
+      "detail": "checked",
+      "checked_at": "2027-01-01T03:31:00.593458+09:00",
+      "district": "구리시",
+      "units": 734,
+      "area_min": 84.99,
+      "area_max": 111.83,
+      "price_min": 79500,
+      "price_max": 91300,
+      "move_in": "2029-11",
+      "regulation": [
+        "투기과열지구",
+        "청약과열지역",
+        "분양가상한제"
+      ],
+      "announce": "2027-01-19",
+      "contract_start": "2027-02-01",
+      "contract_end": "2027-02-04",
+      "notice_date": "2026-12-30",
+      "types": [
+        {
+          "label": "84A",
+          "area": 84.99,
+          "pyeong": 33,
+          "general": 44,
+          "special": 123,
+          "price": 80400,
+          "trade": null
+        },
+        {
+          "label": "84B",
+          "area": 84.99,
+          "pyeong": 33,
+          "general": 37,
+          "special": 108,
+          "price": 80400,
+          "trade": null
+        },
+        {
+          "label": "84C",
+          "area": 84.99,
+          "pyeong": 33,
+          "general": 13,
+          "special": 42,
+          "price": 79500,
+          "trade": null
+        },
+        {
+          "label": "101A",
+          "area": 101.99,
+          "pyeong": 39,
+          "general": 172,
+          "special": 26,
+          "price": 90500,
+          "trade": null
+        },
+        {
+          "label": "101B",
+          "area": 101.99,
+          "pyeong": 39,
+          "general": 132,
+          "special": 20,
+          "price": 89500,
+          "trade": null
+        },
+        {
+          "label": "111B",
+          "area": 111.83,
+          "pyeong": 43,
+          "general": 14,
+          "special": 3,
+          "price": 91300,
+          "trade": null
+        }
+      ],
+      "special_kinds": [
+        {
+          "name": "다자녀가구",
+          "count": 73
+        },
+        {
+          "name": "생애최초",
+          "count": 62
+        },
+        {
+          "name": "신혼부부",
+          "count": 55
+        },
+        {
+          "name": "기타",
+          "count": 38
+        },
+        {
+          "name": "신생아",
+          "count": 36
+        },
+        {
+          "name": "기관추천",
+          "count": 36
+        },
+        {
+          "name": "노부모부양",
+          "count": 22
+        }
+      ],
+      "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000647&pblancNo=2026000647&atchmnflSeqNo=2080093&atchmnflSn=2",
+      "trade_status": "checked"
     }
   ]
 }
