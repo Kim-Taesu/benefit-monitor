@@ -5672,5 +5672,330 @@
         }
       }
     }
+  ],
+  "model_runs": [
+    {
+      "day": "2026-11-30",
+      "model": "claude-haiku-5-5",
+      "requests": 65,
+      "failed": 0,
+      "cost": 152264,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-01",
+      "model": "claude-haiku-5-5",
+      "requests": 58,
+      "failed": 0,
+      "cost": 144534,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 5
+    },
+    {
+      "day": "2026-12-02",
+      "model": "claude-haiku-5-5",
+      "requests": 59,
+      "failed": 0,
+      "cost": 155565,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-03",
+      "model": "claude-haiku-5-5",
+      "requests": 56,
+      "failed": 0,
+      "cost": 143349,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 1
+    },
+    {
+      "day": "2026-12-04",
+      "model": "claude-haiku-5-5",
+      "requests": 53,
+      "failed": 0,
+      "cost": 129817,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 0
+    },
+    {
+      "day": "2026-12-05",
+      "model": "claude-haiku-5-5",
+      "requests": 54,
+      "failed": 0,
+      "cost": 136873,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-06",
+      "model": "claude-haiku-5-5",
+      "requests": 1,
+      "failed": 1,
+      "cost": 0,
+      "searches": 0,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-07",
+      "model": "claude-haiku-5-5",
+      "requests": 49,
+      "failed": 0,
+      "cost": 131011,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-08",
+      "model": "claude-haiku-5-5",
+      "requests": 50,
+      "failed": 0,
+      "cost": 130584,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 1
+    },
+    {
+      "day": "2026-12-09",
+      "model": "claude-haiku-5-5",
+      "requests": 47,
+      "failed": 0,
+      "cost": 59383,
+      "searches": 0,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-10",
+      "model": "claude-haiku-5-5",
+      "requests": 60,
+      "failed": 0,
+      "cost": 133981,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 0
+    },
+    {
+      "day": "2026-12-11",
+      "model": "claude-haiku-5-5",
+      "requests": 47,
+      "failed": 0,
+      "cost": 125540,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-12",
+      "model": "claude-haiku-5-5",
+      "requests": 60,
+      "failed": 0,
+      "cost": 143296,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-13",
+      "model": "claude-haiku-5-5",
+      "requests": 62,
+      "failed": 0,
+      "cost": 134548,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 1
+    },
+    {
+      "day": "2026-12-16",
+      "model": "claude-haiku-5-5",
+      "requests": 62,
+      "failed": 0,
+      "cost": 148546,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-17",
+      "model": "claude-haiku-5-5",
+      "requests": 62,
+      "failed": 0,
+      "cost": 146109,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-18",
+      "model": "claude-haiku-5-5",
+      "requests": 70,
+      "failed": 0,
+      "cost": 151485,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-19",
+      "model": "claude-haiku-5-5",
+      "requests": 66,
+      "failed": 0,
+      "cost": 142003,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-20",
+      "model": "claude-haiku-5-5",
+      "requests": 55,
+      "failed": 0,
+      "cost": 77365,
+      "searches": 0,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-21",
+      "model": "claude-haiku-5-5",
+      "requests": 31,
+      "failed": 0,
+      "cost": 37205,
+      "searches": 0,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-22",
+      "model": "claude-haiku-5-5",
+      "requests": 57,
+      "failed": 0,
+      "cost": 140019,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-23",
+      "model": "claude-haiku-5-5",
+      "requests": 68,
+      "failed": 0,
+      "cost": 156417,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 2
+    },
+    {
+      "day": "2026-12-24",
+      "model": "claude-haiku-5-5",
+      "requests": 69,
+      "failed": 0,
+      "cost": 175041,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-25",
+      "model": "claude-haiku-5-5",
+      "requests": 72,
+      "failed": 0,
+      "cost": 159587,
+      "searches": 6,
+      "shown": 0,
+      "known": 0,
+      "date_flags": 2
+    },
+    {
+      "day": "2026-12-26",
+      "model": "claude-haiku-5-5",
+      "requests": 34,
+      "failed": 0,
+      "cost": 113558,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-27",
+      "model": "claude-haiku-5-5",
+      "requests": 34,
+      "failed": 0,
+      "cost": 111760,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-28",
+      "model": "claude-haiku-5-5",
+      "requests": 40,
+      "failed": 0,
+      "cost": 119396,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-29",
+      "model": "claude-haiku-5-5",
+      "requests": 43,
+      "failed": 0,
+      "cost": 132729,
+      "searches": 6,
+      "shown": 0,
+      "known": 0
+    },
+    {
+      "day": "2026-12-30",
+      "model": "claude-haiku-5-5",
+      "requests": 43,
+      "failed": 0,
+      "cost": 122671,
+      "searches": 6,
+      "shown": 3,
+      "known": 4,
+      "date_flags": 0
+    },
+    {
+      "day": "2026-12-31",
+      "model": "claude-haiku-5-5",
+      "requests": 48,
+      "failed": 0,
+      "cost": 126109,
+      "searches": 6,
+      "shown": 4,
+      "known": 4,
+      "date_flags": 0
+    },
+    {
+      "day": "2027-01-01",
+      "model": "gpt-6-luna",
+      "requests": 68,
+      "failed": 0,
+      "cost": 100766,
+      "searches": 4,
+      "shown": 4,
+      "known": 4,
+      "date_flags": 2,
+      "deployed": true,
+      "snapshot": "fc571d90988cf1081f9de3502e5c74f69cbcf331"
+    }
   ]
 }
