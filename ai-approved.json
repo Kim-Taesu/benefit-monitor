@@ -192,7 +192,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": "2026-10-13",
       "basis": {
         "period_quotes": [],
@@ -389,7 +389,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -535,7 +535,7 @@
         }
       ],
       "document_count": 2,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -582,7 +582,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -776,7 +776,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1046,7 +1046,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1092,7 +1092,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1153,7 +1153,11 @@
       "original_body_hash": "1dc3d8edbc269a2f6dca82374a12be0ce9934a244b076b6c321369de4e1b3efd"
     },
     "title_key": "“제철먹거리부터생필품까지반값할인”이마트창립33주년기념,삼삼초월고객감사제|마트",
-    "decided_at": "2026-12-18T03:51:32.815401+09:00"
+    "decided_at": "2026-12-18T03:51:32.815401+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "rule_retail_unit",
+    "withdrawn_at": "2026-12-31T13:30:27.923386+09:00",
+    "recheck_priority": false
   },
   "6813d11150075fc37b23b515": {
     "schema_version": 1,
@@ -1306,7 +1310,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": "2026-12-16",
       "basis": {
         "period_quotes": [
@@ -1371,7 +1375,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": "2026-12-21",
       "basis": {
         "period_quotes": [
@@ -1419,7 +1423,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1515,7 +1519,7 @@
         }
       ],
       "document_count": 1,
-      "checked_at": "2026-12-31T03:42:18.553464+09:00",
+      "checked_at": "2026-12-31T13:30:27.923386+09:00",
       "published_at": null,
       "basis": {
         "period_quotes": [
@@ -1719,6 +1723,10 @@
       "original_body_hash": "bfb061a329d098081f9e4039f62f9f467b37102bae976213cccbc5e9ea1c182b"
     },
     "title_key": "한우등심,대게,장어,생굴부터겨울철인기간식까지...이마트,한층진화한첫고래잇페스타포문|마트",
-    "decided_at": "2026-12-31T03:48:54.003173+09:00"
+    "decided_at": "2026-12-31T03:48:54.003173+09:00",
+    "status": "withdrawn",
+    "withdrawn_reason": "rule_retail_period",
+    "withdrawn_at": "2026-12-31T13:30:27.923386+09:00",
+    "recheck_priority": false
   }
 }
