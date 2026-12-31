@@ -1,7 +1,7 @@
 name: Quality report
 # Re-reads the published briefing.json (briefing-data) and fails when what visitors get is stale, empty,
 # fell back, or no longer passes today's checks (benefit_monitor/quality_report.py, 2026-11-24).
-# Public data only: no secrets, no model call, no network besides git. A red run is the alert.
+# Public data only: no secrets, no model call, only git and bounded KTO cancellation checks. A red run is the alert.
 on:
   # After each collection run, and after each AI daily run (2026-11-26: the 07:23 KST schedule did not fire on
   # 11-25 or 11-26, so the final state after the AI run went unchecked). The AI run's approved snapshot is
@@ -55,4 +55,4 @@ jobs:
           # After a collection run the AI run has not filled picks and topic cards yet (2026-11-25); after the
           # AI daily run, on the schedule and by hand, the page is final.
           STAGE: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.path == '.github/workflows/briefing-pages.yml' && github.event.workflow_run.display_title == '수집' && 'collection' || 'final' }}
-        run: python -m benefit_monitor.quality_report --git-ref FETCH_HEAD --stage "$STAGE"
+        run: python -m benefit_monitor.quality_report --git-ref FETCH_HEAD --stage "$STAGE" --check-missing-festivals

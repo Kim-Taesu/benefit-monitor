@@ -10,7 +10,7 @@ section is stale, empty, fell back, or no longer passes today's checks.
     python3 -m benefit_monitor.quality_report --git-ref FETCH_HEAD   # briefing-data history
 
 Exit 0 = no errors (warnings are listed), 1 = at least one error or the briefing could not be read.
-It reads only public data and calls no model and no network.
+Offline by default. --check-missing-festivals permits bounded official detail checks. No model calls.
 """
 import argparse
 import json
@@ -83,19 +83,33 @@ def _sections(data, now):
     return found
 
 
-def _missing_festivals(data, previous):
+def _missing_festivals(data, previous, *, same_day=(), cancellation_facts=None):
+    from . import festival_status
     current = (data.get('festivals') or {}).get('items')
     if not isinstance(current, list):
         return []
     ids = {row['id'] for row in current}
     day = _kst_day(data['generated_at'])
     prior = ((previous or {}).get('festivals') or {}).get('items') or []
-    missing = [row['name'] for row in prior
-               if row['id'] not in ids and date.fromisoformat(row['end']) >= day]
-    if not missing:
+    # 최근 공개본부터 비교해 같은 ID의 수정 전 일정이 다시 경고에 잡히지 않게 한다.
+    missing = []
+    for row in (*same_day, *prior):
+        if row['id'] in ids:
+            continue
+        ids.add(row['id'])
+        if date.fromisoformat(row['end']) >= day:
+            missing.append(row)
+    confirmed = set()
+    if cancellation_facts is not None:
+        confirmed = festival_status.confirm(missing)
+        for row in missing:
+            if row['id'] in confirmed:
+                cancellation_facts.append(f"한국관광공사 상세에서 취소 확인 · [{row['name']}]({row['url']})")
+    unknown = [r['name'] for r in missing if r['id'] not in confirmed]
+    if not unknown:
         return []
-    return [Finding('warn', '축제', f'종료일이 지나기 전 목록에서 사라진 축제 {len(missing)}건 · 공식 목록 재확인 필요 · '
-                    + ', '.join(missing[:5]))]
+    return [Finding('warn', '축제', f'종료일이 지나기 전 목록에서 사라진 축제 {len(unknown)}건 · 원인 미확인 · 공식 목록 재확인 필요 · '
+                    + ', '.join(unknown[:5]))]
 
 
 def _duplicate_events(items):
@@ -418,7 +432,7 @@ def source_facts(data, now):
     return facts
 
 
-def report(data, now=None, previous=None, usage=None, sizes=None, stage='final'):
+def report(data, now=None, previous=None, usage=None, sizes=None, stage='final', *, same_day=(), check_missing_festivals=False):
     """(findings, facts) for a public briefing; findings are Finding(level, section, message).
     stage='collection' leaves out what only the AI run fills in (picks, topic cards)."""
     now = now or datetime.now(timezone.utc)
@@ -431,11 +445,13 @@ def report(data, now=None, previous=None, usage=None, sizes=None, stage='final')
             found += part(data, now)
         except Exception as error:
             found.append(Finding('error', '리포트', f'{part.__name__} 검사 실패: {type(error).__name__}'))
+    festival_facts = []
     try:
-        found += _missing_festivals(data, previous)
+        found += _missing_festivals(data, previous, same_day=same_day,
+                                    cancellation_facts=festival_facts if check_missing_festivals else None)
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         found.append(Finding('warn', '리포트', f'축제 목록 비교 실패: {type(error).__name__}'))
-    facts = list(base.facts) + subscription_facts(data, now)
+    facts = list(base.facts) + festival_facts + subscription_facts(data, now)
     try:
         facts += source_facts(data, now)
     except (TypeError, AttributeError, ValueError) as error:
@@ -495,19 +511,23 @@ def sizes_from_git(ref, names=('ai-runtime.age', 'ai-corpus.age')):
 
 
 def from_git(ref):
-    """The briefing at ref and the newest earlier one from another KST day (None when history is too short)."""
+    """Keep the previous KST day as baseline and also compare intraday festival listings."""
     data = _git_json(ref)
     day = _kst_day(data['generated_at'])
     commits = subprocess.run(['git', 'log', '--format=%H', '-n', '60', ref, '--', 'briefing.json'],
                              check=True, capture_output=True, text=True).stdout.split()
+    same_day = []
     for commit in commits[1:]:
         try:
             older = _git_json(commit)
-            if _kst_day(older['generated_at']) < day:
-                return data, older
+            older_day = _kst_day(older['generated_at'])
+            if older_day < day:
+                return data, older, same_day
+            if older_day == day:
+                same_day.extend((older.get('festivals') or {}).get('items') or [])
         except (subprocess.CalledProcessError, KeyError, ValueError):
             continue
-    return data, None
+    return data, None, same_day
 
 
 def main(argv=None):
@@ -519,11 +539,14 @@ def main(argv=None):
     ap.add_argument('--now', help='기준 시각 ISO (기본: 지금)')
     ap.add_argument('--stage', choices=('final', 'collection'), default='final',
                     help='collection: 수집 직후(AI 실행 전) — AI 추천·주제 카드 검사를 뺀다')
+    ap.add_argument('--check-missing-festivals', action='store_true',
+                    help='종료 전 사라진 축제의 한국관광공사 상세에서 취소 확인 (robots 포함 최대 5회)')
     args = ap.parse_args(argv)
+    same_day = []
     try:
         usage, sizes = None, None
         if args.git_ref:
-            data, previous = from_git(args.git_ref)
+            data, previous, same_day = from_git(args.git_ref)
             usage = usage_from_git(args.git_ref)
             sizes = sizes_from_git(args.git_ref)
         else:
@@ -540,7 +563,8 @@ def main(argv=None):
         print(f'briefing 을 읽지 못했습니다: {type(error).__name__}')
         return 1
     now = datetime.fromisoformat(args.now) if args.now else None
-    findings, facts = report(data, now, previous, usage, sizes, args.stage)
+    findings, facts = report(data, now, previous, usage, sizes, args.stage, same_day=same_day,
+                             check_missing_festivals=args.check_missing_festivals)
     text = markdown(findings, facts)
     print(text)
     summary = os.environ.get('GITHUB_STEP_SUMMARY')

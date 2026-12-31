@@ -117,6 +117,7 @@ class StageAndStateTests(unittest.TestCase):
 
     def test_quality_workflows_do_not_cancel_each_other(self):
         workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/quality-report.yml').read_text()
+        self.assertIn('--check-missing-festivals', workflow)
         self.assertNotIn('group: quality-report', workflow)
         self.assertIn("steps.data.outputs.fresh == 'true'", workflow)
 
