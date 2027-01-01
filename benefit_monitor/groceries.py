@@ -9,11 +9,16 @@ review queue, AI research or topic cards.
 - 축산물품질평가원 지역별 평균 소비자가격: one page per (species, cut); 16 regions and the
   national average. Its survey method changed on 2026-07-01, so there is no 평년 for meat.
 """
+from contextlib import contextmanager
+from time import monotonic
 from datetime import date, datetime, timedelta
 import html as htmlmod
 import re
 import sys
+import json
 from urllib.parse import urlencode
+
+from . import cost_policy, operations
 
 from .collectors.rss import AGENT, fetch
 from .robots import allowed
@@ -75,15 +80,21 @@ def _kamis_columns(head):
     return [key for _, key in wanted]
 
 
-def parse_kamis(page):
+def parse_kamis(page, *, event=None):
     """(survey_date, items) from the KAMIS 부류별 일간 page; (None, []) when no survey that day."""
     match = re.search(r'class="txt_date">\s*(\d{4})\.(\d{2})\.(\d{2})\s*기준', page)
     table = re.search(r'<table[^>]*summary="소매가격전체부류별/일간 가격정보"[^>]*>(.*?)</table>', page, flags=re.S)
+    if event is None:
+        event = {}
+    if match:
+        event["survey"] = "-".join(match.groups())
     if not match or not table:
+        event["result"] = "missing_table" if not table else "missing_date"
         return None, []
     rows = _rows(table.group(1))
     keys = _kamis_columns(rows[0]) if rows else None
     if keys is None:
+        event["result"] = "invalid_columns"
         return None, []
     items, seen = [], set()
     for cells in rows[1:]:
@@ -101,26 +112,40 @@ def parse_kamis(page):
             continue
         seen.add(item["id"])
         items.append({k: (item | prices)[k] for k in PRODUCE_FIELDS})
+    _row_counts(event, rows, items)
     return date(*map(int, match.groups())).isoformat(), items
 
 
-def parse_meat(page, cut, day=None):
+def _row_counts(event, rows, items):
+    event.update(accepted=len(items), rejected=len(rows) - 1 - len(items))
+    if not items:
+        event["result"] = "empty_table" if len(rows) == 1 else "no_usable_rows"
+
+
+def parse_meat(page, cut, day=None, *, event=None):
     """Main rows of the 축평원 regional table; marbling sub rows (근내지방도 7/8/9) are skipped.
 
     With day, the page must echo that day in its date field, so a default or fallback page is
     never labelled with a survey day it does not show.
     """
+    if event is None:
+        event = {}
     if day is not None:
         echoed = re.search(r'id="searchStartDate"\s+value="(\d{4}-\d{2}-\d{2})"', page)
+        if echoed:
+            event["survey"] = echoed.group(1)
         if not echoed or echoed.group(1) != day:
+            event["result"] = "date_mismatch" if echoed else "missing_date"
             return []
     unit = re.search(r"단위\s*:\s*(원/[^)\s<]+)\)", page)
     table = re.search(r'<table[^>]*summary="지역별 소비자가격 평균 테이블"[^>]*>(.*?)</table>', page, flags=re.S)
     if not unit or not table:
+        event["result"] = "missing_table" if not table else "missing_unit"
         return []
     unit = unit.group(1).replace("Kg", "kg").replace("KG", "kg")
     rows = _rows(table.group(1))
     if unit not in UNITS or not rows or tuple(rows[0][1:-1]) != REGIONS or rows[0][-1] != "전국 평균":
+        event["result"] = "invalid_columns"
         return []
     items, seen = [], set()
     for cells in rows[1:]:
@@ -143,6 +168,7 @@ def parse_meat(page, cut, day=None):
         items.append(dict(id=f"{cut['species']}-{cut['part']}-{label}", cut=cut["name"], label=label, unit=unit,
                           national=values[-1], seoul=values[0], min=low[0], min_region=low[1],
                           max=high[0], max_region=high[1]))
+    _row_counts(event, rows, items)
     return items
 
 
@@ -162,15 +188,36 @@ def _cuts(source):
     return cuts
 
 
-def _collect_produce(now, lookback, domains):
-    _robots(KAMIS, KAMIS_DAILY, domains)
+@contextmanager
+def _attempt(events, section, stage, **fields):
+    # Only fixed labels, numeric counters and parsed dates leave the collector.
+    start = monotonic()
+    event = dict(section=section, stage=stage, result="ok", **fields)
+    try:
+        yield event
+    except Exception as error:
+        event["result"] = operations.error_info(error)["category"]
+        raise
+    finally:
+        event.update(elapsed_ms=int((monotonic() - start) * 1000),
+                     remaining=cost_policy.budget.limit - cost_policy.budget.used)
+        if events is not None:
+            events.append(event)
+        print("grocery " + json.dumps(event), file=sys.stderr)
+
+
+def _collect_produce(now, lookback, domains, events=None):
+    with _attempt(events, "produce", "robots"):
+        _robots(KAMIS, KAMIS_DAILY, domains)
     # The daily run starts after midnight, so the newest possible survey is yesterday's.
     # Weekends and holidays have no table; step back one day at a time.
     for back in range(1, lookback + 1):
         day = (now.date() - timedelta(days=back)).isoformat()
-        page = fetch(KAMIS_DAILY + "?" + urlencode(dict(action="daily", regday=day, convert_kg_yn="N")), domains)
-        survey, items = parse_kamis(page.decode("utf-8", "replace"))
-        print(f"KAMIS requested={day} survey={survey} items={len(items)}", file=sys.stderr)
+        with _attempt(events, "produce", "listing", requested=day) as event:
+            page = fetch(KAMIS_DAILY + "?" + urlencode(dict(action="daily", regday=day, convert_kg_yn="N")), domains)
+            survey, items = parse_kamis(page.decode("utf-8", "replace"), event=event)
+            if survey and survey != day:
+                event["result"] = "date_mismatch"
         if items and survey == day:
             return dict(survey_date=survey, items=items)
     return None
@@ -179,21 +226,27 @@ def _collect_produce(now, lookback, domains):
 MEAT_LOOKBACK_DAYS = 3
 
 
-def _meat_page(cut, day, domains):
+def _meat_page(cut, day, domains, events, index):
+    with _attempt(events, "meat", "listing", requested=day, cut_index=index) as event:
+        return _read_meat(cut, day, domains, event)
+
+
+def _read_meat(cut, day, domains, event):
     page = fetch(EKAPE_REGION + "?" + urlencode(dict(searchStartDate=day, searchEndDate=day,
                                                       searchCondition1=cut["species"],
                                                       searchCondition2=cut["part"])), domains)
-    return parse_meat(page.decode("utf-8", "replace"), cut, day)
+    return parse_meat(page.decode("utf-8", "replace"), cut, day, event=event)
 
 
-def _collect_meat(now, cuts, domains):
-    _robots(EKAPE, EKAPE_REGION, domains)
+def _collect_meat(now, cuts, domains, events=None):
+    with _attempt(events, "meat", "robots"):
+        _robots(EKAPE, EKAPE_REGION, domains)
     items, missing, day = [], [], None
     # Find the newest surveyed day with the first cut (holidays can be empty), then use it for all.
     for back in range(1, MEAT_LOOKBACK_DAYS + 1):
         candidate = (now.date() - timedelta(days=back)).isoformat()
         try:
-            rows = _meat_page(cuts[0], candidate, domains)
+            rows = _meat_page(cuts[0], candidate, domains, events, 0)
         except RuntimeError:
             raise
         except Exception:
@@ -206,7 +259,7 @@ def _collect_meat(now, cuts, domains):
         return None
     for index, cut in enumerate(cuts[1:], start=1):
         try:
-            rows = _meat_page(cut, day, domains)
+            rows = _meat_page(cut, day, domains, events, index)
         except RuntimeError:  # budget exhausted: name every remaining cut as missing
             missing.extend(c["name"] for c in cuts[index:])
             break
@@ -219,7 +272,28 @@ def _collect_meat(now, cuts, domains):
     return dict(survey_date=day, items=items, missing=missing)
 
 
-def collect(source, now):
+def collection_issue(source, bundle, events):
+    """One health failure per run. Keep both sections' individual causes in the request log."""
+    missing = [key for key in ("produce", "meat")
+               if (key == "produce" or source.get("cuts")) and not (bundle or {}).get(key)]
+    if not missing:
+        return None
+    failed = [e for e in events if e["section"] in missing and e["result"] != "ok"]
+    # Preserve a network/budget failure even if a subsequent survey day had an empty table.
+    transport = [e for e in failed if e["result"].startswith("http_") or e["result"] in
+                 ("timeout", "dns", "tls", "connection", "request_budget", "robots_denied")]
+    last = (transport or failed or [{}])[-1]
+    issue = dict(source=source["id"], reason="MissingGroceryPrices", section=",".join(missing),
+                 category=last["result"] if transport else "parse_or_empty",
+                 stage=last.get("stage", "unknown"), result=last.get("result", "unknown"))
+    issue["causes"] = {key: list(dict.fromkeys(e["result"] for e in failed if e["section"] == key))
+                       for key in missing}
+    if issue["category"] == "timeout":
+        issue["timeout_stage"] = issue["stage"]
+    return issue
+
+
+def collect(source, now, *, diagnostics=None):
     domains = source["domains"]
     cuts = _cuts(source)
     lookback = source.get("lookback_days", 5)
@@ -227,13 +301,13 @@ def collect(source, now):
         raise ValueError("lookback_days must be 1..7")
     produce, produce_error = None, None
     try:
-        produce = _collect_produce(now, lookback, domains)
+        produce = _collect_produce(now, lookback, domains, diagnostics)
     except Exception as e:  # KAMIS down or budget exhausted: meat can still be shown
         produce_error = e
     meat = None
     if cuts:
         try:
-            meat = _collect_meat(now, cuts, domains)
+            meat = _collect_meat(now, cuts, domains, diagnostics)
         except Exception as e:
             if produce is None:
                 raise ValueError("No grocery prices in official listings; manual review required") from (produce_error or e)

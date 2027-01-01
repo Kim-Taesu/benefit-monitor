@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from .rss import AGENT, fetch
 from ..robots import allowed
+from ..operations import timeout_stage
 from ..validation import official
 from .. import cost_policy, eshare_api
 
@@ -180,7 +181,10 @@ def collect(source, now):
     kind = source["collector"]
     if kind in ("mmca_exhibitions", "museum_exhibitions"):
         from . import exhibitions
-        return exhibitions.collect(source, now, _robots(source["routes"][0], source["domains"]))
+        with timeout_stage("robots"):
+            robot = _robots(source["routes"][0], source["domains"])
+        with timeout_stage("listing"):
+            return exhibitions.collect(source, now, robot)
     if kind == "sh_notice":
         return collect_sh(source)
     if kind == "eshare":

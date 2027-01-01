@@ -196,11 +196,18 @@ jobs:
               stream.write(f"Public briefing status: **{data['status']}**\n")
               stream.write(f"Generated: {data['generated_at']}\n")
               stream.write(f"Verified public items: {len(data['items'])}\n")
+              prices = data.get("groceries") or {}
+              for key in ("produce", "meat"):
+                  section = prices.get(key) or {}
+                  stream.write(f"장보기 {key} · 조사일 {section.get('survey_date', '-')} · {len(section.get('items', []))}개\n")
               log = Path("cache/collection_log.json")
               failures = json.loads(log.read_text()) if log.exists() else []
               for failure in failures:
                   # Only identifiers/types; never publish raw errors or URLs.
-                  stream.write(f"Collection issue: {failure['source']} / {failure.get('district', '-')} / {failure.get('category', failure['reason'])}\n")
+                  stage = failure.get("stage") or failure.get("timeout_stage", "-")
+                  stream.write(f"Collection issue: {failure['source']} / {failure.get('district', '-')} / {failure.get('category', failure['reason'])} / {stage}\n")
+                  for key, causes in failure.get("causes", {}).items():
+                      stream.write(f"- {key} · {', '.join(causes)}\n")
           PY
       - name: Mirror public JSON for the existing ChatGPT reader
         if: github.event_name != 'push' && inputs.deploy_approved_snapshot != true && inputs.apply_takedowns != true

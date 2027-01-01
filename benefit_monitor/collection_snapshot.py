@@ -27,7 +27,9 @@ LISTS = ('incoming', 'district_coverage', 'successful_sources', 'failures', 'han
 def capture(root, now, incoming, district_coverage, successful_sources, failures, handoffs):
     root = Path(root)
     festivals = load(root/FESTIVALS, None) if 'kfes' in successful_sources else None
-    groceries = load(root/GROCERIES, None) if 'groceries' in successful_sources else None
+    # A single missing price section fails health, but the fresh sibling must survive AI replay.
+    partial = any(f.get('source') == 'groceries' and f.get('partial_bundle') for f in failures)
+    groceries = load(root/GROCERIES, None) if 'groceries' in successful_sources or partial else None
     save(root/SNAPSHOT, dict(schema_version=1, collected_at=now.isoformat(), incoming=incoming,
                              district_coverage=district_coverage, successful_sources=successful_sources,
                              failures=failures, handoffs=handoffs, festivals=festivals, groceries=groceries))

@@ -11,8 +11,10 @@ import os
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .source_registry import ROOT, load
+from .operations import TIMEOUT_STAGES
 
 OK = ("checked", "cached")
 
@@ -33,21 +35,43 @@ def evaluate(definitions, briefing, now, started_at=None, max_age_hours=30):
     elif now - observed > timedelta(hours=max_age_hours):
         errors.append(f"collection: published report {stamp} is older than {max_age_hours}h")
     active = [d for d in definitions if d["status"] == "active"]
+    robots_groups = {}
     for d in active:
         expect = d["monitoring"]["expect"]
         row = reported.get(d["id"])
         status = row["status"] if row else "not_reported"
         record = health.get(d["id"], {})
         detail = record.get("error_category", "")
+        if detail == "timeout" and record.get("timeout_stage") in TIMEOUT_STAGES:
+            stage = record["timeout_stage"]
+            detail += "/" + stage
+            if status == "failed" and stage in ("robots", "robots_cached"):
+                route = d.get("collect", {}).get("html_url")
+                if route:
+                    robots_groups.setdefault(urlsplit(route).netloc, []).append((d["id"], stage))
+        if d["id"] == "groceries" and expect == "working":
+            bundle = briefing.get("groceries") or {}
+            missing = [key for key in ("produce", "meat") if not (bundle.get(key) or {}).get("items")]
+            if missing:
+                detail = " ".join(filter(None, [detail, "missing=" + ",".join(missing)]))
+                if status in OK:
+                    status = "incomplete"
+            missing_cuts = (bundle.get("meat") or {}).get("missing")
+            if missing_cuts:
+                warnings.append(f"groceries: meat missing cuts={len(missing_cuts)}")
         failures = record.get("consecutive_failures")
         rows.append(dict(source=d["id"], expect=expect, status=status, category=detail, consecutive_failures=failures))
         ok = status in OK
         if expect == "working" and not ok:
-            errors.append(f"{d['id']}: expected working, got {status}" + (f" ({detail}, {failures} in a row)" if detail else ""))
+            streak = f", {failures} in a row" if failures else ""
+            errors.append(f"{d['id']}: expected working, got {status}" + (f" ({detail}{streak})" if detail else ""))
         elif expect == "known_failing" and ok:
             warnings.append(f"{d['id']}: known failure recovered; set monitoring.expect to working")
         elif expect == "manual" and status != "not_connected":
             warnings.append(f"{d['id']}: manual source reported {status}; review monitoring.expect")
+    for group in robots_groups.values():
+        if any(stage == "robots_cached" for _, stage in group) and sum(stage == "robots" for _, stage in group) == 1:
+            warnings.append(f"공유 robots 시간 초과 1건 · 영향 {len(group)}곳 · " + ", ".join(k for k, _ in group))
     unknown = sorted(set(reported) - {d["id"] for d in active})
     if unknown:
         warnings.append(f"sources without an active definition: {', '.join(unknown)}")

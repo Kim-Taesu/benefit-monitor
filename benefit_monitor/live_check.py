@@ -90,7 +90,7 @@ def check(data, before=None, now=None, max_age_hours=36):
     ai_state = (data.get('ai_status') or {}).get('state')
     if ai_state and ai_state != 'ok':
         warnings.append(f'ai_status.state={ai_state}')
-    stages = {'robots': 'robots 요청', 'robots_cached': '공유 robots 실패 재사용', 'listing': '목록 요청'}
+    stages = {'robots': 'robots 요청', 'robots_cached': '공유 robots 실패 재사용', 'listing': '목록 요청', 'detail': '상세 요청'}
     failed = {r['source'] for r in (data.get('coverage') or {}).get('sources', [])
               if r.get('status') == 'failed' and r.get('source')}
     timeouts = []

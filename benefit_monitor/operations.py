@@ -1,4 +1,5 @@
 """Public-safe observations, separate from human-approved benefit facts."""
+from contextlib import contextmanager
 from hashlib import sha256
 from datetime import datetime, timedelta
 from dataclasses import replace
@@ -50,7 +51,19 @@ def observe(state, incoming, approved, now):
 
 
 ABSENT_DAYS=3
-TIMEOUT_STAGES = ('robots', 'robots_cached', 'listing')
+TIMEOUT_STAGES = ('robots', 'robots_cached', 'listing', 'detail')
+
+
+@contextmanager
+def timeout_stage(stage):
+    from urllib.error import URLError
+    try:
+        yield
+    except (TimeoutError, URLError) as error:
+        cause = getattr(error, 'reason', error)
+        if isinstance(cause, TimeoutError):
+            cause.timeout_stage = stage
+        raise
 
 
 def absent_without_deadline(row, now):

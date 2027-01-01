@@ -29,6 +29,7 @@ from zoneinfo import ZoneInfo
 from .collectors.rss import AGENT, LIMIT
 from .research_probe import NoRedirect, RedirectBlocked
 from .validation import official
+from .operations import timeout_stage
 
 ENV = "ESHARE_API_KEY"
 HOST = "www.eshare.go.kr"
@@ -146,7 +147,8 @@ def education_candidates(api_key, now, domains, budget):
                  updEndYmd=today.strftime("%Y%m%d"))
     listed = []
     for page in range(1, MAX_LIST_PAGES + 1):
-        rows = _collect_call(EDU_LIST, dict(pageNo=page, **query), api_key, budget)
+        with timeout_stage("listing"):
+            rows = _collect_call(EDU_LIST, dict(pageNo=page, **query), api_key, budget)
         listed += rows
         if len(rows) < ROWS:
             break
@@ -154,7 +156,8 @@ def education_candidates(api_key, now, domains, budget):
                                  if isinstance(r.get("rsrcNo"), str) and official(str(r.get("instUrlAddr") or ""), domains)))
     details = []
     for start in range(0, len(numbers), DETAIL_BATCH):
-        details += _collect_call(DETAIL, dict(rsrcNoList=numbers[start:start + DETAIL_BATCH]), api_key, budget)
+        with timeout_stage("detail"):
+            details += _collect_call(DETAIL, dict(rsrcNoList=numbers[start:start + DETAIL_BATCH]), api_key, budget)
     counts = dict(listed=len(listed), outside_allowlist=len(listed) - len(numbers), unusable=0, no_text=0, capped=0)
     picked, per_institution = [], {}
     for row in sorted(details, key=lambda r: (str(r.get("updYmd") or ""), str(r.get("rsrcNo") or "")), reverse=True):

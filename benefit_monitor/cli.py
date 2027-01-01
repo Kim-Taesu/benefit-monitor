@@ -97,11 +97,19 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                             failures.append(dict(source=s["id"], reason="DistrictFeedUnavailable", detail="Official district feed unavailable"))
                         if online and s.get("collector") == "grocery_prices":
                             # Separate display channel like festivals: official averages only, no review or AI.
+                            events, bundle = [], None
                             try:
-                                save(root/"cache/groceries.json", groceries.collect(s, now))
-                                successful_sources.append(s["id"])
+                                bundle = groceries.collect(s, now, diagnostics=events)
+                                save(root/"cache/groceries.json", bundle)
                             except Exception as e:
-                                failures.append(dict(source=s["id"], reason=type(e).__name__, **operations.error_info(e)))
+                                issue = groceries.collection_issue(s, None, events) if events and bundle is None else None
+                                failures.append(issue or dict(source=s["id"], reason=type(e).__name__, **operations.error_info(e)))
+                            else:
+                                issue = groceries.collection_issue(s, bundle, events)
+                                if issue:
+                                    failures.append(dict(issue, partial_bundle=True))
+                                else:
+                                    successful_sources.append(s["id"])
                             continue
                         if online and s.get("collector") == "health_notices":
                             # Collected by its own daily workflow (health-notices.yml) and restored before
