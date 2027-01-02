@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T07:59:02.283335+09:00",
-  "source_report_at": "2027-01-02T07:52:47.183636+09:00",
+  "generated_at": "2027-01-02T09:12:38.165572+09:00",
+  "source_report_at": "2027-01-02T09:07:24.489146+09:00",
   "valid_through": "2027-01-03T00:00:00+09:00",
   "status": "partial",
   "items": [
@@ -774,175 +774,175 @@
       {
         "name": "종로구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 3,
         "verified_count": 4
       },
       {
         "name": "중구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 3,
         "verified_count": 4
       },
       {
         "name": "용산구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 2
       },
       {
         "name": "성동구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 2
       },
       {
         "name": "광진구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 4,
         "verified_count": 2
       },
       {
         "name": "동대문구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 5,
         "verified_count": 2
       },
       {
         "name": "중랑구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 3,
         "verified_count": 2
       },
       {
         "name": "성북구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 3,
         "verified_count": 5
       },
       {
         "name": "강북구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 4,
         "verified_count": 2
       },
       {
         "name": "도봉구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 1,
         "verified_count": 2
       },
       {
         "name": "노원구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 1,
         "verified_count": 1
       },
       {
         "name": "은평구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 1
       },
       {
         "name": "서대문구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 1,
         "verified_count": 2
       },
       {
         "name": "마포구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 2
       },
       {
         "name": "양천구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 1,
         "verified_count": 2
       },
       {
         "name": "강서구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 4,
         "verified_count": 4
       },
       {
         "name": "구로구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 3,
         "verified_count": 2
       },
       {
         "name": "금천구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 2
       },
       {
         "name": "영등포구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 1,
         "verified_count": 2
       },
       {
         "name": "동작구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 2
       },
       {
         "name": "관악구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 3,
         "verified_count": 2
       },
       {
         "name": "서초구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 3,
         "verified_count": 2
       },
       {
         "name": "강남구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 1,
         "verified_count": 2
       },
       {
         "name": "송파구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 2
       },
       {
         "name": "강동구",
         "status": "checked",
-        "checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "checked_at": "2027-01-02T09:07:24.489146+09:00",
         "candidates_count": 2,
         "verified_count": 2
       }
@@ -1042,7 +1042,7 @@
         "approved_hash": "5e5e67de07d882146e1566393651cd39f54afac1c5930cea9198d0157a3eebe9",
         "body_target_hash": "9159601e1908bf9dce441a812bf0ef708289c2fe349f51ebb140992cdb3e030f",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-11T06:24:00.396671+09:00",
         "body_checked_at": "2026-11-11T06:24:00.396671+09:00",
         "hold_at": "2026-11-11T12:54:54.132851+09:00",
@@ -1063,7 +1063,7 @@
         "source": "seoul",
         "title_hash": "384e41100b02d6b51d2445442ebce95c938bd4c9fe2d3a75572a40fecbee5c31",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "0946939ee45fee9df0f4a786": {
         "source": "seoul",
@@ -1094,13 +1094,13 @@
         "source": "seoul",
         "title_hash": "139c4e3ba3465883eadff912708418ea02642aa12a828e4df9b6ec0b3aa30322",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "40b46f3a59ef2e5d593a28ca": {
         "source": "seoul",
         "title_hash": "e641b7d2ac4a2b442fee58f5ff6b2eef589bd1098039bf805ea0fadd4e4325b5",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "b6cbbaff8b1f6407aa44154e": {
         "source": "seoul",
@@ -1109,7 +1109,7 @@
         "approved_hash": "e57ba5af7f70a4d41389fbe82a89dd731e118aa0be42a8b8e904202ed882a191",
         "body_target_hash": "31f6274b4bbf1a4821354e01b7e5eb276a05c74b5c2e28ab24b0cbb9a4b2d48f",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-11T08:42:08.288133+09:00",
         "body_checked_at": "2026-11-11T08:42:08.288133+09:00",
         "hold_at": "2026-11-11T12:54:54.132851+09:00",
@@ -1142,7 +1142,7 @@
         "source": "seoul",
         "title_hash": "578fcf5bfce58a8c144224f97b5f3abe60b99de0739b7b15cde7b709e5700f12",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "e1183dc6e446326a3a8fade3": {
@@ -1192,7 +1192,7 @@
         "approved_hash": "7106c97e4d9f63611f77a7003afbbd4ca67b53eeb8af4f5fa3cffe1071e355f7",
         "body_target_hash": "e62f85505dd9adae172c4392866d7b89cd8df8aa90794dea2e24952f32953f9f",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-10T17:54:53.842778+09:00",
         "body_checked_at": "2026-11-10T17:54:53.842778+09:00",
         "hold_at": "2026-11-11T12:54:54.132851+09:00",
@@ -1210,7 +1210,7 @@
         "approved_hash": "42e3e269ca64cc616cb2ef8af7de5421427baf5819a809b71d121d90c467af10",
         "body_target_hash": "972423851bf0f4eac0d540b84ae611e18e16dab882946fe8d84c089b1318cffe",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-07T21:24:12.931817+09:00",
         "body_checked_at": "2026-11-07T21:24:12.931817+09:00",
         "hold_at": "2026-11-10T08:55:13.940199+09:00",
@@ -1229,8 +1229,8 @@
         "body_target_hash": "1937e8ea796711089f5161ec37baf6834f8451aa7b674667a0c0768358f376b2",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
         "last_seen_at": "2026-12-15T03:51:53.588226+09:00",
-        "body_attempted_at": "2027-01-02T07:52:47.183636+09:00",
-        "body_checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "body_attempted_at": "2027-01-02T09:07:24.489146+09:00",
+        "body_checked_at": "2027-01-02T09:07:24.489146+09:00",
         "body_status": "checked",
         "body_parse_mode": "seoul_news",
         "body_comparison": "same",
@@ -1251,8 +1251,8 @@
         "body_target_hash": "e21daff08c5c32c2b4d78d7ffda3d69470f7d1a1214e336f25aad82edfeb89c4",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
         "last_seen_at": "2026-11-11T12:54:54.132851+09:00",
-        "body_attempted_at": "2027-01-02T07:52:47.183636+09:00",
-        "body_checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "body_attempted_at": "2027-01-02T09:07:24.489146+09:00",
+        "body_checked_at": "2027-01-02T09:07:24.489146+09:00",
         "body_status": "checked",
         "body_parse_mode": "seoul_news",
         "body_comparison": "same",
@@ -1263,7 +1263,7 @@
         "source": "seoul",
         "title_hash": "c768e03736b24a3e089038d2bdf611d2389beb07976ab36b31ed7cf12bf8a64a",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -1274,7 +1274,7 @@
         "approved_hash": "20837fb77e4ff33a1a9e81892454ae8f7d3a542eab5009f18eda539692113d33",
         "body_target_hash": "2f8467d04281b7d27cc3e8e803fab79dd8e7a10bc76f47007a83732526ec314e",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-16T05:30:45.908343+09:00",
         "body_checked_at": "2026-11-16T05:30:45.908343+09:00",
         "hold_at": "2026-11-16T06:59:34.058249+09:00",
@@ -1291,9 +1291,9 @@
         "approved_hash": "bd0f7feab1f7cb398a34306e80acf5d0dd5a05fc9bfd995853af405c6771f5e4",
         "body_target_hash": "364e8ebfaec059ae0784fd305055884477d0e61bf51a81df77b9df1349472797",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
-        "body_attempted_at": "2027-01-02T07:52:47.183636+09:00",
-        "body_checked_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
+        "body_attempted_at": "2027-01-02T09:07:24.489146+09:00",
+        "body_checked_at": "2027-01-02T09:07:24.489146+09:00",
         "body_status": "checked",
         "body_parse_mode": "seoul_news",
         "body_comparison": "same",
@@ -1310,7 +1310,7 @@
         "source": "seoul",
         "title_hash": "37694028d053c7182c2032e13405550e23d7bab292b7e111e1e2ad3c21126e35",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "0dad716476f8004ebe5301ac": {
         "source": "seoul",
@@ -1319,7 +1319,7 @@
         "approved_hash": "766ab0b6a8448706f92cae22f8498a19c2e5e23032e5b3cc1cdf68b75e6b71d9",
         "body_target_hash": "09b443639897ca49b4a36657f7b4221964c99e035292878d7ed3612c1de09e38",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-09T04:53:56.163341+09:00",
         "body_checked_at": "2026-11-09T04:53:56.163341+09:00",
         "hold_at": "2026-11-10T08:55:13.940199+09:00",
@@ -1549,7 +1549,7 @@
         "approved_hash": "1f438a566b995f02678e1339284448b22992edba5c413d05b7f0667afd4cb483",
         "body_target_hash": "a0b5e65f3c38cc7ab41ce3f9297f695cfb3b40fc4259c6b7fe67d6dc19988b02",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-12-29T19:01:28.156877+09:00",
         "body_checked_at": "2026-12-29T19:01:28.156877+09:00",
         "hold_at": "2026-12-30T03:45:37.782295+09:00",
@@ -1609,7 +1609,7 @@
         "approved_hash": "0c0068d1a61d2319e6ffa40d549537fbce74b024b2d9b947b13f22b8af9943b0",
         "body_target_hash": "509a343fd9eddc693c4c0b412b4fa0b995aba5f3a1651d1f655e7ef6a548b6e1",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-05T13:12:05.196511+09:00",
         "body_checked_at": "2026-11-05T13:12:05.196511+09:00",
         "body_status": "checked",
@@ -1874,7 +1874,7 @@
         "approved_hash": "353b9a4971269cdf8d732a23471ac648b35ba1243b986b1bffeb2da2e967c153",
         "body_target_hash": "135217521c6856cc7d1986593871cb136080068020d26df617116561e3f39918",
         "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "body_attempted_at": "2026-11-10T08:50:25.089005+09:00",
         "body_checked_at": "2026-11-10T08:50:25.089005+09:00",
         "hold_at": "2026-11-10T08:50:25.089005+09:00",
@@ -2123,7 +2123,7 @@
         "source": "seoul",
         "title_hash": "df25be9e6e9c2c6224b9e3dde52305297627b98d8ae661e13ec0f79717b0886b",
         "first_seen_at": "2026-11-06T06:53:48.491313+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -2397,7 +2397,7 @@
         "source": "emart24_events",
         "title_hash": "40703df1b3f933c30b6c593ff04169872872126932c6ee6fd819a59d4ebec78e",
         "first_seen_at": "2026-11-06T11:59:17.606935+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-24T03:42:10.900517+09:00",
         "hold_reason": "title_changed",
         "pending_reason": "title_changed"
@@ -2420,7 +2420,7 @@
         "source": "emart24_events",
         "title_hash": "88d828afc278397194d5bc5ce5682455fc1e4ca09c757c7956ee784159b5146b",
         "first_seen_at": "2026-11-06T11:59:17.606935+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "796115a08d31e68bd283a3e1": {
@@ -3475,7 +3475,7 @@
         "source": "seoul",
         "title_hash": "eb3f02316520caddba2c5cfb4571ce6e4e2027f112def3c17f8fb22ab5e94c84",
         "first_seen_at": "2026-11-14T06:32:04.589508+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "f0d7b968b1b8445f3af5097e": {
@@ -3686,7 +3686,7 @@
         "source": "seoul",
         "title_hash": "e4bdeb0c4263b3ec859d33d64c9920cf6fbf7220df115ac1dbfb1b2ffe26eeef",
         "first_seen_at": "2026-11-19T07:41:10.306584+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "not_benefit",
           "body_hash": "f0466832c98913318aa37d6ed48359c4817a334429d800d4c4a5a6f4a2170756",
@@ -3697,7 +3697,7 @@
         "source": "seoul",
         "title_hash": "0e7b0597006b71edeac8a6c7a40b977e1bcdc480884fad50bd29a38573e65646",
         "first_seen_at": "2026-11-19T07:41:10.306584+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "ended",
           "body_hash": "717bee36a824710730ac7050fe1251bcfbf1ab84e28863026e8798f1218cccd0",
@@ -3870,7 +3870,7 @@
         "source": "health_notices",
         "title_hash": "f1f032a096964806449ce49e6ab467bf51761259e3bdf7b6960060a866e583c6",
         "first_seen_at": "2026-11-20T07:46:38.565654+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-11-30T03:47:07.332320+09:00",
         "hold_reason": "body_changed",
         "pending_reason": "body_changed"
@@ -4008,7 +4008,7 @@
         "source": "seoul",
         "title_hash": "e04d79b5a3840cc9bac96a6bb26b0b3c3f9a649799f3ba78a0e6207e1d52a21c",
         "first_seen_at": "2026-11-24T03:41:53.083068+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "efff8e6d11e6cd2ead0f7d1e": {
@@ -4106,7 +4106,7 @@
         "source": "health_notices",
         "title_hash": "c878c2aac362fb2e206018249b74e563978ed67389e61603be772f7b3a42661a",
         "first_seen_at": "2026-11-25T03:42:06.061618+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "584884c95f8392eb33391a6a": {
@@ -4149,14 +4149,14 @@
         "source": "seoul",
         "title_hash": "9828fc19ea07a0f82ea94fdbc6444ebf031977617ab8ceb77e56b353fac743f1",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "1cea603813ebf2a001fe7bdc": {
         "source": "seoul",
         "title_hash": "480d009cbdc8f694cb32ac285e83ed27f6eabc0ad1420aad97aadf8a7fa2e1e1",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "1b170823461ef48797c13236": {
@@ -4186,14 +4186,14 @@
         "source": "seoul",
         "title_hash": "f0a4f096f45a0515805ba789fe61cd21151bba0470ef112a7432d0d551881060",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "6c8bf69a6aede622343df60f": {
         "source": "seoul",
         "title_hash": "6627f878cd580bd771cf3982c0448f77c2cc79614bc429087b7be1b6d52e2c82",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "upcoming",
         "pending_reason": "manual_review"
       },
@@ -4207,7 +4207,7 @@
         "source": "seoul",
         "title_hash": "84364ae03c867adbb7d002f52ea715a9efad7c3168e7c6220ee78a08993986bc",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -4215,7 +4215,7 @@
         "source": "seoul",
         "title_hash": "f97025e0bf903ef0aeacdc9a02546f57bc9c5c0b3ae14380e1eda2c6ca7cf4e6",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -4223,7 +4223,7 @@
         "source": "seoul",
         "title_hash": "abbb201a7022ebdbb3ec58e752bc6092c408dfca41d0555addb1819dcd787a33",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -4231,7 +4231,7 @@
         "source": "seoul",
         "title_hash": "6aa69a77b8366080b0e729342655c9011548653889f5c200d78c393cfb38bc7f",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "ended",
           "body_hash": "614609c58b7f1b24fccc8a51b7763facbe648bd174cdc2e76b198175d73fe188",
@@ -4242,7 +4242,7 @@
         "source": "seoul",
         "title_hash": "c83fd977ef48eaff4966c37437fb6ce1d24612f370884a98f03b3c6c7edf4695",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "087e813ba46958671741cd22": {
@@ -4261,14 +4261,14 @@
         "source": "seoul",
         "title_hash": "cfc61f1fbe6c4c280e2c5df52d7dd849388bae4580debc76976a3b6a4c4c9b2a",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "569acb55baf3ea97dd088dfc": {
         "source": "seoul",
         "title_hash": "e54589c233c517673d997d3a94bf5b432e52b98f6f0abbfb96a9ebb2dcc656c2",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -4318,7 +4318,7 @@
         "source": "seoul",
         "title_hash": "ef1cccd3967ed60cd1abfdc139071afad364b216d0c362db54f9697768e04626",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "upcoming",
         "pending_reason": "manual_review"
       },
@@ -4326,7 +4326,7 @@
         "source": "seoul",
         "title_hash": "d5573975fa34b1526f73530a0be5c0931e0ada9392c9614417c07c28f312a1de",
         "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "2af22ab6eb894c68aac7d144": {
@@ -4382,7 +4382,7 @@
         "source": "seoul",
         "title_hash": "4f0d2b74e958378f7d35b4a3a38e3c5a3bf649fa446193d9c4b2ce2208dd34fc",
         "first_seen_at": "2026-11-26T15:41:58.919458+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -4456,7 +4456,7 @@
         "source": "health_notices",
         "title_hash": "34bb1cdc34373d58b4ed475ba7df90de30d6588fb11ed0435dcba03d5f100445",
         "first_seen_at": "2026-11-27T03:41:53.052628+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "201163c82632aed46a1e35cf": {
@@ -4554,7 +4554,7 @@
         "source": "health_notices",
         "title_hash": "4c594f3f5079f8aa3b7336e506fbeedfa0e144018b03936b1a1c0568fd9e0455",
         "first_seen_at": "2026-11-28T03:41:54.277370+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "1892985569e59205d5a64f12": {
@@ -4591,7 +4591,7 @@
         "source": "seoul",
         "title_hash": "14379a34d5f2143f2a6f0bea746996de3f6ad79f5ced225f9cf2307c8ed78b77",
         "first_seen_at": "2026-12-01T03:41:45.855438+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-09T16:22:03.589312+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -4601,7 +4601,7 @@
         "source": "seoul",
         "title_hash": "5004549621725776ca37b2fe8c01681b7800f68a7cd3a15f9946d927fd9d6e74",
         "first_seen_at": "2026-12-01T03:41:45.855438+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "d709c87579f176d87ede3cf0": {
@@ -4787,7 +4787,7 @@
         "source": "health_notices",
         "title_hash": "ef124aa7f5f8e01484c383e534f18305b27f41a1fe565c3c8eb5cfc85b7f5c31",
         "first_seen_at": "2026-12-01T03:41:45.855438+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "94e2cbbfe579a92158fd088e": {
@@ -4819,7 +4819,7 @@
         "source": "seoul",
         "title_hash": "9fa984c3fbc2c05cea97266b9128a2043581d0bca8e529de8e15416097152875",
         "first_seen_at": "2026-12-01T15:49:09.545397+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -4950,7 +4950,7 @@
         "source": "health_notices",
         "title_hash": "8753734ab8eca854f4a05739c95589a631aac65d4a5e505d1bddec0b4a2802bb",
         "first_seen_at": "2026-12-02T03:41:55.634913+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "c75362536fd9ab99b85e2c88": {
@@ -5017,7 +5017,7 @@
         "source": "seoul",
         "title_hash": "71a051806feec3f1c713d30e087d7d1c9d16755c8ed075112edcb93ec3fb96b6",
         "first_seen_at": "2026-12-03T04:22:16.222757+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "not_benefit",
           "body_hash": "76a97e7746d1f0d4932079f0625404ffc9fdc13e0ab0ac99fd0da24933e5f6e0",
@@ -5028,7 +5028,7 @@
         "source": "seoul",
         "title_hash": "23eca0e7adda8c3b93cf073865b4d19bb88a71713a65e45e3baa8d6e67930b79",
         "first_seen_at": "2026-12-03T04:22:16.222757+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -5087,7 +5087,7 @@
         "source": "health_notices",
         "title_hash": "dc457b631b09ddb0a544821797c34e27430eaba59fcdc348d5937829e40d5885",
         "first_seen_at": "2026-12-03T04:22:16.222757+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-31T03:48:54.003173+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "upcoming",
@@ -5097,7 +5097,7 @@
         "source": "health_notices",
         "title_hash": "bb5b1f75d2d1e7d0acccc828a6c00512dcbd8c434807fd44c9f8223c7609fd41",
         "first_seen_at": "2026-12-03T04:22:16.222757+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-01T03:56:33.945455+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -5125,7 +5125,7 @@
         "source": "emart24_events",
         "title_hash": "a0894ce9502d16ead89bdab77739848c0c311a674c37e565f8b12712915b05f9",
         "first_seen_at": "2026-12-03T15:07:01.725764+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "afcc14667ecdfc520851670b": {
@@ -5160,7 +5160,7 @@
         "source": "seoul_lifelong",
         "title_hash": "9b3d51bda1eb1a1e66f0b56250325c749f69659260026b432e4b3ddc3264085f",
         "first_seen_at": "2026-12-03T17:45:43.678061+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-20T03:47:47.265137+09:00",
         "hold_reason": "body_changed",
         "ai_dismissed": {
@@ -5183,14 +5183,14 @@
         "source": "health_notices",
         "title_hash": "5a8428f484dc9235f3a46ec98636ab61cfef2a40b74cc70c8b120fc39fddb48d",
         "first_seen_at": "2026-12-04T02:27:43.028947+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "47da59808da888c1841eaa35": {
         "source": "seoul",
         "title_hash": "ca8bae5be5bc8ea46387f0f6e015b70bda6590982e918707aa8e4acddbfcf45b",
         "first_seen_at": "2026-12-05T03:42:11.115644+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -5204,7 +5204,7 @@
         "source": "seoul",
         "title_hash": "3050ab247334ed939af46b4fb13721f81f2b48fceff20864b8677488abd08509",
         "first_seen_at": "2026-12-05T03:42:11.115644+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "ended",
           "body_hash": "2c0a35a111ef4d0336ed2c13bcb0ef17f9c3f56c1643c8d7e6b5b071e64b39e4",
@@ -5305,7 +5305,7 @@
         "source": "health_notices",
         "title_hash": "3083bc5593179102b5409a55baec4cb2358e561858b8bb268be8ff0d060d16db",
         "first_seen_at": "2026-12-05T03:42:11.115644+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-20T03:47:47.265137+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -5371,7 +5371,7 @@
         "source": "seoul",
         "title_hash": "c96f80f9cad4d35889de066b219cc049947c86e16808eaab04b72d52bb12de99",
         "first_seen_at": "2026-12-08T03:42:04.342198+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -5571,7 +5571,7 @@
         "source": "seoul",
         "title_hash": "8e54fee93d1f0faa8c27202ed17c6fdb7ad7984ae6087f29f52cee49a104c124",
         "first_seen_at": "2026-12-09T03:41:55.708419+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "not_benefit",
           "body_hash": "bba4e7a1449692b8a4e90a8bae76389001e42ddd339617deaaf7e58217c55aae",
@@ -5582,7 +5582,7 @@
         "source": "seoul",
         "title_hash": "cda0f4aa2aba31152de45bee08fe856acf7d9285ca8a4778e086b509b7c62b0a",
         "first_seen_at": "2026-12-09T03:41:55.708419+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "not_benefit",
           "body_hash": "90a50ac692bd403c11135006e66ad49abe683f23d269343953773b280d603ffb",
@@ -5742,21 +5742,21 @@
         "source": "emart24_events",
         "title_hash": "f64219dba3d9092a668da9e3d2cb92e7ca6d06ce8fa5341aaf16e815185dd5d3",
         "first_seen_at": "2026-12-10T03:41:54.664797+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "c5ca3257df9a46a89d96f372": {
         "source": "emart24_events",
         "title_hash": "909f14a405aaf4e730cc8d3c51045f1539cb034948dc21e8838c8e410efb4fce",
         "first_seen_at": "2026-12-10T03:41:54.664797+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "3d2007e86494cfefceb0166c": {
         "source": "health_notices",
         "title_hash": "6aa50d3a4e6e02cc25c73d1eb5e5ddc7371126fcb66bd454f163cfacefb685d1",
         "first_seen_at": "2026-12-10T03:41:54.664797+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-20T03:47:47.265137+09:00",
         "hold_reason": "body_changed",
         "pending_reason": "body_changed"
@@ -5834,14 +5834,14 @@
         "source": "health_notices",
         "title_hash": "4b3f61d976aa15538481e6dca555f4cc5ba7b3306044b97ef388477675e40164",
         "first_seen_at": "2026-12-11T03:41:58.994988+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "4daabcc47765945971c9b9ee": {
         "source": "seoul",
         "title_hash": "4fc60e511549947a35ff3e453a01e4520c852c50ec50d7847d63c4074d7795b7",
         "first_seen_at": "2026-12-12T03:42:03.112316+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -5938,7 +5938,7 @@
         "source": "emart24_events",
         "title_hash": "7b27b0e4e1c180ec93530bb657fde4a119e3fe6566fbaebf4a8f2ebab612d3e9",
         "first_seen_at": "2026-12-14T03:42:05.060221+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "de540603b665dc0380e83393": {
@@ -5963,7 +5963,7 @@
         "source": "seoul",
         "title_hash": "1f9019cbc0e0f50e700c7bba21de50f2f267fef9739334d771822f3ac2f37306",
         "first_seen_at": "2026-12-15T03:42:07.315196+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6024,7 +6024,7 @@
         "source": "seoul",
         "title_hash": "d7a408fc881261a6c2ff18a46b877040a644422a7ae8c278b42e3861b8d8219c",
         "first_seen_at": "2026-12-15T21:10:15.740390+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "not_benefit",
           "body_hash": "38c87e261a3e5ae42755742e3189f459f6c0afc369bd13501f6b240f5cc8e367",
@@ -6108,7 +6108,7 @@
         "source": "health_notices",
         "title_hash": "4f91080cb39a5e24ee9125f075d171a37533d857b3fe6ad9bda22a0e6841bd40",
         "first_seen_at": "2026-12-16T03:41:56.345919+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "1437d084aa385cbd655235d3": {
@@ -6169,7 +6169,7 @@
         "source": "seoul",
         "title_hash": "677045b8e1b62096392cec9a72aad56a33cc2506f36d0f84492d193145724f63",
         "first_seen_at": "2026-12-17T03:42:01.308706+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6207,7 +6207,7 @@
         "source": "health_notices",
         "title_hash": "1d41625b07fedbbad728af5de479c41927ceefa849cd705d9748a5a68cf2251c",
         "first_seen_at": "2026-12-17T03:42:01.308706+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6215,7 +6215,7 @@
         "source": "health_notices",
         "title_hash": "169e2e6783953c07a17667d7fcf219b68229e07b796212a809e7e0ba72dd128a",
         "first_seen_at": "2026-12-17T03:42:01.308706+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-26T03:46:58.817581+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "upcoming",
@@ -6238,7 +6238,7 @@
         "source": "seoul",
         "title_hash": "60c675361c0994483d72a444f07bbc246f37a5f7885de432278bd8a67b9cc53f",
         "first_seen_at": "2026-12-18T03:41:57.676765+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "24627bf00fe8afe89c18f0e1": {
@@ -6286,7 +6286,7 @@
         "source": "health_notices",
         "title_hash": "8b37514b3958fe30360e1b93f21a0eaa67284f8582a5f862b5f076daec74bc82",
         "first_seen_at": "2026-12-18T03:41:57.676765+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-27T03:50:19.842974+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "upcoming",
@@ -6322,7 +6322,7 @@
         "source": "seoul",
         "title_hash": "8b33c31d8a3bd86f091b9bc95f56e779188a27da6116793cc9dd1bf1dddac52a",
         "first_seen_at": "2026-12-19T03:42:00.253589+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6440,7 +6440,7 @@
         "source": "museum",
         "title_hash": "e482ec88123da38208d093ebc17c8ef105e67c9b71d28e0d2f70d16cc851ea14",
         "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-30T03:45:37.782295+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -6450,7 +6450,7 @@
         "source": "museum",
         "title_hash": "64613c78dcaf845abed469eaa61e39919817ef9a8fc1e52e5ff44dc9bdbdbb83",
         "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:59:09.588061+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -6460,7 +6460,7 @@
         "source": "museum",
         "title_hash": "1bc9d4e0c9e88f07b2d4533d4ec892c00fd5dd71e5e706f251f114c2a530c24e",
         "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6468,7 +6468,7 @@
         "source": "museum",
         "title_hash": "28f9bfc4ca0e5885baeadefc32bc87173fd73de34d12dacebe6df11f6b67a889",
         "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:59:09.588061+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -6478,7 +6478,7 @@
         "source": "museum",
         "title_hash": "1aaa5e29efe7e91b3a4b8a1297fac4b8904f660227bad9f3cd3aaeb25f60d1d4",
         "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-25T03:46:21.826547+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -6488,7 +6488,7 @@
         "source": "museum",
         "title_hash": "bbbfddf996b907eb6da693f4c7dabbd985ab50c93980ae8fdb0517f8a2754f38",
         "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6536,7 +6536,7 @@
         "source": "seoul",
         "title_hash": "2ecc4f6eb093104279999a0f2f1829ae9b2b7def770f7c4320b6a1024026ec4c",
         "first_seen_at": "2026-12-22T04:02:12.482971+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "not_benefit",
           "body_hash": "7a2b41dc988f06670e7c17537ac0f6b85faa732e9e8b90775ad352fdbbb0fc82",
@@ -6620,7 +6620,7 @@
         "source": "seoul",
         "title_hash": "dfcf0ee4462bfd2948218d74561c8597c114381d019fa18f8498831d890c3078",
         "first_seen_at": "2026-12-23T03:42:09.280589+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6673,7 +6673,7 @@
         "source": "emart24_events",
         "title_hash": "92bad2f49d3e0552be22c4234a1f354f18fc132a16b82747dd2ad163c44e6935",
         "first_seen_at": "2026-12-23T03:42:09.280589+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "8b927a9c0e03584c23f60666": {
@@ -6807,7 +6807,7 @@
         "source": "retail",
         "title_hash": "bb412fe7482a7bda05ee04d121b4e2b85ddceb6ae47eb803928ab3c576fe6e60",
         "first_seen_at": "2026-12-24T03:42:10.900517+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6815,7 +6815,7 @@
         "source": "emart24_events",
         "title_hash": "bae7126492d5972183839f547cc5046f0b6021dadec40dacb02a5769298f9a57",
         "first_seen_at": "2026-12-24T03:42:10.900517+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "9364ce45f0497621f9cf9110": {
@@ -6831,7 +6831,7 @@
         "source": "health_notices",
         "title_hash": "d5c12cce5efacb622a22a8f9945d441f1fa28daf3254f6eb54c6270af34db8a8",
         "first_seen_at": "2026-12-24T03:42:10.900517+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:59:09.588061+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -6876,7 +6876,7 @@
         "source": "retail",
         "title_hash": "3841e367e539a55b51ee1e8e6f796b135b2b53de535f5e4392a6be546101a108",
         "first_seen_at": "2026-12-25T03:41:55.592391+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6894,7 +6894,7 @@
         "source": "health_notices",
         "title_hash": "34c70b96a308f1c1a2d9ef5194270c98d37a4379f6c7a73230424a46b1eaf484",
         "first_seen_at": "2026-12-25T03:41:55.592391+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:59:09.588061+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -6956,7 +6956,7 @@
         "source": "sh",
         "title_hash": "5ac6157e698b0171cdfbc1847dfd0e6267167ec235b9573314aa7877158d8183",
         "first_seen_at": "2026-12-28T04:02:15.396191+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:59:09.588061+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "ongoing",
@@ -6974,7 +6974,7 @@
         "source": "seoul",
         "title_hash": "5b6a5b1ec0e696bcde4c47f7f411bc55c9daffafed9c3d2c5d3f08469db4fb13",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:59:09.588061+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "upcoming",
@@ -6984,7 +6984,7 @@
         "source": "seoul",
         "title_hash": "5213154a36187be37aa6075b9a22c4a153e4a7abcf377058c5778097586ac65a",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -6992,7 +6992,7 @@
         "source": "seoul",
         "title_hash": "a9dfe1aa80ece3676fba90eee1ac9dfd495745a201670409a2b4c88e949845fc",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "upcoming",
         "pending_reason": "manual_review"
       },
@@ -7022,7 +7022,7 @@
         "source": "seoul",
         "title_hash": "15a678201e68f79fc502226d64339fa150981034adef0056ac75762dd2cfe054",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7054,7 +7054,7 @@
         "source": "emart24_events",
         "title_hash": "5182e00912d7b99d3745808f3f922f7cd77aa6251ffc4452ef15113e4253a556",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "d78bf66e4b297b17361b20bd": {
@@ -7068,7 +7068,7 @@
         "source": "sh",
         "title_hash": "285c7aa8ac77a3fe3731315548df3e04c382e6a63204ff7952c318d62ab54dde",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:59:09.588061+09:00",
         "hold_reason": "body_changed",
         "ai_triage": "upcoming",
@@ -7078,7 +7078,7 @@
         "source": "health_notices",
         "title_hash": "77b2b10f6cc7d361c5ed409f4a2cb290656e64d0eafd1cad77b8e98bcf8867f3",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7086,7 +7086,7 @@
         "source": "health_notices",
         "title_hash": "4f3deae7d62bb9017b1b1903f57aded1c7fd8b5cfa2c5b6639a9ac9cc30637bb",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "upcoming",
         "pending_reason": "manual_review"
       },
@@ -7094,7 +7094,7 @@
         "source": "health_notices",
         "title_hash": "b535334f9ea4ad2821d96551f3308a166561c9a8b5972ca2df78f5467b2b2e75",
         "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7168,7 +7168,7 @@
         "source": "retail",
         "title_hash": "ee9c223a5c2c9f0a224f63eb236422c6c0bf9e3dfdcb2005685a27746a751f78",
         "first_seen_at": "2026-12-29T18:21:27.171818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7176,7 +7176,7 @@
         "source": "sh",
         "title_hash": "287219a81a73fa10a50871430aaec744466a2c29f49874630fd23a5026e6714d",
         "first_seen_at": "2026-12-29T18:21:27.171818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7184,7 +7184,7 @@
         "source": "sh",
         "title_hash": "f6905f3af455ec2b310f4176701937d89c2607a5a2765c3358fb59139a4d89d9",
         "first_seen_at": "2026-12-29T18:21:27.171818+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "upcoming",
         "pending_reason": "manual_review"
       },
@@ -7220,28 +7220,28 @@
         "source": "emart24_events",
         "title_hash": "4aa731942ad7d9cc1e1403f886549f4836ebf365e1b8680d3c11a51afb92ee32",
         "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "9af709d484fc7066b68c61b8": {
         "source": "emart24_events",
         "title_hash": "9adad4cb57b7893b441ff15cf79e3e75dd9a5f6b26c934886a16f6c52f306608",
         "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "1fd493fbef587acf09a50505": {
         "source": "health_notices",
         "title_hash": "ef04c97997d70e4a5d6013ff76c2f53d2c7fadd6810e0b6fb06f4e83e3638862",
         "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "f80308a1b25507928737eaab": {
         "source": "health_notices",
         "title_hash": "9036587f6fe51e45e8582fc6b499d9afde04a31daa22a681551ba471e7edde27",
         "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2026-12-31T03:42:18.553464+09:00",
         "hold_reason": "title_changed",
         "ai_dismissed": {
@@ -7255,7 +7255,7 @@
         "source": "health_notices",
         "title_hash": "7789d9d9ddf3400f5f80dea1493dc0af4d167cb9d6225bb000e8023179558ad9",
         "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "hold_at": "2027-01-02T03:52:15.028990+09:00",
         "hold_reason": "title_changed",
         "ai_triage": "upcoming",
@@ -7277,7 +7277,7 @@
         "source": "retail",
         "title_hash": "e77b048bb128e86bea7e139174a6017b820edd28ee2a231d081bed0d238125d6",
         "first_seen_at": "2026-12-30T13:25:44.642035+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7285,7 +7285,7 @@
         "source": "seoul",
         "title_hash": "5e4c1dd45ce5686f8067e72ed1924cbb1c1d4967aef96480c6306f0ccb217c67",
         "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7293,7 +7293,7 @@
         "source": "seoul",
         "title_hash": "cb12ba2550cd7660842d9f7669a38b70405cd1d40a3b3650df38c1d0f826f6d3",
         "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7301,7 +7301,7 @@
         "source": "seoul",
         "title_hash": "7da29c8d16487323199a82fe1f899e23ae3d08a862d5d2ca25f43a998185359a",
         "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7309,7 +7309,7 @@
         "source": "culture",
         "title_hash": "ef96273fbd37c84e983529e863469c6ecadc7baceb570ef0cbb87b12ebf2ac0d",
         "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "upcoming",
         "pending_reason": "manual_review"
       },
@@ -7317,7 +7317,7 @@
         "source": "health_notices",
         "title_hash": "2c8058dd5d8c63005f9fed9f03bc398c6bfeb6652cf022b3ca90ae372e4dbe99",
         "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7325,7 +7325,7 @@
         "source": "health_notices",
         "title_hash": "75b5d2232b15ec6b666c068f0e355d18cfa09d0f22b7aa5eb11c7619f82c3190",
         "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_dismissed": {
           "reason": "not_benefit",
           "body_hash": "e19af23c08080b842c836d5f89269837b0f608acc222c65db2bdcfe153c2b5f0",
@@ -7359,28 +7359,28 @@
         "source": "retail",
         "title_hash": "b18c955a0d2e20a7039c39b21b99078a9d9adbadb94cbcd3ef5d1f23616c6c3d",
         "first_seen_at": "2026-12-31T13:30:27.923386+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "460083a14f5495b1a5ff2665": {
         "source": "seoul",
         "title_hash": "229e8c56db9da6c0c9c5c28fa1f8b70d17ef32d66faace3819cefd2c63d38412",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "b44e4f91cf8b5459fb95ee70": {
         "source": "seoul",
         "title_hash": "8270e916558ab998ea2f8b1c9c57dc6684fcdee37153db69da0bc1fd9357844b",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "ec5d947e72ef50fa87f0301e": {
         "source": "seoul",
         "title_hash": "a3954bd6732e0d377d7deb74498f15cfb14a3bc53024209777a7ffa4c1dea85c",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "ongoing",
         "pending_reason": "manual_review"
       },
@@ -7404,126 +7404,126 @@
         "source": "emart24_events",
         "title_hash": "d0c0ef5b0c04c383c796349eb41ec8969df96d005e8565914f053cc5c69563db",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "ddce09b18a7cfee1137a4a6a": {
         "source": "emart24_events",
         "title_hash": "735babd2ffa560ec39006f4826234b94b9182d8df5ffc0a53f97e3ac0886f653",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "0b7c983151b381545cf9fdc2": {
         "source": "emart24_events",
         "title_hash": "7e1e8151a78b67747f3dfc9f46f7a6eedf148e56bed61619315deec353ff7516",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "e8358ba082ee78ce54cb74f8": {
         "source": "emart24_events",
         "title_hash": "0f884a8788000e059cd039a4ffa649e43a851a1173a9c3fc709821b1f007e3ca",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "b3d25703b6ba8bce3599afac": {
         "source": "emart24_events",
         "title_hash": "100d36bbc4090050f428f7309d2aba95994cb5df43be51a16e628bb327ccb52f",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "8ba4bd2e0840bbb74d27ead8": {
         "source": "emart24_events",
         "title_hash": "2a98148d6a7a033592f9914aea7a49fe74986d7358a3a5da46cb6a1e5f107674",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "6800f129564e034aaf6ca584": {
         "source": "emart24_events",
         "title_hash": "8661ead97d7c7e6bfa86abfc40fd445d01167140f62c40a342dcfb49bf9f9c4a",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "53ef77120fa0ca186d59c277": {
         "source": "emart24_events",
         "title_hash": "f9ba8966ae905b5860f443acf42bc729081c6644d260198298612f6196457e47",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "2b5f451cdb9a3d24f3449f80": {
         "source": "emart24_events",
         "title_hash": "c3f53b27f0bd318f0abef1ed4d56357136906cf463ca3fddd18f94ce62c43362",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "f954414115a296646738bd68": {
         "source": "emart24_events",
         "title_hash": "8ad4856ef0904e3d1d271f618bdda0f89f562a6bbe3da347d9befbc76e4ca7b5",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "70b660eb70a99d9bb6d38a24": {
         "source": "emart24_events",
         "title_hash": "f93d4260d318cf5ca5474993ade9a403f369af8e93f4dad38fd037e20e3939c2",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "ba87b99c1f5885e9ab2695bd": {
         "source": "emart24_events",
         "title_hash": "53f03136e5b088b1e6676df07746da1119082fbea6bf5891e6b19be315686a42",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "510cc5b6546eb8724f65cfe8": {
         "source": "emart24_events",
         "title_hash": "5bf81efd108c05695f9f5e9a17386750f54e5d169198e356101ab2ea5c8abdb1",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "39a135e087a2d4b68573084a": {
         "source": "emart24_events",
         "title_hash": "ca1abbb18ad497235f22ee77a45902417fc33c94f3cffc02847da57982294825",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "8fbb388dcc6a5fd4e6a5713f": {
         "source": "emart24_events",
         "title_hash": "7991b169a479fcba81c7c3085f1b95fa59201c87f190990cbb7845028d2f7736",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "c39caef5a589027dca171922": {
         "source": "emart24_events",
         "title_hash": "59297844c0f1a5c963ee9774a3b2f18109dd8b4688d8e612ada4ed01c5172265",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "1b6276f0f021241f914584f2": {
         "source": "health_notices",
         "title_hash": "25233e3ccb6616789f88a348bfcd4dbce054fe982928137662beef2ffef93130",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "cad9055a8eb52740f9eda833": {
         "source": "health_notices",
         "title_hash": "31d75d5a030ec66f52a9f144fd5806948b3d87a5ea8436ab715617f01dd3dbe3",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "ai_triage": "upcoming",
         "pending_reason": "manual_review"
       },
@@ -7531,14 +7531,14 @@
         "source": "health_notices",
         "title_hash": "b8fdf1e4d8898b05854a9c2dd710a5c1abdf7144b3971b14f95ec63e074ba6cd",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "1f9af81a4ceb7662c5034f66": {
         "source": "health_notices",
         "title_hash": "91f33eb86b1da0c0bbeb1022a2e1d1820374203f714cc1a31258a5539392ea73",
         "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-        "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
         "pending_reason": "manual_review"
       },
       "879a684292813d0ab036e744": {
@@ -7555,230 +7555,230 @@
     "sources": {
       "seoul": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "gangseo": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "eunpyeong": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "government": {
-        "consecutive_failures": 2,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+        "consecutive_failures": 3,
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
         "last_success_at": "2027-01-01T03:52:01.920630+09:00",
         "error_category": "timeout",
         "timeout_stage": "robots"
       },
       "culture": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "retail": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "seoul_lifelong": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "emart24": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "sh": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "eshare": {
-        "consecutive_failures": 2,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+        "consecutive_failures": 3,
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
         "last_success_at": "2027-01-01T03:52:01.920630+09:00",
         "error_category": "timeout",
         "timeout_stage": "listing"
       },
       "emart24_events": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "kfes": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "groceries": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "health_notices": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       },
       "mof_press": {
-        "consecutive_failures": 2,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+        "consecutive_failures": 3,
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
         "last_success_at": "2027-01-01T03:52:01.920630+09:00",
         "error_category": "timeout",
         "timeout_stage": "robots"
       },
       "subscriptions": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
         "last_success_at": "2027-01-02T03:31:07.042566+09:00"
       },
       "mss_press": {
-        "consecutive_failures": 2,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+        "consecutive_failures": 3,
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
         "last_success_at": "2027-01-01T03:52:01.920630+09:00",
         "error_category": "timeout",
         "timeout_stage": "robots_cached"
       },
       "mafra_press": {
-        "consecutive_failures": 2,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+        "consecutive_failures": 3,
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
         "last_success_at": "2027-01-01T03:52:01.920630+09:00",
         "error_category": "timeout",
         "timeout_stage": "robots_cached"
       },
       "mmca": {
-        "consecutive_failures": 2,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+        "consecutive_failures": 3,
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
         "last_success_at": "2027-01-01T03:52:01.920630+09:00",
         "error_category": "timeout",
         "timeout_stage": "robots"
       },
       "museum": {
         "consecutive_failures": 0,
-        "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-        "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+        "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+        "last_success_at": "2027-01-02T09:07:24.489146+09:00"
       }
     }
   },
   "source_health": {
     "seoul": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "gangseo": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "eunpyeong": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "government": {
-      "consecutive_failures": 2,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+      "consecutive_failures": 3,
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
       "last_success_at": "2027-01-01T03:52:01.920630+09:00",
       "error_category": "timeout",
       "timeout_stage": "robots"
     },
     "culture": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "retail": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "seoul_lifelong": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "emart24": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "sh": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "eshare": {
-      "consecutive_failures": 2,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+      "consecutive_failures": 3,
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
       "last_success_at": "2027-01-01T03:52:01.920630+09:00",
       "error_category": "timeout",
       "timeout_stage": "listing"
     },
     "emart24_events": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "kfes": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "groceries": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "health_notices": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     },
     "mof_press": {
-      "consecutive_failures": 2,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+      "consecutive_failures": 3,
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
       "last_success_at": "2027-01-01T03:52:01.920630+09:00",
       "error_category": "timeout",
       "timeout_stage": "robots"
     },
     "subscriptions": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
       "last_success_at": "2027-01-02T03:31:07.042566+09:00"
     },
     "mss_press": {
-      "consecutive_failures": 2,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+      "consecutive_failures": 3,
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
       "last_success_at": "2027-01-01T03:52:01.920630+09:00",
       "error_category": "timeout",
       "timeout_stage": "robots_cached"
     },
     "mafra_press": {
-      "consecutive_failures": 2,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+      "consecutive_failures": 3,
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
       "last_success_at": "2027-01-01T03:52:01.920630+09:00",
       "error_category": "timeout",
       "timeout_stage": "robots_cached"
     },
     "mmca": {
-      "consecutive_failures": 2,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
+      "consecutive_failures": 3,
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
       "last_success_at": "2027-01-01T03:52:01.920630+09:00",
       "error_category": "timeout",
       "timeout_stage": "robots"
     },
     "museum": {
       "consecutive_failures": 0,
-      "last_attempt_at": "2027-01-02T07:52:47.183636+09:00",
-      "last_success_at": "2027-01-02T07:52:47.183636+09:00"
+      "last_attempt_at": "2027-01-02T09:07:24.489146+09:00",
+      "last_success_at": "2027-01-02T09:07:24.489146+09:00"
     }
   },
   "run_context": {
@@ -7787,14 +7787,14 @@
     "expected_collection_at": "2027-01-02T00:37:00+09:00",
     "scheduled_run_confirmed": false
   },
-  "run_id": "53212153219",
+  "run_id": "53220559708",
   "review_queue": [
     {
       "id": "c3d51d68c6d585fcf267db6d",
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7802,7 +7802,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-06T06:53:48.491313+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7818,7 +7818,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7826,7 +7826,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7834,7 +7834,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7842,7 +7842,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7850,7 +7850,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7858,7 +7858,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7866,7 +7866,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-26T15:41:58.919458+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7874,7 +7874,7 @@
       "source": "seoul",
       "reason": "body_changed",
       "first_seen_at": "2026-12-01T03:41:45.855438+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7890,7 +7890,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-01T15:49:09.545397+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7898,7 +7898,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-03T04:22:16.222757+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7906,7 +7906,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-03T04:22:16.222757+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7914,7 +7914,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-03T04:22:16.222757+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7930,7 +7930,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-05T03:42:11.115644+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7938,7 +7938,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-05T03:42:11.115644+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -7946,7 +7946,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-08T03:42:04.342198+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8010,7 +8010,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-12T03:42:03.112316+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8042,7 +8042,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-15T03:42:07.315196+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8058,7 +8058,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-17T03:42:01.308706+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8066,7 +8066,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-17T03:42:01.308706+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8074,7 +8074,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-17T03:42:01.308706+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8090,7 +8090,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-18T03:41:57.676765+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8098,7 +8098,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-19T03:42:00.253589+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8106,7 +8106,7 @@
       "source": "museum",
       "reason": "body_changed",
       "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8114,7 +8114,7 @@
       "source": "museum",
       "reason": "body_changed",
       "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8130,7 +8130,7 @@
       "source": "museum",
       "reason": "body_changed",
       "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8138,7 +8138,7 @@
       "source": "museum",
       "reason": "manual_review",
       "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8154,7 +8154,7 @@
       "source": "museum",
       "reason": "body_changed",
       "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8178,7 +8178,7 @@
       "source": "museum",
       "reason": "manual_review",
       "first_seen_at": "2026-12-20T09:44:37.624094+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8194,7 +8194,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-23T03:42:09.280589+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8210,7 +8210,7 @@
       "source": "retail",
       "reason": "manual_review",
       "first_seen_at": "2026-12-24T03:42:10.900517+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8242,7 +8242,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-24T03:42:10.900517+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8274,7 +8274,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-25T03:41:55.592391+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8282,7 +8282,7 @@
       "source": "retail",
       "reason": "manual_review",
       "first_seen_at": "2026-12-25T03:41:55.592391+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8298,7 +8298,7 @@
       "source": "sh",
       "reason": "body_changed",
       "first_seen_at": "2026-12-28T04:02:15.396191+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8330,7 +8330,7 @@
       "source": "seoul",
       "reason": "body_changed",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8338,7 +8338,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8354,7 +8354,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8370,7 +8370,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8378,7 +8378,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8386,7 +8386,7 @@
       "source": "sh",
       "reason": "body_changed",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8394,7 +8394,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8402,7 +8402,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8410,7 +8410,7 @@
       "source": "sh",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T18:21:27.171818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8426,7 +8426,7 @@
       "source": "sh",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T18:21:27.171818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8442,7 +8442,7 @@
       "source": "retail",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T18:21:27.171818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8458,7 +8458,7 @@
       "source": "health_notices",
       "reason": "title_changed",
       "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8474,7 +8474,7 @@
       "source": "retail",
       "reason": "manual_review",
       "first_seen_at": "2026-12-30T13:25:44.642035+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8482,7 +8482,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8490,7 +8490,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8498,7 +8498,7 @@
       "source": "culture",
       "reason": "manual_review",
       "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8506,7 +8506,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8514,7 +8514,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-31T03:42:18.553464+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8546,7 +8546,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8562,7 +8562,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8578,7 +8578,7 @@
       "source": "emart24",
       "reason": "body_changed",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8586,7 +8586,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8610,7 +8610,7 @@
       "source": "seoul",
       "reason": "ai_contradicted",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8650,7 +8650,7 @@
       "source": "seoul",
       "reason": "ai_contradicted",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8738,7 +8738,7 @@
       "source": "seoul",
       "reason": "ai_contradicted",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8778,7 +8778,7 @@
       "source": "seoul",
       "reason": "verification_expired",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8794,7 +8794,7 @@
       "source": "seoul",
       "reason": "ai_contradicted",
       "first_seen_at": "2026-11-05T13:12:05.196511+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8858,7 +8858,7 @@
       "source": "emart24_events",
       "reason": "title_changed",
       "first_seen_at": "2026-11-06T11:59:17.606935+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8866,7 +8866,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-11-06T11:59:17.606935+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -8970,7 +8970,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-14T06:32:04.589508+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9026,7 +9026,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-11-20T07:46:38.565654+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9042,7 +9042,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-24T03:41:53.083068+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9058,7 +9058,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T03:42:06.061618+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9066,7 +9066,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9074,7 +9074,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9082,7 +9082,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9090,7 +9090,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9098,7 +9098,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9106,7 +9106,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-11-25T12:21:42.735082+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9130,7 +9130,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-11-27T03:41:53.052628+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9154,7 +9154,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-11-28T03:41:54.277370+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9170,7 +9170,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-01T03:41:45.855438+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9218,7 +9218,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-01T03:41:45.855438+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9306,7 +9306,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-02T03:41:55.634913+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9338,7 +9338,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-03T15:07:01.725764+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9354,7 +9354,7 @@
       "source": "seoul_lifelong",
       "reason": "body_changed",
       "first_seen_at": "2026-12-03T17:45:43.678061+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9394,7 +9394,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-04T02:27:43.028947+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9594,7 +9594,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-10T03:41:54.664797+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9602,7 +9602,7 @@
       "source": "health_notices",
       "reason": "body_changed",
       "first_seen_at": "2026-12-10T03:41:54.664797+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9610,7 +9610,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-10T03:41:54.664797+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9634,7 +9634,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-11T03:41:58.994988+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9706,7 +9706,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-14T03:42:05.060221+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9730,7 +9730,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-16T03:41:56.345919+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9762,7 +9762,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2026-12-18T03:41:57.676765+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9850,7 +9850,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-23T03:42:09.280589+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9858,7 +9858,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-24T03:42:10.900517+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9874,7 +9874,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-29T04:12:17.916818+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9882,7 +9882,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9890,7 +9890,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9898,7 +9898,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9906,7 +9906,7 @@
       "source": "health_notices",
       "reason": "title_changed",
       "first_seen_at": "2026-12-30T03:42:08.271565+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9914,7 +9914,7 @@
       "source": "retail",
       "reason": "manual_review",
       "first_seen_at": "2026-12-31T13:30:27.923386+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9930,7 +9930,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9938,7 +9938,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9946,7 +9946,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9954,7 +9954,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9962,7 +9962,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9970,7 +9970,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9978,7 +9978,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9986,7 +9986,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -9994,7 +9994,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10002,7 +10002,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10010,7 +10010,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10018,7 +10018,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10026,7 +10026,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10034,7 +10034,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10042,7 +10042,7 @@
       "source": "seoul",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10050,7 +10050,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10058,7 +10058,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10066,7 +10066,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10074,7 +10074,7 @@
       "source": "health_notices",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10082,7 +10082,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10090,7 +10090,7 @@
       "source": "emart24_events",
       "reason": "manual_review",
       "first_seen_at": "2027-01-01T03:52:01.920630+09:00",
-      "last_seen_at": "2027-01-02T07:52:47.183636+09:00",
+      "last_seen_at": "2027-01-02T09:07:24.489146+09:00",
       "deadline": null
     },
     {
@@ -10892,7 +10892,7 @@
   "festivals": {
     "schema_version": 1,
     "source": "kfes",
-    "fetched_at": "2027-01-02T07:52:47.183636+09:00",
+    "fetched_at": "2027-01-02T09:07:24.489146+09:00",
     "notice": "한국관광공사 '대한민국 구석구석' 게시 정보입니다. 사람 검증 전이며 일정·요금은 바뀔 수 있으니 공식 안내를 확인하세요.",
     "items": [
       {
@@ -11224,7 +11224,7 @@
   "groceries": {
     "schema_version": 1,
     "source": "groceries",
-    "fetched_at": "2027-01-02T07:52:47.183636+09:00",
+    "fetched_at": "2027-01-02T09:07:24.489146+09:00",
     "notice": "KAMIS(aT)·축산물품질평가원이 조사한 전국 평균 소매가격입니다. 매장·산지·규격에 따라 실제 가격은 다르며, 사람 검증 전 공식 게시값을 그대로 옮겼습니다.",
     "produce": {
       "survey_date": "2026-12-31",
@@ -15359,507 +15359,507 @@
     ],
     "programs": [
       {
-        "district": "광진구",
         "status": "checked",
-        "center": "광진구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "광진구",
         "name": "대사증후군 검진",
+        "center": "광진구보건소",
         "url": "https://www.gwangjin.go.kr/health/main/contents.do?menuNo=300047"
       },
       {
-        "district": "광진구",
         "status": "checked",
-        "center": "광진구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "광진구",
         "name": "모바일 헬스케어",
+        "center": "광진구보건소",
         "url": "https://www.gwangjin.go.kr/health/main/contents.do?menuNo=300354"
       },
       {
-        "district": "광진구",
         "status": "checked",
-        "center": "광진구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "광진구",
         "name": "금연클리닉",
+        "center": "광진구보건소",
         "url": "https://www.gwangjin.go.kr/health/main/contents.do?menuNo=300071"
       },
       {
-        "district": "광진구",
         "status": "checked",
-        "center": "광진구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "광진구",
         "name": "임신 사전건강관리 지원",
+        "center": "광진구보건소",
         "url": "https://www.gwangjin.go.kr/health/main/contents.do?menuNo=300339"
       },
       {
-        "district": "동대문구",
         "status": "checked",
-        "center": "동대문구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "동대문구",
         "name": "결핵검사",
+        "center": "동대문구보건소",
         "url": "https://www.ddm.go.kr/health/contents.do?key=1208"
       },
       {
-        "district": "동대문구",
         "status": "checked",
-        "center": "동대문구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "동대문구",
         "name": "청년 1인가구 무료 건강검진",
+        "center": "동대문구보건소",
         "url": "https://www.ddm.go.kr/health/contents.do?key=3842"
       },
       {
-        "district": "동대문구",
         "status": "checked",
-        "center": "동대문구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "동대문구",
         "name": "대사증후군 관리",
+        "center": "동대문구보건소",
         "url": "https://www.ddm.go.kr/health/contents.do?key=1249"
       },
       {
-        "district": "동대문구",
         "status": "checked",
-        "center": "동대문구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "동대문구",
         "name": "모바일 헬스케어",
+        "center": "동대문구보건소",
         "url": "https://www.ddm.go.kr/health/contents.do?key=3339"
       },
       {
-        "district": "동대문구",
         "status": "checked",
-        "center": "동대문구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "동대문구",
         "name": "임신 사전건강관리 지원",
+        "center": "동대문구보건소",
         "url": "https://www.ddm.go.kr/health/contents.do?key=3785"
       },
       {
-        "district": "성북구",
         "status": "checked",
-        "center": "성북구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "성북구",
         "name": "대사증후군 관리",
+        "center": "성북구보건소",
         "url": "https://www.sb.go.kr/bogunso/contents.do?key=223"
       },
       {
-        "district": "성북구",
         "status": "checked",
-        "center": "성북구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "성북구",
         "name": "금연클리닉",
+        "center": "성북구보건소",
         "url": "https://www.sb.go.kr/bogunso/contents.do?key=221"
       },
       {
-        "district": "성북구",
         "status": "checked",
-        "center": "성북구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "성북구",
         "name": "임신 사전건강관리 지원",
+        "center": "성북구보건소",
         "url": "https://www.sb.go.kr/bogunso/contents.do?key=6742"
       },
       {
-        "district": "성북구",
         "status": "checked",
-        "center": "성북구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "성북구",
         "name": "임신준비 프로그램(신혼부부 건강검진)",
+        "center": "성북구보건소",
         "url": "https://www.sb.go.kr/bogunso/contents.do?key=230"
       },
       {
-        "district": "노원구",
         "status": "checked",
-        "center": "노원구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "노원구",
         "name": "대사증후군 관리",
+        "center": "노원구보건소",
         "url": "https://www.nowon.kr/health/healthIncrz/healthIncrz3/healthIncrz3_02.jsp"
       },
       {
-        "district": "노원구",
         "status": "checked",
-        "center": "노원구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "노원구",
         "name": "1인 청년가구 건강검진",
+        "center": "노원구보건소",
         "url": "https://www.nowon.kr/health/clnic/clnic3/clnic3_05.jsp"
       },
       {
-        "district": "서대문구",
         "status": "checked",
-        "center": "서대문구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "서대문구",
         "name": "내몸사랑 기초건강검진",
+        "center": "서대문구보건소",
         "url": "https://www.sdm.go.kr/health/contents/healthcheck/love"
       },
       {
-        "district": "서대문구",
         "status": "checked",
-        "center": "서대문구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "서대문구",
         "name": "무료건강검진",
+        "center": "서대문구보건소",
         "url": "https://www.sdm.go.kr/health/contents/healthcheck/free"
       },
       {
-        "district": "서대문구",
         "status": "checked",
-        "center": "서대문구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "서대문구",
         "name": "대사증후군 관리",
+        "center": "서대문구보건소",
         "url": "https://www.sdm.go.kr/health/contents/improve/metabolicSyndrome"
       },
       {
-        "district": "서대문구",
         "status": "checked",
-        "center": "서대문구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "서대문구",
         "name": "모바일 헬스케어",
+        "center": "서대문구보건소",
         "url": "https://www.sdm.go.kr/health/contents/improve/mobileHealthcare"
       },
       {
-        "district": "서대문구",
         "status": "checked",
-        "center": "서대문구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "서대문구",
         "name": "임신준비 지원",
+        "center": "서대문구보건소",
         "url": "https://www.sdm.go.kr/health/contents/healthbiz/maternal/prebabysup"
       },
       {
-        "district": "강서구",
         "status": "checked",
-        "center": "강서구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "강서구",
         "name": "대사증후군 관리",
+        "center": "강서구보건소",
         "url": "https://www.gangseo.seoul.kr/health/ht020103"
       },
       {
-        "district": "강서구",
         "status": "checked",
-        "center": "강서구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "강서구",
         "name": "임신 사전건강관리 지원",
+        "center": "강서구보건소",
         "url": "https://www.gangseo.seoul.kr/health/ht020231"
       },
       {
-        "district": "강서구",
         "status": "checked",
-        "center": "강서구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "강서구",
         "name": "마음건강검진 상담지원",
+        "center": "강서구보건소",
         "url": "https://www.gangseo.seoul.kr/health/ht020303"
       },
       {
-        "district": "강서구",
         "status": "checked",
-        "center": "강서구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "강서구",
         "name": "체력측정·운동상담(운동처방실)",
+        "center": "강서구보건소",
         "url": "https://www.gangseo.seoul.kr/health/ht020101"
       },
       {
-        "district": "구로구",
         "status": "checked",
-        "center": "구로구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "구로구",
         "name": "결핵검사",
+        "center": "구로구보건소",
         "url": "https://www.guro.go.kr/health/contents.do?key=1319"
       },
       {
-        "district": "구로구",
         "status": "checked",
-        "center": "구로구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "구로구",
         "name": "대사증후군 관리",
+        "center": "구로구보건소",
         "url": "https://www.guro.go.kr/health/contents.do?key=1392"
       },
       {
-        "district": "구로구",
         "status": "checked",
-        "center": "구로구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "구로구",
         "name": "모바일 헬스케어",
+        "center": "구로구보건소",
         "url": "https://www.guro.go.kr/health/contents.do?key=4077"
       },
       {
-        "district": "구로구",
         "status": "checked",
-        "center": "구로구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "구로구",
         "name": "임신 사전건강관리 지원",
+        "center": "구로구보건소",
         "url": "https://www.guro.go.kr/health/contents.do?key=1320"
       },
       {
-        "district": "구로구",
         "status": "checked",
-        "center": "구로구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "구로구",
         "name": "[구로형] 임신 준비 지원",
+        "center": "구로구보건소",
         "url": "https://www.guro.go.kr/health/contents.do?key=4527"
       },
       {
-        "district": "금천구",
         "status": "checked",
-        "center": "금천구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "금천구",
         "name": "결핵검사",
+        "center": "금천구보건소",
         "url": "https://www.geumcheon.go.kr/health/contents.do?key=1455"
       },
       {
-        "district": "금천구",
         "status": "checked",
-        "center": "금천구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "금천구",
         "name": "대사증후군 관리",
+        "center": "금천구보건소",
         "url": "https://www.geumcheon.go.kr/health/contents.do?key=1481"
       },
       {
-        "district": "금천구",
         "status": "checked",
-        "center": "금천구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "금천구",
         "name": "임신 사전건강관리 지원",
+        "center": "금천구보건소",
         "url": "https://www.geumcheon.go.kr/health/contents.do?key=4559"
       },
       {
-        "district": "금천구",
         "status": "checked",
-        "center": "금천구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "금천구",
         "name": "예비부부 건강검진",
+        "center": "금천구보건소",
         "url": "https://www.geumcheon.go.kr/health/contents.do?key=4620"
       },
       {
-        "district": "금천구",
         "status": "checked",
-        "center": "금천구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "금천구",
         "name": "마음건강검진 상담지원",
+        "center": "금천구보건소",
         "url": "https://www.geumcheon.go.kr/health/contents.do?key=4713"
       },
       {
-        "district": "영등포구",
         "status": "failed",
-        "center": "영등포구보건소",
         "checked_at": "2026-12-18T03:21:05.793700+09:00",
+        "district": "영등포구",
         "name": "청년 1인가구 건강검진",
+        "center": "영등포구보건소",
         "url": "https://www.ydp.go.kr/health/contents.do?key=6088"
       },
       {
-        "district": "영등포구",
         "status": "failed",
-        "center": "영등포구보건소",
         "checked_at": "2026-12-18T03:21:05.793700+09:00",
+        "district": "영등포구",
         "name": "간염검사",
+        "center": "영등포구보건소",
         "url": "https://www.ydp.go.kr/health/contents.do?key=3476"
       },
       {
-        "district": "영등포구",
         "status": "failed",
-        "center": "영등포구보건소",
         "checked_at": "2026-12-18T03:21:05.793700+09:00",
+        "district": "영등포구",
         "name": "체성분검사 및 운동상담",
+        "center": "영등포구보건소",
         "url": "https://www.ydp.go.kr/health/contents.do?key=3474"
       },
       {
-        "district": "영등포구",
         "status": "failed",
-        "center": "영등포구보건소",
         "checked_at": "2026-12-18T03:21:05.793700+09:00",
+        "district": "영등포구",
         "name": "대사증후군 관리",
+        "center": "영등포구보건소",
         "url": "https://www.ydp.go.kr/health/contents.do?key=3584"
       },
       {
-        "district": "영등포구",
         "status": "failed",
-        "center": "영등포구보건소",
         "checked_at": "2026-12-18T03:21:05.793700+09:00",
+        "district": "영등포구",
         "name": "골다공증 검사",
+        "center": "영등포구보건소",
         "url": "https://www.ydp.go.kr/health/contents.do?key=3611"
       },
       {
-        "district": "영등포구",
         "status": "failed",
-        "center": "영등포구보건소",
         "checked_at": "2026-12-18T03:21:05.793700+09:00",
+        "district": "영등포구",
         "name": "임신 준비 지원",
+        "center": "영등포구보건소",
         "url": "https://www.ydp.go.kr/health/contents.do?key=6073"
       },
       {
-        "district": "영등포구",
         "status": "failed",
-        "center": "영등포구보건소",
         "checked_at": "2026-12-18T03:21:05.793700+09:00",
+        "district": "영등포구",
         "name": "마음건강검진 상담지원",
+        "center": "영등포구보건소",
         "url": "https://www.ydp.go.kr/health/contents.do?key=5569"
       },
       {
-        "district": "관악구",
         "status": "checked",
-        "center": "관악구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "관악구",
         "name": "청년 1인가구 무료 건강검진",
+        "center": "관악구보건소",
         "url": "https://www.gwanak.go.kr/site/health/04/10403020000002024040504.jsp"
       },
       {
-        "district": "관악구",
         "status": "checked",
-        "center": "관악구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "관악구",
         "name": "대사증후군 관리",
+        "center": "관악구보건소",
         "url": "https://www.gwanak.go.kr/site/health/04/10401070000002016051301.jsp"
       },
       {
-        "district": "관악구",
         "status": "checked",
-        "center": "관악구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "관악구",
         "name": "모바일 헬스케어",
+        "center": "관악구보건소",
         "url": "https://www.gwanak.go.kr/site/health/05/10501120000002025032710.jsp"
       },
       {
-        "district": "관악구",
         "status": "checked",
-        "center": "관악구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "관악구",
         "name": "임신준비 지원",
+        "center": "관악구보건소",
         "url": "https://www.gwanak.go.kr/site/health/05/10502010600002024101710.jsp"
       },
       {
-        "district": "서초구",
         "status": "checked",
-        "center": "서초구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "서초구",
         "name": "임신 사전건강관리 지원",
+        "center": "서초구보건소",
         "url": "https://www.seocho.go.kr/site/sh/03/10304010300002024112109.jsp"
       },
       {
-        "district": "강남구",
         "status": "checked",
-        "center": "강남구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "강남구",
         "name": "대사증후군 관리(전문 관리센터)",
+        "center": "강남구보건소",
         "url": "https://health.gangnam.go.kr/web/business/promotion/sub02.do"
       },
       {
-        "district": "강남구",
         "status": "failed",
-        "center": "강남구보건소",
         "checked_at": "2026-12-29T03:21:08.325096+09:00",
+        "district": "강남구",
         "name": "모바일 헬스케어",
+        "center": "강남구보건소",
         "url": "https://health.gangnam.go.kr/web/business/promotion/sub03.do"
       },
       {
-        "district": "강남구",
         "status": "checked",
-        "center": "강남구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "강남구",
         "name": "금연클리닉",
+        "center": "강남구보건소",
         "url": "https://health.gangnam.go.kr/web/business/promotion/clinic/sub01.do"
       },
       {
-        "district": "강남구",
         "status": "checked",
-        "center": "강남구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "강남구",
         "name": "골밀도 검사",
+        "center": "강남구보건소",
         "url": "https://health.gangnam.go.kr/web/checkup/checkup/inspection/sub02.do"
       },
       {
-        "district": "강남구",
         "status": "checked",
-        "center": "강남구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "강남구",
         "name": "임신 사전건강관리 지원",
+        "center": "강남구보건소",
         "url": "https://health.gangnam.go.kr/web/business/moja/sub01.do"
       },
       {
-        "district": "송파구",
         "status": "checked",
-        "center": "송파구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "송파구",
         "name": "B형간염검사",
+        "center": "송파구보건소",
         "url": "https://www.songpa.go.kr/ehealth/contents.do?key=4500"
       },
       {
-        "district": "송파구",
         "status": "checked",
-        "center": "송파구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "송파구",
         "name": "C형간염검사",
+        "center": "송파구보건소",
         "url": "https://www.songpa.go.kr/ehealth/contents.do?key=4501"
       },
       {
-        "district": "송파구",
         "status": "checked",
-        "center": "송파구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "송파구",
         "name": "일반혈액검사",
+        "center": "송파구보건소",
         "url": "https://www.songpa.go.kr/ehealth/contents.do?key=4503"
       },
       {
-        "district": "송파구",
         "status": "checked",
-        "center": "송파구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "송파구",
         "name": "대사증후군 관리",
+        "center": "송파구보건소",
         "url": "https://www.songpa.go.kr/ehealth/contents.do?key=4558"
       },
       {
-        "district": "송파구",
         "status": "checked",
-        "center": "송파구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "송파구",
         "name": "금연클리닉",
+        "center": "송파구보건소",
         "url": "https://www.songpa.go.kr/ehealth/contents.do?key=4549"
       },
       {
-        "district": "송파구",
         "status": "checked",
-        "center": "송파구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "송파구",
         "name": "임신 사전건강관리 지원",
+        "center": "송파구보건소",
         "url": "https://www.songpa.go.kr/ehealth/contents.do?key=6154"
       },
       {
-        "district": "송파구",
         "status": "checked",
-        "center": "송파구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "송파구",
         "name": "마음건강검진 상담지원",
+        "center": "송파구보건소",
         "url": "https://www.songpa.go.kr/ehealth/contents.do?key=6082"
       },
       {
-        "district": "강동구",
         "status": "checked",
-        "center": "강동구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "강동구",
         "name": "대사증후군 관리",
+        "center": "강동구보건소",
         "url": "https://health.gangdong.go.kr/health/site/main/content/GD200800100"
       },
       {
-        "district": "강동구",
         "status": "checked",
-        "center": "강동구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "강동구",
         "name": "모바일 헬스케어",
+        "center": "강동구보건소",
         "url": "https://health.gangdong.go.kr/health/site/main/content/GD200800200"
       },
       {
-        "district": "강동구",
         "status": "checked",
-        "center": "강동구보건소",
         "checked_at": "2027-01-02T03:21:01.342265+09:00",
+        "district": "강동구",
         "name": "신혼부부 건강검진",
+        "center": "강동구보건소",
         "url": "https://health.gangdong.go.kr/health/site/main/content/GD00020080"
       },
       {
-        "district": "강동구",
         "status": "checked",
-        "center": "강동구보건소",
         "checked_at": "2026-12-31T03:21:07.114998+09:00",
+        "district": "강동구",
         "name": "임신 사전건강관리 지원",
+        "center": "강동구보건소",
         "url": "https://health.gangdong.go.kr/health/site/main/content/GD20010610"
       },
       {
-        "district": "강동구",
         "status": "checked",
-        "center": "강동구보건소",
         "checked_at": "2027-01-01T03:21:00.893239+09:00",
+        "district": "강동구",
         "name": "마음건강검진 상담지원",
+        "center": "강동구보건소",
         "url": "https://health.gangdong.go.kr/health/site/main/content/GD20060200"
       }
     ]
