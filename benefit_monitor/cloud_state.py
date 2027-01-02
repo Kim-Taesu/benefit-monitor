@@ -36,6 +36,8 @@ RESPONSE_KIND=re.compile(r'responses-(20\d\d-(?:0[1-9]|1[0-2])[ab])')
 
 def file_name(kind):
     if kind in FILES:return FILES[kind]
+    if isinstance(kind,str) and re.fullmatch(r'collection-(recovery|merged)-[0-9a-f]{40}',kind):
+        return 'ai-'+kind+'.age'
     match=RESPONSE_KIND.fullmatch(kind) if isinstance(kind,str) else None
     if match:return 'ai-responses-'+match.group(1)+'.age'
     raise ValueError('unknown cloud state file')

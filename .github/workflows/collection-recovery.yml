@@ -1,0 +1,44 @@
+name: Private collection recovery
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: benefit-private-recovery
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: >-
+      github.repository == 'Kim-Taesu/benefit-monitor' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.private == false &&
+      vars.BENEFIT_PAGES_ZERO_SPEND == 'confirmed' &&
+      vars.BENEFIT_RECOVERY_SHADOW == 'true' &&
+      vars.BENEFIT_PRIVATE_RECOVERY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      proof: ${{ steps.upload.outputs.proof }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python scripts/install_age.py
+      - id: upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ESHARE_API_KEY: ${{ secrets.ESHARE_API_KEY }}
+        run: python -m benefit_monitor.collection_merge
+  receipt:
+    needs: collect
+    if: needs.collect.outputs.proof != ''
+    name: Recovery ${{ needs.collect.outputs.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Encrypted recovery recorded'

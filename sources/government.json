@@ -5,6 +5,10 @@
   "name": "정부",
   "status": "active",
   "collect": {
+    "network": {
+      "diagnostics": true,
+      "deferred_retry": true
+    },
     "tier": "A",
     "domains": [
       "www.mss.go.kr",

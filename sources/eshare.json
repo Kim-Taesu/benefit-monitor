@@ -5,6 +5,10 @@
   "name": "공유누리 공공시설",
   "status": "active",
   "collect": {
+    "network": {
+      "diagnostics": true,
+      "deferred_retry": true
+    },
     "tier": "B",
     "domains": [
       "www.eshare.go.kr",

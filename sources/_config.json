@@ -10,6 +10,12 @@
     "paid_services_allowed": false
   },
   "body_checks_per_run": 5,
+  "collection_network": {
+    "retry_delay_seconds": 5,
+    "timeout_groups": {
+      "public_sources": ["government", "mss_press", "mafra_press", "mof_press", "mmca", "eshare"]
+    }
+  },
   "source_order": [
     "seoul",
     "gangseo",

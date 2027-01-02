@@ -72,7 +72,9 @@ class GroceryBaselinePublishTests(unittest.TestCase):
 
 class PublishTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
+        folder = Path(__file__).resolve().parents[1]/'.tools/verification-tmp'
+        folder.mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=folder)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.item = benefit(fee_status="paid", conditions="입장료 5,000원").data()
@@ -89,6 +91,24 @@ class PublishTests(unittest.TestCase):
 
     def run_export(self, now=NOW):
         return publish.run(self.root, now=now)
+
+    def test_recovery_failed_detail_stops_without_refreshing_approval(self):
+        from unittest.mock import patch
+        from test_auto_release import CID, record
+        from benefit_monitor import recovery_publish as rp
+        from benefit_monitor import auto_release
+        approved = {CID: record(review={'checked_at': (NOW-timedelta(hours=8)).isoformat()})}
+        data = dict(items=auto_release.public_items(approved, [], {'test':SOURCE}, NOW),
+                    operational_state={'items':{}, 'sources':{}})
+        self.assertEqual(len(data['items']), 1)
+        original = json.dumps(approved)
+        with patch('benefit_monitor.official_reader.OfficialReader.read', side_effect=TimeoutError()) as read:
+            with self.assertRaisesRegex(ValueError, 'detail failure'):
+                rp.check_details(self.root, data, {'test':NOW.isoformat()}, NOW, (approved, []), 4)
+            read.assert_called_once()
+        self.assertEqual(json.dumps(approved), original)
+        with self.assertRaisesRegex(ValueError, 'no reserved checks'):
+            rp.check_details(self.root, data, {'test':NOW.isoformat()}, NOW, (approved, []), 0)
 
     def test_partial_outage_preserves_only_still_valid_approvals_without_redating(self):
         save(self.root/'sources.yaml', dict(sources=[dict(SOURCE,feed_url='https://official.example/feed')],max_age_days=7))

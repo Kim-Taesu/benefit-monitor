@@ -16,6 +16,10 @@ on:
         description: '승인된 공개 snapshot을 재검증해 배포'
         type: boolean
         default: false
+      recovery_origin:
+        description: '검증한 복구 원본의 암호문 SHA (자동 재게시 전용)'
+        type: string
+        default: ''
       snapshot_commit:
         description: 'briefing-data의 고정 commit SHA'
         type: string
@@ -44,7 +48,11 @@ concurrency:
 
 jobs:
   gate:
-    if: github.event.repository.private == false && vars.BENEFIT_PAGES_ZERO_SPEND == 'confirmed'
+    if: >-
+      github.event.repository.private == false && vars.BENEFIT_PAGES_ZERO_SPEND == 'confirmed' &&
+      (!inputs.recovery_origin || (inputs.deploy_approved_snapshot && !inputs.apply_takedowns &&
+       !inputs.external_schedule && github.ref == 'refs/heads/main' && vars.BENEFIT_RECOVERY_PUBLISH == 'true' &&
+       vars.BENEFIT_CLOUDFLARE_ENABLED == 'true' && vars.BENEFIT_GITHUB_PAGES_DISABLED == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -68,6 +76,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SCHEDULED: 'true'
+          BENEFIT_RECOVERY_SHADOW: ${{ vars.BENEFIT_RECOVERY_SHADOW }}
         run: python -m benefit_monitor.pipeline_timing --gate briefing-pages.yml
 
   build:
@@ -147,6 +156,7 @@ jobs:
         if: steps.briefing.outcome == 'success'
         continue-on-error: true
         env:
+          BENEFIT_RECOVERY_SHADOW: ${{ vars.BENEFIT_RECOVERY_SHADOW }}
           GH_TOKEN: ${{ github.token }}
         run: |
           python scripts/install_age.py
@@ -168,10 +178,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRIEFING_REPOSITORY: ${{ github.repository }}
         run: python -m benefit_monitor.mirror --apply-takedowns --repository "$BRIEFING_REPOSITORY"
+      - name: Check recovery approvals before staging
+        if: inputs.recovery_origin != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_ORIGIN: ${{ inputs.recovery_origin }}
+          SNAPSHOT_COMMIT: ${{ inputs.snapshot_commit }}
+        run: python -m benefit_monitor.recovery_publish guard
       - name: Validate and export the approved immutable snapshot
         if: github.event_name == 'workflow_dispatch' && inputs.deploy_approved_snapshot == true && inputs.apply_takedowns != true
         id: snapshot
-        continue-on-error: true
+        continue-on-error: ${{ !inputs.recovery_origin }}
         env:
           GH_TOKEN: ${{ github.token }}
           BRIEFING_REPOSITORY: ${{ github.repository }}
@@ -305,6 +322,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_BOOTSTRAP: ${{ vars.BENEFIT_CLOUDFLARE_BOOTSTRAP }}
         run: python -m scripts.cloudflare_release preflight
+      - name: Confirm current recovery immediately before deployment
+        if: inputs.recovery_origin != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_ORIGIN: ${{ inputs.recovery_origin }}
+          SNAPSHOT_COMMIT: ${{ inputs.snapshot_commit }}
+        run: python -m benefit_monitor.recovery_publish guard
       - name: Deploy the dedicated Worker
         working-directory: deployment/cloudflare
         env:
@@ -317,6 +341,13 @@ jobs:
           ./node_modules/.bin/wrangler deploy
       - name: Verify the release served by ktslab.xyz
         run: python -m scripts.cloudflare_release verify
+      - name: Compare live recovery coverage and item cutoffs
+        if: inputs.recovery_origin != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_ORIGIN: ${{ inputs.recovery_origin }}
+          SNAPSHOT_COMMIT: ${{ inputs.snapshot_commit }}
+        run: python -m benefit_monitor.recovery_publish verify
       - name: Fail the run when collection failed, after deploying the warning
         env:
           COLLECTION_OUTCOME: ${{ needs.build.outputs.collection_outcome }}

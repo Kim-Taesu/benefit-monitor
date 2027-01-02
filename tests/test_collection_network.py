@@ -1,10 +1,12 @@
 import io
 import json
+import socket
+import ssl
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import nullcontext, redirect_stderr
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError, URLError
 
 from benefit_monitor import cli, collection_network as net, cost_policy, eshare_api
@@ -15,7 +17,7 @@ from test_mss_press import mss_source
 
 
 def listing(key, host):
-    return dict(mss_source(), id=key, name=key, routes=[], domains=[host],
+    return dict(mss_source(), id=key, name=key, network=dict(diagnostics=True, deferred_retry=True), routes=[], domains=[host],
                 html_url='https://'+host+'/list', keywords=['할인'], allow_empty=True)
 
 
@@ -35,7 +37,7 @@ class NetworkTests(unittest.TestCase):
                 patch.object(net,'sleep'), redirect_stderr(log):
             opener.return_value.open.side_effect = open_request
             root = Path(tmp)
-            save(root/'sources.yaml', dict(sources=sources, max_age_days=7, max_http_requests=budget))
+            save(root/'sources.yaml', dict(sources=sources, collection_network={'retry_delay_seconds':5}, max_age_days=7, max_http_requests=budget))
             report = cli.run(root, online=True, now=NOW)
             failures = load(root/'cache/collection_log.json', [])
         self.assertEqual(cost_policy.budget.used, len(calls))
@@ -70,14 +72,14 @@ class NetworkTests(unittest.TestCase):
 
     def test_denial_never_retried(self):
         cost_policy.reset(5)
-        with patch('urllib.request.build_opener') as opener, net.collecting(net.Source('government')):
+        with patch('urllib.request.build_opener') as opener, net.collecting(net.Source('government', diagnostics=True)):
             opener.return_value.open.side_effect = HTTPError('https://www.korea.kr/robots.txt',403,'',{},None)
             with self.assertRaises(HTTPError):
                 rss.fetch('https://www.korea.kr/robots.txt',['www.korea.kr'])
             self.assertEqual(opener.return_value.open.call_count, 1)
 
     def test_api_retry_shares_budget_and_keeps_key_out_of_logs(self):
-        request = net.Source('eshare')
+        request = net.Source('eshare', diagnostics=True, retry_delay=5)
         log = io.StringIO()
         with patch.object(eshare_api,'network_open',side_effect=[TimeoutError(), TimeoutError()]), \
                 patch.object(net,'sleep'), redirect_stderr(log):
@@ -89,6 +91,31 @@ class NetworkTests(unittest.TestCase):
         self.assertNotIn('sensitive',log.getvalue())
         self.assertNotIn('https://',log.getvalue())
 
+    def test_diagnostics_without_deferred_retry(self):
+        request = net.Source.from_config({'id': 'extra', 'network': {'diagnostics': True}}, {})
+        log = io.StringIO()
+        with net.collecting(request), redirect_stderr(log), net.attempt('robots', 1, cost_policy.RequestBudget()):
+            self.assertTrue(net.handlers())
+            self.assertTrue(net.retry_now('robots'))
+        self.assertIn('collection_http', log.getvalue())
+
+    def test_deferred_retry_without_transport_logging(self):
+        request = net.Source.from_config({'id': 'extra', 'network': {'deferred_retry': True}},
+                                         {'retry_delay_seconds': 9})
+        log = io.StringIO()
+        with patch.object(net, 'monotonic', return_value=10), patch.object(net, 'sleep') as sleep, redirect_stderr(log):
+            with net.collecting(request), self.assertRaises(net.Deferred):
+                self.assertFalse(net.handlers())
+                budget = net.api_budget(eshare_api.Budget, 10)
+                with net.attempt('listing', 1, budget):
+                    net.retry_now('api_first')
+            with net.collecting(request):
+                self.assertIs(net.api_budget(eshare_api.Budget, 10), budget)
+                with net.attempt('listing', 1, budget):
+                    self.assertFalse(net.retry_now('api_first'))
+            sleep.assert_called_once_with(9)
+        self.assertNotIn('collection_http', log.getvalue())
+
     def test_runner_header_rejects_user_text(self):
         header = '2027-01-02T00:00:00Z Region: us-west-2\n2027-01-02T00:00:00Z Cloud: AWS\n'
         self.assertIn('AWS · us-west-2',net.runner_summary(header))
@@ -98,41 +125,29 @@ class NetworkTests(unittest.TestCase):
 
 class TimingTests(unittest.TestCase):
     def transport(self, failure=None, proxy=False):
-        from unittest.mock import MagicMock
-        import socket
-        import ssl
         log = io.StringIO()
         ctx, first, second = MagicMock(), MagicMock(), MagicMock()
         first.connect.side_effect = TimeoutError('sensitive')
         addresses = [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', n)) for n in (1, 2)]
-        if failure == 'tcp':
-            second.connect.side_effect = TimeoutError('sensitive')
-        if failure == 'tls':
-            ctx.wrap_socket.return_value.do_handshake.side_effect = TimeoutError('sensitive')
-        if failure == 'certificate':
-            ctx.wrap_socket.return_value.do_handshake.side_effect = ssl.SSLCertVerificationError('sensitive')
+        error = {'dns': socket.gaierror, 'certificate': ssl.SSLCertVerificationError}.get(failure, TimeoutError)
         with patch('socket.getaddrinfo', return_value=addresses) as resolve, \
                 patch('socket.socket', side_effect=[first, second]), \
                 patch('http.client.HTTPConnection._tunnel') as tunnel, \
-                redirect_stderr(log), net.collecting(net.Source('government')):
-            if failure == 'dns':
-                resolve.side_effect = socket.gaierror('sensitive')
-            if failure == 'proxy_tunnel':
-                tunnel.side_effect = TimeoutError('sensitive')
+                redirect_stderr(log), net.collecting(net.Source('government', diagnostics=True)):
+            handshake = ctx.wrap_socket.return_value.do_handshake
+            if failure:
+                phases = {'dns': resolve, 'tcp': second.connect, 'proxy_tunnel': tunnel,
+                          'tls': handshake, 'certificate': handshake}
+                phases[failure].side_effect = error('sensitive')
             connection = net._Connection('proxy' if proxy else 'www.korea.kr', timeout=15, context=ctx)
             if proxy:
                 connection.set_tunnel('www.korea.kr')
-            def run():
-                with net.attempt('robots', 1, cost_policy.RequestBudget()):
-                    connection.connect()
-            if failure:
-                error = {'dns': socket.gaierror, 'certificate': ssl.SSLCertVerificationError}.get(failure, TimeoutError)
-                with self.assertRaises(error):
-                    run()
-            else:
-                run()
+            expected = self.assertRaises(error) if failure else nullcontext()
+            with expected, net.attempt('robots', 1, cost_policy.RequestBudget()):
+                connection.connect()
+            if not failure:
                 self.assertEqual(ctx.wrap_socket.call_args.kwargs['server_hostname'], 'www.korea.kr')
-                ctx.wrap_socket.return_value.do_handshake.assert_called_once()
+                handshake.assert_called_once()
             resolve.assert_called_once()
             if failure != 'dns':
                 first.close.assert_called_once()
@@ -169,18 +184,31 @@ class TimingTests(unittest.TestCase):
         event = self.transport('certificate')
         self.assertEqual((event['phase'], event['result']), ('tls', 'tls'))
 
+    def test_redirect_dns_failure_omits_previous_connection_timings(self):
+        log = io.StringIO()
+        addresses = [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', 443))]
+        with patch('socket.getaddrinfo', side_effect=[addresses, socket.gaierror()]), patch('socket.socket'), \
+                redirect_stderr(log), net.collecting(net.Source('government', diagnostics=True)), self.assertRaises(socket.gaierror), \
+                net.attempt('listing', 1, cost_policy.RequestBudget()):
+            for host in ('first', 'redirect'):
+                net._Connection(host, context=MagicMock()).connect()
+        event = json.loads(log.getvalue().split('collection_http ')[1])
+        self.assertEqual(event['phase'], 'dns')
+        self.assertFalse({'tcp_ms', 'tls_ms', 'tls_setup_ms', 'tcp_attempts'} & event.keys())
+        self.assertEqual(event['connections'], 2)
+
     def test_response_failures(self):
         for phase in ('headers', 'body'):
             log = io.StringIO()
-            with redirect_stderr(log), net.collecting(net.Source('eshare')), \
+            with redirect_stderr(log), net.collecting(net.Source('eshare', diagnostics=True, retry_delay=5)), \
                     self.assertRaises(TimeoutError), net.attempt('api_first', 1, cost_policy.RequestBudget()):
                 if phase == 'headers':
                     with patch('http.client.HTTPConnection.getresponse', side_effect=TimeoutError()):
                         net._Connection('localhost').getresponse()
                 else:
-                    with patch('io.BytesIO', autospec=True) as reader:
-                        reader.return_value.read.side_effect = TimeoutError()
-                        net.read(reader.return_value, 10)
+                    reader = MagicMock()
+                    reader.read.side_effect = TimeoutError()
+                    net.read(reader, 10)
             event = json.loads(log.getvalue().split('collection_http ')[1])
             self.assertEqual(event['phase'], phase)
             self.assertIn(phase + '_ms', event)

@@ -13,6 +13,7 @@ import argparse
 from datetime import timedelta
 import json
 import os
+import sys
 from urllib.request import Request, urlopen
 
 from .briefing import SEOUL, aware_time
@@ -49,14 +50,35 @@ def done_today(workflow, runs, self_id=None):
                and r.get('status') == 'completed' and r.get('conclusion') == 'success' for r in runs)
 
 
+def _step_window(step):
+    if step.get('conclusion') == 'success' and step.get('started_at') and step.get('completed_at'):
+        start, end = _kst(step['started_at']), _kst(step['completed_at'])
+        if end >= start:
+            return start, end
+
+
 def crawl_step(jobs):
-    """(started, finished) of a run's successful "Collect ..." step, None when it was skipped or failed."""
+    """Return the first successful collection window across the daily workflows."""
     for job in jobs.get('jobs', []):
         for step in job.get('steps', []):
-            if (str(step.get('name', '')).startswith('Collect') and step.get('conclusion') == 'success'
-                    and step.get('started_at') and step.get('completed_at')):
-                return _kst(step['started_at']), _kst(step['completed_at'])
+            if str(step.get('name', '')).startswith('Collect') and (window := _step_window(step)):
+                return window
     return None
+
+
+def collection_outputs(jobs):
+    """Use only the briefing build, never a test step or a different run attempt."""
+    build, = [job for job in jobs['jobs'] if job.get('name') == 'build']
+    if build.get('conclusion') == 'skipped':
+        return {'ran': 'false'}
+    step, = [s for s in build['steps'] if s.get('name') == 'Collect and export public briefing']
+    if build.get('conclusion') == 'success' and step.get('conclusion') == 'skipped':
+        return {'ran': 'false'}
+    window = _step_window(step)
+    if not window or type(build.get('id')) is not int or type(step.get('number')) is not int:
+        raise ValueError('missing or failed briefing collection step')
+    return dict(ran='true', job=build['id'], step=step['number'],
+                started=window[0].isoformat(), finished=window[1].isoformat())
 
 
 def crawl_window(get, now):
@@ -138,13 +160,66 @@ def gate(workflow, scheduled, get, now, self_id=None):
         return 'true'
 
 
+def backup_origin(get, now, self_id):
+    """Resolve only actual successful builds. Incomplete history is never evidence of no run."""
+    data = get('actions/workflows/' + BRIEFING + '/runs?branch=main&per_page=30')
+    day = now.astimezone(SEOUL).date()
+    rows = data['workflow_runs']
+    if not isinstance(rows, list) or (not rows and data.get('total_count')):
+        raise ValueError('missing history')
+    if len(rows) >= 30 and all(_kst(r['created_at']).date() >= day for r in rows):
+        raise ValueError('truncated history')
+    runs = [r for r in rows if str(r['id']) != str(self_id) and is_collection(BRIEFING, r)
+            and _kst(r['created_at']).date() == day]
+    if any(r['status'] != 'completed' or not r['conclusion'] for r in runs):
+        raise ValueError('collection in progress')
+    for run in runs:
+        if run['conclusion'] != 'success':
+            continue
+        rid, attempt = run['id'], run['run_attempt']
+        result = collection_outputs(get(f'actions/runs/{rid}/attempts/{attempt}/jobs'))
+        if result['ran'] == 'true':
+            if _kst(result['started']).date() != day or _kst(result['finished']) > now:
+                raise ValueError('collection outside day')
+            return rid, attempt
+    return None
+
+
+def backup_decision(get, now, self_id, config):
+    """Advisory only. Never turn a missing record into a fresh full collection."""
+    from .collection_recovery import decision, read_state
+    origin = backup_origin(get, now, self_id)
+    if origin is None:
+        return 'full'
+    state, _ = read_state(get)
+    blob = get('contents/ai-collection.age?ref=briefing-data')['sha']
+    return decision(config, state, now, origin, blob)[0]
+
+
 def main():
     from datetime import datetime
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--gate', required=True, choices=sorted(CRAWLS))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--gate', choices=sorted(CRAWLS))
+    mode.add_argument('--collection-step', action='store_true')
     args = parser.parse_args()
-    result = gate(args.gate, os.environ.get('SCHEDULED') == 'true', github_get(os.environ.get('GH_TOKEN', '')),
-                  datetime.now(SEOUL), os.environ.get('GITHUB_RUN_ID'))
+    if args.collection_step:
+        for key, value in collection_outputs(json.load(sys.stdin)).items():
+            print(f'{key}={value}')
+        return
+    from functools import cache
+    get = cache(github_get(os.environ.get('GH_TOKEN', '')))
+    scheduled = os.environ.get('SCHEDULED') == 'true'
+    now, self_id = datetime.now(SEOUL), os.environ.get('GITHUB_RUN_ID')
+    result = gate(args.gate, scheduled, get, now, self_id)
+    if scheduled and args.gate == BRIEFING and os.environ.get('BENEFIT_RECOVERY_SHADOW') == 'true':
+        try:
+            from .store import load
+            decision = backup_decision(get, now, self_id, load('sources.yaml', None))
+        except Exception:
+            decision = 'hold_unknown'
+        prefix = '::warning::' if decision.startswith('hold') else ''
+        print(prefix + 'backup_shadow=' + decision)
     print('run=' + result + (' (today already succeeded; skipped)' if result == 'false' else ''))
     output = os.environ.get('GITHUB_OUTPUT')
     if output:

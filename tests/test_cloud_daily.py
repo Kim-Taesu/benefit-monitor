@@ -79,6 +79,46 @@ class CloudDailyTests(unittest.TestCase):
         with patch.dict(os.environ,{'BENEFIT_AI_CLOUD':'0'}),patch.object(claude_trial,'load_key',return_value='local-key') as local:
             self.assertEqual(claude_trial.configured_key(self.root),'local-key');local.assert_called_once_with(self.root/'.env.claude','ANTHROPIC_API_KEY')
 
+    def test_private_merge_skips_completed_day_and_provider(self):
+        m = self.module()
+        completed = datetime.fromisoformat('2026-11-05T22:00:00+09:00')
+        store = self.fixture.store()
+        before = dict(self.fixture.remote.files)
+        with patch.object(m, 'configured_key', side_effect=AssertionError('provider key')), \
+                patch.object(m, 'daily', side_effect=AssertionError('daily')), \
+                patch.object(m.CloudSession, 'read_control', side_effect=AssertionError('ledger')), \
+                patch('benefit_monitor.collection_merge.merge', return_value={'status':'collection_merged'}) as merge:
+            result = m.cloud_run(self.root, now=completed, store=store, merge_only=True)
+            self.assertEqual(result['status'], 'collection_merged')
+            merge.assert_called_once()
+            for flags in [dict(check_only=False), dict(resume=True), dict(refresh_completed=True), dict(verify_auth=True)]:
+                with self.assertRaises(ValueError):
+                    m.cloud_run(self.root, now=completed, store=store, merge_only=True, **flags)
+            with patch.dict(os.environ, GITHUB_EVENT_NAME='schedule'), self.assertRaises(ValueError):
+                m.cloud_run(self.root, now=completed, store=store, merge_only=True)
+        self.assertEqual(before, self.fixture.remote.files)
+
+    def test_auto_republish_only_matches_recovery_attempt_and_never_opens_provider(self):
+        m = self.module()
+        store = self.fixture.store()
+        state = dict(record=dict(blob='a'*40), claims={'a'*40:dict(producer=[21,1])})
+        with patch.dict(os.environ, GITHUB_EVENT_NAME='workflow_run', BENEFIT_RECOVERY_PUBLISH='true',
+                        RECOVERY_RUN='21', RECOVERY_ATTEMPT='1'), \
+                patch.object(m,'configured_key',side_effect=AssertionError('provider')), \
+                patch.object(m.CloudSession,'read_control',side_effect=AssertionError('ledger')), \
+                patch('benefit_monitor.collection_recovery.read_state',return_value=(state,None)), \
+                patch('benefit_monitor.collection_merge.merge') as merge, \
+                patch('benefit_monitor.recovery_publish.deliver',return_value={'status':'dispatched_not_yet_verified'}) as send:
+            result = m.cloud_run(self.root, now=NOW, store=store, republish=True)
+            self.assertEqual(result['status'], 'dispatched_not_yet_verified')
+            for key,value in [('RECOVERY_ATTEMPT','2'), ('RECOVERY_RUN','22')]:
+                with patch.dict(os.environ,{key:value}):
+                    self.assertEqual(m.cloud_run(self.root, now=NOW, store=store, republish=True)['status'], 'no_new_recovery')
+            with patch.dict(os.environ, BENEFIT_RECOVERY_PUBLISH='false'), self.assertRaises(ValueError):
+                m.cloud_run(self.root, now=NOW, store=store, republish=True)
+            merge.assert_called_once()
+            send.assert_called_once()
+
     def test_check_only_and_completed_day_never_collect(self):
         m=self.module()
         with patch.object(m,'daily',side_effect=AssertionError('must not collect')):

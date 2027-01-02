@@ -358,7 +358,7 @@ def verify_provider_key(key, model):
         raise ValueError(f'{provider.name} authentication check unavailable') from None
 
 
-def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,probe_only=False,close_unresolved=False,investigate=True,refresh_completed=False,verify_auth=False):
+def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,probe_only=False,close_unresolved=False,investigate=True,refresh_completed=False,verify_auth=False,merge_only=False,republish=False):
     trusted_environment()
     if type(refresh_completed) is not bool:raise ValueError('refresh_completed must be boolean')
     if refresh_completed and (check_only or resume or retry or probe_only or close_unresolved):raise ValueError('manual refresh requires execute without recovery flags')
@@ -368,6 +368,30 @@ def cloud_run(root,now=None,check_only=True,store=None,resume=False,retry=False,
     now=now.astimezone(SEOUL)
     if not check_only and os.environ.get('GITHUB_REF')!='refs/heads/main':raise ValueError('paid cloud execution requires main')
     store=store or GitHubStateStore(root,os.environ.get('GH_TOKEN',''),AgeState(root,safe_path(root,'.tools/cloud-state/identity.txt')))
+    if merge_only or republish:
+        event = os.environ.get('GITHUB_EVENT_NAME')
+        producer = None
+        if republish and event == 'workflow_run':
+            producer = [int(os.environ['RECOVERY_RUN']), int(os.environ['RECOVERY_ATTEMPT'])]
+        if ((event != 'workflow_dispatch' and not producer) or os.environ.get('GITHUB_REF') != 'refs/heads/main'
+                or not check_only or resume or retry or probe_only or close_unresolved or refresh_completed or verify_auth
+                or (merge_only and republish)):
+            raise ValueError('collection recovery requires an isolated main check')
+        from .collection_merge import merge
+        config = load(root/'sources.yaml', None)
+        if republish:
+            from . import collection_recovery, recovery_publish
+            if os.environ.get('BENEFIT_RECOVERY_PUBLISH') != 'true':
+                raise ValueError('recovery publication disabled')
+            state, _ = collection_recovery.read_state(store._api)
+            claim = state['claims'].get(state['record']['blob'], {})
+            if producer and (claim.get('producer') != producer or claim.get('publication')):
+                return {'status':'no_new_recovery'}
+        public_sha = restore_public(root, store, now)
+        result = merge(store, config, now, public_sha)
+        if republish:
+            return recovery_publish.deliver(root, store, now, public_sha, producer)
+        return result
     preflight=CloudSession.read_control(root,store)
     # Trusted runner applies the approved limit revision once with its short-lived token.
     revised=preflight.apply_limit_revision()

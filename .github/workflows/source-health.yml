@@ -23,42 +23,36 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Skip when the briefing run did not collect
-        # A scheduled or Cloudflare run whose gate found today's collection already done skips
-        # its build job; the published report then predates that run by design (2026-11-24).
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Identify the actual collection step
         id: collected
         if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs")
-          build=$(jq -ce '.jobs[] | select(.name == "build")' <<< "$jobs")
-          step=$(jq -c '[.steps[]? | select(.name == "Collect and export public briefing")][0]' <<< "$build")
-          if [[ $(jq -r .conclusion <<< "$build") == skipped ]] ||
-             [[ $(jq -r .conclusion <<< "$build") == success && $(jq -r .conclusion <<< "$step") == skipped ]]; then
-            echo "ran=false" >> "$GITHUB_OUTPUT"
-            echo "목록 수집을 건너뛴 실행이라 출처 점검을 생략합니다." >> "$GITHUB_STEP_SUMMARY"
-          else
-            jq -e '.conclusion == "success" and .started_at and .completed_at' <<< "$step" >/dev/null
-            echo "ran=true" >> "$GITHUB_OUTPUT"
-            echo "started=$(jq -r .started_at <<< "$step")" >> "$GITHUB_OUTPUT"
-            echo "finished=$(jq -r .completed_at <<< "$step")" >> "$GITHUB_OUTPUT"
-            job=$(jq -er .id <<< "$build")
-            echo "수집 실행 $RUN_ID · 시도 $ATTEMPT · 코드 $HEAD_SHA · [실제 수집 로그]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/job/$job#step:$(jq -r .number <<< "$step"):1)" >> "$GITHUB_STEP_SUMMARY"
-            if [[ "$job" =~ ^[0-9]+$ ]]; then
-              # Only the hosted setup header. No metadata endpoint or added runner permissions.
-              (set +o pipefail
-               gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" --allow-escape-sequences 2>/dev/null |
-                 head -c 3000 | python3 -m benefit_monitor.collection_network >> "$GITHUB_STEP_SUMMARY"
-              ) || echo "수집 실행 환경 미확인" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          fi
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: '3.12'
+          set -eo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" |
+            python -m benefit_monitor.pipeline_timing --collection-step >> "$GITHUB_OUTPUT"
+      - name: Report skipped collection
+        if: steps.collected.outputs.ran == 'false'
+        run: echo "목록 수집을 건너뛴 실행이라 출처 점검을 생략합니다." >> "$GITHUB_STEP_SUMMARY"
+      - name: Link collection logs and report hosted runner
+        if: steps.collected.outputs.ran == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          JOB_ID: ${{ steps.collected.outputs.job }}
+          STEP_NUMBER: ${{ steps.collected.outputs.step }}
+        run: |
+          echo "수집 실행 $RUN_ID · 시도 $ATTEMPT · 코드 $HEAD_SHA · [실제 수집 로그]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/job/$JOB_ID#step:$STEP_NUMBER:1)" >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" --allow-escape-sequences 2>/dev/null |
+            head -c 3000 | python -m benefit_monitor.collection_network >> "$GITHUB_STEP_SUMMARY"
       - name: Read the published briefing from briefing-data
         if: steps.collected.outputs.ran != 'false'
         run: |

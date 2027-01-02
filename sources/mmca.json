@@ -5,6 +5,10 @@
   "name": "국립현대미술관",
   "status": "active",
   "collect": {
+    "network": {
+      "diagnostics": true,
+      "deferred_retry": true
+    },
     "tier": "A",
     "domains": [
       "www.mmca.go.kr"

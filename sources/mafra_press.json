@@ -5,6 +5,10 @@
   "name": "농림축산식품부 보도자료",
   "status": "active",
   "collect": {
+    "network": {
+      "diagnostics": true,
+      "deferred_retry": true
+    },
     "tier": "A",
     "domains": [
       "www.korea.kr"

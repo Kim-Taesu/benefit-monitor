@@ -78,6 +78,14 @@
         "feed_url"
       ],
       "properties": {
+        "network": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "diagnostics": {"type": "boolean"},
+            "deferred_retry": {"type": "boolean"}
+          }
+        },
         "tier": {
           "enum": [
             "A",

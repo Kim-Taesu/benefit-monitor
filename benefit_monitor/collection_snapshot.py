@@ -103,7 +103,8 @@ def upload(root, token, now=None):
     root = Path(root).resolve()
     now = now or datetime.now(SEOUL)
     raw = (root/SNAPSHOT).read_bytes()
-    if parse_today(raw, now) is None:
+    snapshot = parse_today(raw, now)
+    if snapshot is None:
         raise ValueError('no well-formed snapshot from today')
     store = GitHubStateStore(root, token, RecipientCrypto(root))
     try:
@@ -112,16 +113,32 @@ def upload(root, token, now=None):
         if 'http_404' not in str(error):
             raise
         lease = None
-    return store.write('collection', gzip.compress(raw, mtime=0), lease)
+    blob = store.write('collection', gzip.compress(raw, mtime=0), lease)
+    if os.environ.get('BENEFIT_RECOVERY_SHADOW') == 'true':
+        from .collection_recovery import metadata, record_upload
+        origin = int(os.environ['GITHUB_RUN_ID']), int(os.environ['GITHUB_RUN_ATTEMPT'])
+        info = metadata(load(root/'sources.yaml', None), snapshot, load(root/'report.json', None), origin, now)
+        usage = load(root/'cache/ai_review/http.json', {}).get('eshare_api', {})
+        reads = usage.get('used') if usage.get('date') == info['day'] else None
+        info['reads'] = reads if type(reads) is int and 0 <= reads <= 25 else None
+        record_upload(store, dict(info, blob=blob))
+    return blob
 
 
 def restore(store, now):
     """Today's snapshot from briefing-data, or None when missing, stale or unreadable."""
     try:
-        raw, _ = store.read('collection')
-        return parse_today(gzip.decompress(raw), now)
+        raw, blob = store.read('collection')
+        base = parse_today(gzip.decompress(raw), now)
     except (ValueError, OSError, EOFError):
         return None
+    if base is not None and os.environ.get('BENEFIT_USE_MERGED_COLLECTION') == 'true':
+        from .collection_merge import preferred
+        try:
+            return preferred(store, load(store.root/'sources.yaml', None), now, base, blob)
+        except (ValueError, TypeError, KeyError, AttributeError, OSError, EOFError):
+            print('::warning::unverified collection merge ignored')
+    return base
 
 
 def main():

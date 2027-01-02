@@ -5,6 +5,10 @@
   "name": "중소벤처기업부 보도자료",
   "status": "active",
   "collect": {
+    "network": {
+      "diagnostics": true,
+      "deferred_retry": true
+    },
     "tier": "A",
     "domains": [
       "www.korea.kr"

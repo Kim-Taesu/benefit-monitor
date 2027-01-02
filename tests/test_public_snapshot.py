@@ -235,4 +235,113 @@ class PublicSnapshotTests(unittest.TestCase):
         self.assertEqual((held['items'],seen),([],[]))
         self.assertNotIn('benefit_pick',held)
 
-if __name__=='__main__':unittest.main()
+
+class RecoveredSnapshotTests(unittest.TestCase):
+    setUp = topic_test.TopicPublicationTests.setUp
+
+    def test_rebuild_only_observations_and_keep_cutoffs(self):
+        from benefit_monitor import recovery_publish as rp
+        from test_pipeline import SOURCE
+        extra = dict(SOURCE, id='government', html_url='https://www.korea.kr/')
+        save(self.root/'sources.yaml', dict(sources=[SOURCE, extra], max_age_days=7))
+        raw = publish.payload(self.root, now=NOW)
+        stamp = (NOW+timedelta(hours=3)).isoformat()
+        result = rp.rebuild(self.root, raw, {'government':stamp}, NOW+timedelta(hours=3), ({}, []))
+        self.assertEqual(result['items'], raw['items'])
+        self.assertEqual(result['valid_through'], raw['valid_through'])
+        self.assertEqual(result['source_health']['government']['last_success_at'], stamp)
+        self.assertEqual(result['coverage']['sources'][1]['status'], 'checked')
+        self.assertTrue(result['coverage_incomplete'])
+        with self.assertRaises(ValueError):
+            rp.rebuild(self.root, result, {'government':stamp}, NOW+timedelta(hours=3), ({}, []))
+        with self.assertRaises(ValueError):
+            rp.rebuild(self.root, raw, {'government':stamp}, NOW+timedelta(hours=6), ({}, []))
+
+    def test_unexplained_loss_or_extension_stops(self):
+        from benefit_monitor import recovery_publish as rp
+        raw = publish.payload(self.root, now=NOW)
+        with self.assertRaises(ValueError):
+            rp.preserve(raw, dict(raw, items=[]), NOW, ({}, []))
+        changed = deepcopy(raw)
+        changed['items'][0]['display_until'] = (NOW+timedelta(days=100)).isoformat()
+        with self.assertRaises(ValueError):
+            rp.preserve(raw, changed, NOW, ({}, []))
+
+    def test_absent_takedowns_need_empty_history(self):
+        from unittest.mock import patch
+        from benefit_monitor import recovery_publish as rp
+        with patch.object(rp.public_snapshot, '_contents', side_effect=[{}, None]*3), \
+                patch('subprocess.run') as history:
+            history.return_value.stdout = '[]'
+            self.assertEqual(rp.current_auto(), ({}, []))
+            history.return_value.stdout = '[{"sha":"old"}]'
+            with self.assertRaises(ValueError):
+                rp.current_auto()
+            history.side_effect = OSError('unavailable')
+            with self.assertRaises(OSError):
+                rp.current_auto()
+
+    def test_last_minute_takedown_invalidates_deployment(self):
+        from unittest.mock import patch
+        from benefit_monitor import recovery_publish as rp
+        blob, commit, published, merged = ('a'*40,'b'*40,'c'*40,'d'*40)
+        state = dict(record=dict(blob=blob), claims={blob:dict(merged=merged,
+                     publication=dict(status='staged',commit=commit,sha=published))})
+        def revision(repo, name, *args):
+            return {'ai-collection.age':blob, 'ai-collection-merged-'+blob+'.age':merged,
+                    'briefing.json':published}[name]
+        with patch('scripts.cloudflare_release.blob_sha',side_effect=revision), \
+                patch.object(rp.public_snapshot,'_contents',return_value=state), \
+                patch.object(rp,'current_auto',side_effect=[({},[{'candidate_id':'removed'}]),({},[]) ]), \
+                self.assertRaisesRegex(ValueError, 'takedowns changed'):
+            rp.guard(self.root,NOW,blob,commit)
+
+    def test_failed_dispatch_resumes_same_stage_without_official_requests(self):
+        import os
+        from unittest.mock import patch
+        from test_pipeline import SOURCE
+        from test_cloud_state import FixtureCrypto,FixtureGitHub,blob_sha
+        from benefit_monitor import recovery_publish as rp, collection_merge, collection_recovery
+        from benefit_monitor.cloud_state import GitHubStateStore
+        extra = dict(SOURCE,id='government',html_url='https://www.korea.kr/')
+        save(self.root/'sources.yaml',dict(sources=[SOURCE,extra],max_age_days=7))
+        remote = FixtureGitHub()
+        store = GitHubStateStore(self.root, 'fixture', FixtureCrypto(), opener=remote)
+        blob = store.write('collection',collection_merge.encode({}),None)
+        delta = store.write('collection-recovery-'+blob,collection_merge.encode(dict(public_used=4)),None)
+        public = publish.payload(self.root,now=NOW)
+        public['groceries'] = dict(produce=dict(items=[{}]),meat=dict(items=[{}]))
+        remote.files['briefing.json'] = rp.content(public)
+        original = blob_sha(remote.files['briefing.json'])
+        merged = store.write('collection-merged-'+blob,collection_merge.encode({}),None)
+        claim = dict(delta=delta,code='d'*40,merged=merged,public_sha=original,public=9,producer=[3,1])
+        collection_recovery._write(store,dict(record=dict(blob=blob),claims={blob:claim}),None)
+        def mirror(root,repo,env,content,expected_sha):
+            self.assertEqual(expected_sha, original)
+            remote.files['briefing.json'] = content
+            return 'b'*40
+        def public_data(*args):
+            return json.loads(remote.files['briefing.json'])
+        with patch.dict(os.environ,GITHUB_SHA='d'*40,GITHUB_REF='refs/heads/main'), \
+                patch.object(collection_merge,'preferred',return_value={'recovered_at':{'government':NOW.isoformat()}}), \
+                patch.object(rp.public_snapshot,'_contents',side_effect=public_data), \
+                patch('benefit_monitor.groceries.sanitize',side_effect=lambda data,now:data), \
+                patch.object(rp,'current_auto',return_value=({},[])), \
+                patch('benefit_monitor.cloud_daily.mirror',side_effect=mirror) as write, \
+                patch.object(rp,'check_details',wraps=rp.check_details) as details, \
+                patch('benefit_monitor.cloud_daily.actions_request',side_effect=[TimeoutError(), None]) as dispatch:
+            with self.assertRaises(TimeoutError):
+                rp.deliver(self.root,store,NOW,original,[3,1])
+            result = rp.deliver(self.root,store,NOW,blob_sha(remote.files['briefing.json']))
+            self.assertEqual(result['status'],'dispatched_not_yet_verified')
+            self.assertEqual(dispatch.call_args_list[0],dispatch.call_args_list[1])
+            self.assertEqual(dispatch.call_args.kwargs['body']['inputs']['recovery_origin'],blob)
+            write.assert_called_once()
+            details.assert_called_once()
+            with self.assertRaises(ValueError):
+                rp.deliver(self.root,store,NOW,'f'*40)
+            self.assertEqual(dispatch.call_count,2)
+
+
+if __name__ == '__main__':
+    unittest.main()

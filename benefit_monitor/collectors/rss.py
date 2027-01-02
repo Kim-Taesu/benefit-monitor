@@ -16,7 +16,7 @@ class Redirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not official(newurl, self.domains):
             raise ValueError("Redirect outside official hosts")
-        cost_policy.budget.consume()
+        network.public_budget(cost_policy.budget).consume()
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 def fetch(url, domains, data=None, headers=None):
@@ -25,11 +25,12 @@ def fetch(url, domains, data=None, headers=None):
         raise ValueError("Unapproved URL")
     opener = urllib.request.build_opener(Redirect(domains), *network.handlers())
     stage = "robots" if urlsplit(url).path == "/robots.txt" else "listing"
+    budget = network.public_budget(cost_policy.budget)
     for attempt in range(2):
         try:
-            cost_policy.budget.consume()
+            budget.consume()
             request = urllib.request.Request(url, data=data, headers={**(headers or {}), "User-Agent": AGENT})
-            with network.attempt(stage, attempt+1, cost_policy.budget), opener.open(request, timeout=15) as r:
+            with network.attempt(stage, attempt+1, budget), opener.open(request, timeout=15) as r:
                 body = network.read(r, LIMIT+1)
                 if len(body) > LIMIT:
                     raise ValueError("Response too large")

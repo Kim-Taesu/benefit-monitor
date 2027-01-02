@@ -96,6 +96,10 @@
     {
       "id": "government",
       "name": "정부",
+      "network": {
+        "diagnostics": true,
+        "deferred_retry": true
+      },
       "tier": "A",
       "domains": [
         "www.mss.go.kr",
@@ -287,6 +291,10 @@
     {
       "id": "eshare",
       "name": "공유누리 공공시설",
+      "network": {
+        "diagnostics": true,
+        "deferred_retry": true
+      },
       "tier": "B",
       "domains": [
         "www.eshare.go.kr",
@@ -872,6 +880,10 @@
     {
       "id": "mss_press",
       "name": "중소벤처기업부 보도자료",
+      "network": {
+        "diagnostics": true,
+        "deferred_retry": true
+      },
       "tier": "A",
       "domains": [
         "www.korea.kr"
@@ -903,6 +915,10 @@
     {
       "id": "mafra_press",
       "name": "농림축산식품부 보도자료",
+      "network": {
+        "diagnostics": true,
+        "deferred_retry": true
+      },
       "tier": "A",
       "domains": [
         "www.korea.kr"
@@ -934,6 +950,10 @@
     {
       "id": "mof_press",
       "name": "해양수산부 보도자료",
+      "network": {
+        "diagnostics": true,
+        "deferred_retry": true
+      },
       "tier": "A",
       "domains": [
         "www.mof.go.kr"
@@ -1533,6 +1553,10 @@
     {
       "id": "mmca",
       "name": "국립현대미술관",
+      "network": {
+        "diagnostics": true,
+        "deferred_retry": true
+      },
       "tier": "A",
       "domains": [
         "www.mmca.go.kr"
@@ -1565,5 +1589,18 @@
     "mode": "free_public_only",
     "paid_services_allowed": false
   },
-  "body_checks_per_run": 5
+  "body_checks_per_run": 5,
+  "collection_network": {
+    "retry_delay_seconds": 5,
+    "timeout_groups": {
+      "public_sources": [
+        "government",
+        "mss_press",
+        "mafra_press",
+        "mof_press",
+        "mmca",
+        "eshare"
+      ]
+    }
+  }
 }

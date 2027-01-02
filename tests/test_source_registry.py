@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from benefit_monitor.collection_policy import validate_network
 from benefit_monitor.source_registry import build_config, load, validate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +66,21 @@ class SourceRegistryTests(unittest.TestCase):
         self.assertTrue(validate(bad_date, SCHEMA))
         flag = definition(); flag['collect']['ai_review'] = 'no'
         self.assertTrue(any('ai_review' in e for e in validate(flag, SCHEMA)))
+
+    def test_network_settings_reject_invalid_sources_and_flags(self):
+        config = build_config(ROOT)
+        settings = config['collection_network']
+        active = [row['id'] for row in config['sources']]
+        for members in (['government', 'unknown'], ['government', 'government'], ['government']):
+            with self.assertRaisesRegex(ValueError, 'timeout_groups'):
+                validate_network(dict(settings, timeout_groups={'group': members}), active)
+        for delay in (True, 4, '5'):
+            with self.assertRaisesRegex(ValueError, 'retry_delay_seconds'):
+                validate_network(dict(settings, retry_delay_seconds=delay), active)
+        for network in ({'diagnostics': 'false'}, {'defer_retry': True}):
+            item = definition()
+            item['collect']['network'] = network
+            self.assertTrue(validate(item, SCHEMA))
 
     def test_missing_order_entry_and_missing_code_path_fail_load(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:

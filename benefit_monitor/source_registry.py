@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+from .collection_policy import validate_network
+
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None), "integer": int}
 
@@ -96,6 +98,9 @@ def load(root=ROOT):
             definitions[definition["id"]] = definition
     order = settings.get("source_order", [])
     active = [key for key, d in definitions.items() if d["status"] == "active"]
+    if 'collection_network' in settings or any(
+            d.get('collect', {}).get('network', {}).get('deferred_retry') for d in definitions.values()):
+        validate_network(settings.get('collection_network'), active)
     if len(set(order)) != len(order) or sorted(order) != sorted(active):
         errors.append(f"_config.json source_order must list each active source once: missing {sorted(set(active) - set(order))}, extra {sorted(set(order) - set(active))}")
     if errors:

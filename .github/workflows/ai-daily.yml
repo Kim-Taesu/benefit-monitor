@@ -3,7 +3,7 @@ on:
   # Primary trigger: start right after the free briefing collection finishes.
   # GitHub schedules were delayed for hours or dropped (2026-11-04..06).
   workflow_run:
-    workflows: ['Daily benefit briefing']
+    workflows: ['Daily benefit briefing', 'Private collection recovery']
     types: [completed]
     branches: [main]
   schedule:
@@ -12,6 +12,14 @@ on:
     - cron: '*/15 0-14,21-23 * * *'
   workflow_dispatch:
     inputs:
+      republish_recovery:
+        description: '검증된 복구본 재게시 재개 (check_only 유지, 모델 호출 없음)'
+        type: boolean
+        default: false
+      merge_collection_only:
+        description: '당일 복구 자료만 비공개 병합 (check_only 유지, 모델 호출·게시 없음)'
+        type: boolean
+        default: false
       investigate_missing_conditions:
         description: '나들이 후보 추가 조사 (기본 활성, 하루 40회·월 원장 안, 후보당 최대 3회)'
         type: boolean
@@ -55,10 +63,21 @@ jobs:
       github.repository == 'Kim-Taesu/benefit-monitor' &&
       github.ref == 'refs/heads/main' &&
       github.event.repository.private == false &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         ((github.event.workflow_run.name == 'Daily benefit briefing' && github.event.workflow_run.display_title == '수집') ||
+          (github.event.workflow_run.name == 'Private collection recovery' && vars.BENEFIT_RECOVERY_PUBLISH == 'true')))) &&
+      (!(inputs.republish_recovery || github.event.workflow_run.name == 'Private collection recovery') ||
+       (vars.BENEFIT_RECOVERY_PUBLISH == 'true' && vars.BENEFIT_CLOUDFLARE_ENABLED == 'true' &&
+        vars.BENEFIT_GITHUB_PAGES_DISABLED == 'true')) &&
       vars.BENEFIT_PAGES_ZERO_SPEND == 'confirmed'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      REPUBLISH_RECOVERY: ${{ (inputs.republish_recovery || github.event.workflow_run.name == 'Private collection recovery') && 'true' || 'false' }}
+      BENEFIT_RECOVERY_PUBLISH: ${{ vars.BENEFIT_RECOVERY_PUBLISH }}
+      RECOVERY_RUN: ${{ github.event.workflow_run.id }}
+      RECOVERY_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
     permissions:
       contents: write
       actions: write
@@ -74,14 +93,16 @@ jobs:
       - name: Run bounded AI trial or check only
         env:
           BENEFIT_AI_MODEL: ${{ vars.BENEFIT_AI_MODEL || 'gpt-6-luna' }}
-          OPENAI_API_KEY: ${{ (vars.BENEFIT_AI_MODEL || 'gpt-6-luna') == 'gpt-6-luna' && secrets.OPENAI_API_KEY || '' }}
-          ANTHROPIC_API_KEY: ${{ vars.BENEFIT_AI_MODEL == 'claude-haiku-5-5' && secrets.ANTHROPIC_API_KEY || '' }}
+          MERGE_COLLECTION_ONLY: ${{ inputs.merge_collection_only && 'true' || 'false' }}
+          BENEFIT_USE_MERGED_COLLECTION: ${{ vars.BENEFIT_USE_MERGED_COLLECTION }}
+          OPENAI_API_KEY: ${{ !inputs.merge_collection_only && env.REPUBLISH_RECOVERY != 'true' && (vars.BENEFIT_AI_MODEL || 'gpt-6-luna') == 'gpt-6-luna' && secrets.OPENAI_API_KEY || '' }}
+          ANTHROPIC_API_KEY: ${{ !inputs.merge_collection_only && env.REPUBLISH_RECOVERY != 'true' && vars.BENEFIT_AI_MODEL == 'claude-haiku-5-5' && secrets.ANTHROPIC_API_KEY || '' }}
           BENEFIT_AI_STATE_IDENTITY: ${{ secrets.BENEFIT_AI_STATE_IDENTITY }}
           # 공유누리 OPEN API detail as the official body of 공유누리 resources (approved 2026-12-08).
-          ESHARE_API_KEY: ${{ secrets.ESHARE_API_KEY }}
+          ESHARE_API_KEY: ${{ !inputs.merge_collection_only && env.REPUBLISH_RECOVERY != 'true' && secrets.ESHARE_API_KEY || '' }}
           GH_TOKEN: ${{ github.token }}
           BENEFIT_AI_CLOUD: '1'
-          CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only && 'true' || 'false' }}
+          CHECK_ONLY: ${{ (github.event.workflow_run.name == 'Private collection recovery' || inputs.check_only) && 'true' || 'false' }}
           VERIFY_PROVIDER_AUTH: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_provider_auth && 'true' || 'false' }}
           RESUME_REVIEWED_HALT: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_reviewed_halt && 'true' || 'false' }}
           CLOSE_UNRESOLVED_RESERVATION: ${{ github.event_name == 'workflow_dispatch' && inputs.close_unresolved_reservation && 'true' || 'false' }}

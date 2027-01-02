@@ -30,6 +30,24 @@ python3 scripts/generate_sources.py                     # sources.yaml 다시 �
 
 모르는 값은 `unknown`으로 둔다. 추측으로 채우지 않는다.
 
+## 목록 수집의 통신 진단과 장애 경고
+
+[공통 설정](../sources/_config.json)의 `collection_network`와 각 출처의 `collect.network`를 수정한 후 `python3 scripts/generate_sources.py`로 반영한다. 목록 요청의 통신 시간만 확인하려면 해당 출처의 `collect` 안에 다음 항목을 넣는다.
+
+```json
+{
+  "network": {
+    "diagnostics": true,
+    "deferred_retry": false
+  }
+}
+```
+
+- 두 옵션의 기본값은 모두 `false`다. `diagnostics`는 공통 목록 수집 경로의 `collection_http` 기록을 켠다. 리다이렉트 시 `connections`는 연결 수, 단계별 시간은 마지막 연결 기준이며 `elapsed_ms`는 요청 시도 전체 시간이다.
+- `deferred_retry`는 첫 robots 또는 공유누리 첫 목록의 일시 장애에 대해 기존 두 번째 시점을 뒤로 옮긴다. `retry_delay_seconds`는 최초 실패 후 기다릴 최소 초이며 현재 5초다. 5초 미만은 허용하지 않는다. 요청 횟수와 예산은 바뀌지 않는다.
+- `timeout_groups`의 그룹별 목록은 서로 다른 활성 출처 ID 2개 이상으로 구성한다. 그룹 전체가 시간 초과로 실패하면 경고한다. 진단을 켜도 그룹 구성은 유지된다. 출처를 비활성화할 때는 해당 그룹에서도 제거한다.
+- 출처 점검은 실제 수집 단계의 실행 ID와 시간 범위를 공개본과 대조한다. `report_mismatch`가 뜨면 개별 출처 판정을 보류한다. 실제 수집을 생략한 실행은 점검도 생략한다.
+
 ## 출처 추가·변경
 
 1. `sources/<id>.json`을 만든다. 가장 비슷한 출처 파일을 복사해 시작한다.

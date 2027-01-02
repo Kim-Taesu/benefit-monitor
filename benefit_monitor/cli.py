@@ -20,6 +20,15 @@ from .models import Benefit
 from . import observability as obs
 from .briefing import build as build_briefing, write as write_briefing
 
+def listing_rows(source, now, robots, request):
+    with network.collecting(request):
+        if source.get("collector"):
+            return collect_public(source, now)
+        if source.get("feed_url"):
+            return collect(source)
+        return collect_html(source, robots)
+
+
 @obs.entry
 def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=False, ai_max_candidates=2, snapshot=None, ai_max_verify=0, ai_investigate=False, ai_discover=False):
     if ai_review and (type(ai_max_candidates) is not int or not 1<=ai_max_candidates<=40):raise ValueError("AI candidate limit 1..40")
@@ -57,6 +66,7 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         html_extra_pages = []
         html_robots = {}  # robots text of page-1 HTML listings read this run (collect_more reuses it)
         successful_sources = []
+        eshare_request = None
         subscription_time = None
         deferred = []
         waiting_hosts = set()
@@ -65,10 +75,7 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
             """Return True when handled (including a queued retry), False for a manual handoff."""
             host = urlsplit(s.get("html_url") or "").netloc
             try:
-                with network.collecting(request):
-                    rows = (collect_public(s, now) if s.get("collector") else
-                            collect(s) if s.get("feed_url") else collect_html(s, html_robots))
-                    incoming.extend(rows)
+                incoming.extend(listing_rows(s, now, html_robots, request))
                 successful_sources.append(s["id"])
                 return True
             except network.Deferred:
@@ -77,7 +84,10 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                 deferred.append((s, request))
                 return True
             except Exception as e:
-                failures.append(dict(source=s["id"], reason=type(e).__name__, **operations.error_info(e)))
+                info = operations.error_info(e)
+                if isinstance(getattr(e, "reason", None), ConnectionResetError):
+                    info["connection_reset"] = True
+                failures.append(dict(source=s["id"], reason=type(e).__name__, **info))
                 return False
 
         # AI auto-published records are rechecked every day, even when the AI run fails. The AI run reuses the
@@ -167,7 +177,9 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                                 failures.append(dict(source=s["id"], reason=type(e).__name__, **operations.error_info(e)))
                             continue
                         if online and (s.get("feed_url") or s.get("html_url") or s.get("collector")):
-                            request = network.Source(s["id"])
+                            request = network.Source.from_config(s, config.get("collection_network", {}))
+                            if s.get("collector") == "eshare":
+                                eshare_request = request
                             if urlsplit(s.get("html_url") or "").netloc in waiting_hosts:
                                 deferred.append((s, request))
                                 continue
@@ -285,6 +297,14 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
             operations.health(operational_state, successful_sources, failures, now)
             if subscription_time is not None:
                 operational_state["sources"]["subscriptions"]["last_success_at"] = min(subscription_time, now).isoformat()
+        elif isinstance(snapshot, dict) and snapshot.get("recovered_at"):
+            # Replaying a merge must not move the observation time or erase a newer failure.
+            for key, stamp in snapshot["recovered_at"].items():
+                observed = datetime.fromisoformat(stamp)
+                latest = operational_state["sources"].get(key, {}).get("last_attempt_at")
+                if (key in successful_sources and key in sources and observed <= now
+                        and (not latest or observed > datetime.fromisoformat(latest))):
+                    operations.health(operational_state, [key], [], observed)
         operations.classify_history(report, operational_state)
         if ai_result is not None:report["ai_review"] = ai_result
         if ai_review and discovery is not None:report["ai_discovery"] = discovery
@@ -298,6 +318,8 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         report["collection"] = dict(online=online, successful_sources=successful_sources,
                                   successful_districts=sum(d["status"] == "checked" and d.get("mode") == "live" for d in district_coverage))
         report["cost_policy"] = cost_policy.telemetry()
+        if eshare_request and eshare_request.api_budget is not None:
+            report["cost_policy"]["eshare_listing_requests"] = eshare_request.api_budget.used
         if ai_review:
             report["cost_policy"].update(before_verify=before_verify, verify=after_verify-before_verify,
                                          discovery=before_research-after_verify,
