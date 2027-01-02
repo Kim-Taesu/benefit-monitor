@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "subscriptions",
-  "fetched_at": "2027-01-02T03:31:07.042566+09:00",
+  "fetched_at": "2027-01-03T03:30:59.519533+09:00",
   "window_days": 14,
   "notice": "청약홈(한국부동산원) 청약 달력과 입주자모집공고 요약을 옮겼습니다. 신청 자격·당첨 가능성·층·호별 금액은 확인하지 않았으니 신청 전 모집공고문에서 확인하세요.",
   "items": [
@@ -193,7 +193,7 @@
         }
       ],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000608&pblancNo=2026000608&atchmnflSeqNo=2057047&atchmnflSn=10",
-      "trade_status": "unavailable",
+      "trade_status": "checked",
       "dong": "반포동"
     },
     {
@@ -365,7 +365,7 @@
         }
       ],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000652&pblancNo=2026000652&atchmnflSeqNo=2056991&atchmnflSn=7",
-      "trade_status": "unavailable",
+      "trade_status": "checked",
       "dong": "홍은동"
     },
     {
@@ -409,7 +409,7 @@
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026950104&pblancNo=2026950104&atchmnflSeqNo=2045146&atchmnflSn=4",
-      "trade_status": "unavailable",
+      "trade_status": "checked",
       "dong": "양평동6가"
     },
     {
@@ -474,7 +474,11 @@
           "general": 1,
           "special": 0,
           "price": 239400,
-          "trade": null
+          "trade": {
+            "amount": 220000,
+            "month": "2026-06",
+            "kind": "매매"
+          }
         },
         {
           "label": "84B",
@@ -483,12 +487,16 @@
           "general": 1,
           "special": 0,
           "price": 234600,
-          "trade": null
+          "trade": {
+            "amount": 220000,
+            "month": "2026-06",
+            "kind": "매매"
+          }
         }
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000651&pblancNo=2026000651&atchmnflSeqNo=2070058&atchmnflSn=2",
-      "trade_status": "unavailable",
+      "trade_status": "checked",
       "dong": "양평동1가"
     },
     {
@@ -633,7 +641,7 @@
         }
       ],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000613&pblancNo=2026000613&atchmnflSeqNo=2037012&atchmnflSn=9",
-      "trade_status": "unavailable",
+      "trade_status": "checked",
       "dong": "장안동"
     },
     {
@@ -677,7 +685,7 @@
       ],
       "special_kinds": [],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026910322&pblancNo=2026910322&atchmnflSeqNo=2048129&atchmnflSn=4",
-      "trade_status": "unavailable",
+      "trade_status": "checked",
       "dong": "황학동"
     },
     {
@@ -726,7 +734,11 @@
           "general": 4,
           "special": 5,
           "price": 49400,
-          "trade": null
+          "trade": {
+            "amount": 34435,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "59B",
@@ -735,7 +747,11 @@
           "general": 4,
           "special": 6,
           "price": 49300,
-          "trade": null
+          "trade": {
+            "amount": 34435,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "71A",
@@ -744,7 +760,11 @@
           "general": 1,
           "special": 0,
           "price": 53100,
-          "trade": null
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "71B",
@@ -753,7 +773,11 @@
           "general": 6,
           "special": 8,
           "price": 58500,
-          "trade": null
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "71C",
@@ -762,7 +786,11 @@
           "general": 2,
           "special": 0,
           "price": 58600,
-          "trade": null
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "71D",
@@ -771,7 +799,11 @@
           "general": 3,
           "special": 0,
           "price": 57800,
-          "trade": null
+          "trade": {
+            "amount": 54154,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "84A",
@@ -780,7 +812,11 @@
           "general": 3,
           "special": 1,
           "price": 64100,
-          "trade": null
+          "trade": {
+            "amount": 39300,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "84B",
@@ -789,7 +825,11 @@
           "general": 3,
           "special": 5,
           "price": 66000,
-          "trade": null
+          "trade": {
+            "amount": 39300,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         },
         {
           "label": "84C",
@@ -798,7 +838,11 @@
           "general": 1,
           "special": 0,
           "price": 62700,
-          "trade": null
+          "trade": {
+            "amount": 39300,
+            "month": "2026-12",
+            "kind": "분양권"
+          }
         }
       ],
       "special_kinds": [
@@ -828,7 +872,7 @@
         }
       ],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000636&pblancNo=2026000636&atchmnflSeqNo=2062088&atchmnflSn=8",
-      "trade_status": "unavailable"
+      "trade_status": "checked"
     },
     {
       "id": "2026000647",
@@ -959,7 +1003,7 @@
         }
       ],
       "notice_pdf": "https://static.applyhome.co.kr/ai/aia/getAtchmnfl.do?houseManageNo=2026000647&pblancNo=2026000647&atchmnflSeqNo=2080093&atchmnflSn=2",
-      "trade_status": "unavailable"
+      "trade_status": "checked"
     }
   ]
 }
