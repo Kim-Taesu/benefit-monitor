@@ -17,7 +17,7 @@ from .rss import AGENT, fetch
 from ..robots import allowed
 from ..operations import timeout_stage
 from ..validation import official
-from .. import cost_policy, eshare_api
+from .. import cost_policy, eshare_api, collection_network
 
 CANDIDATE = "공식 목록에서 발견한 후보. 상세 조건 검증 필요."
 
@@ -107,7 +107,7 @@ def collect_sh(source):
 def collect_eshare(source, now):
     """robots.txt disallows every 공유누리 page (2026-12-08), so the search page is no longer read; the
     issued OpenAPI lists Seoul courses and each candidate links its own official page (see eshare_api)."""
-    budget = eshare_api.Budget(eshare_api.COLLECT_LIMIT)
+    budget = collection_network.api_budget(eshare_api.Budget, eshare_api.COLLECT_LIMIT)
     picked, counts = eshare_api.education_candidates(eshare_api.key(), now, source["domains"], budget)
     print("eshare api: " + " ".join(f"{k}={v}" for k, v in counts.items()) + f" requests={budget.used}", file=sys.stderr)
     if not picked:

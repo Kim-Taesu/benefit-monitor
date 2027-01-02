@@ -23,3 +23,17 @@ test('failing sources warn on the card and the trust grade is explained in the d
  await ongoing.locator('.card-open').click();
  await expect(ongoing.getByRole('dialog').locator('.sheet-trust .grade-badge').first()).toHaveText('신뢰도 B');
 });
+
+test('수집 현황에서 실패한 출처의 마지막 성공과 남은 혜택을 확인한다',async({page})=>{
+ await page.clock.install({time:new Date(NOW)});
+ const data=snapshot([item()],{
+  coverage:{sources:[{source:'seoul',name:'서울시',status:'failed'}]},
+  source_health:{seoul:{consecutive_failures:1,last_success_at:'2026-11-03T06:05:00+09:00'}}
+ });
+ await page.route('**/briefing.json',route=>route.fulfill({json:data}));
+ await page.goto('./');
+ const panel=page.locator('.collection-details');
+ await panel.locator('summary').click();
+ await expect(panel).toContainText('마지막 수집 성공 2026.11.03 06:05 (KST)');
+ await expect(panel).toContainText('표시 기한이 남은 혜택 1건');
+});

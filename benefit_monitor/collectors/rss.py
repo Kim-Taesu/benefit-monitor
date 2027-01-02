@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 from ..validation import official
 from ..robots import allowed
-from .. import cost_policy
+from .. import cost_policy, collection_network as network
 
 AGENT = "BenefitMonitor/0.1"
 LIMIT = 2*1024*1024
@@ -23,24 +23,25 @@ def fetch(url, domains, data=None, headers=None):
     """GET, or POST when data is given (청약홈's own read-only lookups, approved 2026-11-17)."""
     if not official(url, domains):
         raise ValueError("Unapproved URL")
-    opener = urllib.request.build_opener(Redirect(domains))
+    opener = urllib.request.build_opener(Redirect(domains), *network.handlers())
+    stage = "robots" if urlsplit(url).path == "/robots.txt" else "listing"
     for attempt in range(2):
         try:
             cost_policy.budget.consume()
             request = urllib.request.Request(url, data=data, headers={**(headers or {}), "User-Agent": AGENT})
-            with opener.open(request, timeout=15) as r:
-                body = r.read(LIMIT+1)
+            with network.attempt(stage, attempt+1, cost_policy.budget), opener.open(request, timeout=15) as r:
+                body = network.read(r, LIMIT+1)
                 if len(body) > LIMIT:
                     raise ValueError("Response too large")
                 return body
         except urllib.error.HTTPError as e:
-            if e.code not in (502, 503, 504) or attempt:
+            if e.code not in (502, 503, 504) or attempt or not network.retry_now(stage):
                 raise
         except urllib.error.URLError as e:
-            if attempt or not isinstance(e.reason, (TimeoutError, ConnectionResetError)):
+            if attempt or not isinstance(e.reason, (TimeoutError, ConnectionResetError)) or not network.retry_now(stage):
                 raise
         except TimeoutError:
-            if attempt:
+            if attempt or not network.retry_now(stage):
                 raise
         time.sleep(1)
 

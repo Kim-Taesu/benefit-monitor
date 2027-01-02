@@ -32,12 +32,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          build=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs" --jq '[.jobs[] | select(.name == "build") | .conclusion][0] // "missing"')
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs")
+          build=$(jq -r '[.jobs[] | select(.name == "build") | .conclusion][0] // "missing"' <<< "$jobs")
           if [ "$build" = skipped ]; then
             echo "ran=false" >> "$GITHUB_OUTPUT"
             echo "수집을 건너뛴 실행(오늘 이미 성공)이라 출처 점검을 생략합니다." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "ran=true" >> "$GITHUB_OUTPUT"
+            job=$(jq -r '[.jobs[] | select(.name == "build") | .id][0] // empty' <<< "$jobs")
+            if [[ "$job" =~ ^[0-9]+$ ]]; then
+              # Only the hosted setup header. No metadata endpoint or added runner permissions.
+              (set +o pipefail
+               gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" --allow-escape-sequences 2>/dev/null |
+                 head -c 3000 | python3 -m benefit_monitor.collection_network >> "$GITHUB_STEP_SUMMARY"
+              ) || echo "수집 실행 환경 미확인" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:

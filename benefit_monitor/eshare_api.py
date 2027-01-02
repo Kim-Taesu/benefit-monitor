@@ -30,6 +30,7 @@ from .collectors.rss import AGENT, LIMIT
 from .research_probe import NoRedirect, RedirectBlocked
 from .validation import official
 from .operations import timeout_stage
+from . import collection_network as network
 
 ENV = "ESHARE_API_KEY"
 HOST = "www.eshare.go.kr"
@@ -65,7 +66,7 @@ def key():
 
 
 def network_open(request):
-    return build_opener(NoRedirect()).open(request, timeout=20)
+    return build_opener(NoRedirect(), *network.handlers()).open(request, timeout=20)
 
 
 def call(path, body, api_key, budget):
@@ -77,7 +78,7 @@ def call(path, body, api_key, budget):
                       headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": AGENT})
     try:
         with network_open(request) as response:
-            raw = response.read(LIMIT + 1)
+            raw = network.read(response, LIMIT + 1)
     except HTTPError as error:
         code = error.code
         error.close()
@@ -101,15 +102,18 @@ def call(path, body, api_key, budget):
 
 def _collect_call(path, body, api_key, budget):
     """Retry a read-only collection query once, charging both attempts."""
+    stage = "listing" if path == EDU_LIST else "detail"
     try:
-        return call(path, body, api_key, budget)
+        with network.attempt(stage, 1, budget):
+            return call(path, body, api_key, budget)
     except (TimeoutError, ConnectionResetError, URLError) as error:
         if isinstance(error, URLError) and not isinstance(error.reason, (TimeoutError, ConnectionResetError)):
             raise
-        if budget.used >= budget.limit:
+        if budget.used >= budget.limit or not network.retry_now("api_first" if stage == "listing" else stage):
             raise
     sleep(1)
-    return call(path, body, api_key, budget)
+    with network.attempt(stage, 2, budget):
+        return call(path, body, api_key, budget)
 
 
 def text(fragment):

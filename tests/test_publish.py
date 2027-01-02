@@ -90,6 +90,21 @@ class PublishTests(unittest.TestCase):
     def run_export(self, now=NOW):
         return publish.run(self.root, now=now)
 
+    def test_partial_outage_preserves_only_still_valid_approvals_without_redating(self):
+        save(self.root/'sources.yaml', dict(sources=[dict(SOURCE,feed_url='https://official.example/feed')],max_age_days=7))
+        last = (NOW-timedelta(days=1)).isoformat()
+        state = dict(schema_version=1, items={}, sources={'test':dict(
+            consecutive_failures=1, last_success_at=last, last_attempt_at=NOW.isoformat(), error_category='timeout')})
+        self.report['collection'].update(successful_sources=[], successful_districts=1)
+        data = publish.payload(self.root, report=self.report, state=state, now=NOW)
+        self.assertEqual(data['coverage']['sources'][0]['status'], 'failed')
+        self.assertEqual(data['source_health']['test']['last_success_at'], last)
+        self.assertEqual(data['items'][0]['verified_at'], self.item['verified_at'])
+        self.assertEqual(data['items'][0]['display_until'], '2026-11-02T07:00:00+09:00')
+        later = NOW + timedelta(days=7)
+        self.report['verified_at'] = later.isoformat()
+        self.assertEqual(publish.payload(self.root,report=self.report,state=state,now=later)['items'], [])
+
     def test_operational_body_hold_withholds_old_approved_report_rows(self):
         from test_pipeline import benefit
         save(self.root/'cache/operational_state.json',{'schema_version':1,'items':{

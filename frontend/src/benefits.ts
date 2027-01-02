@@ -30,7 +30,7 @@ export interface Benefit {
  verified_at:string; display_until:string; valid_from:string|null; valid_until:string|null;
  deadline_at:string|null; validity_kind:string; fee_status:string; payment_terms:Record<string,string>; benefitValue:BenefitValue|null; review:Review;
 }
-export interface Coverage { name:string; source?:string; status:string; scope?:string; verified_count?:number }
+export interface Coverage { name:string; source?:string; status:string; scope?:string; verified_count?:number; lastSuccess?:string; visibleCount?:number }
 export interface Briefing {
  state:string; items:Benefit[]; generatedAt:string; sourceReportAt:string|null; validThrough:string|null;
  sources:Coverage[]; districts:Coverage[]; scope:string; runLabel:string; pending:number; withheldCount:number;
@@ -153,6 +153,12 @@ export function adapt(value:unknown,now=Date.now()):Briefing {
  const state=d.status==='collection_failed'?'collection_failed':text(d.status);
  const cov=object(d.coverage);const context=object(d.run_context);
  const result:Briefing={state,items:[],generatedAt:text(d.generated_at),sourceReportAt:text(d.source_report_at)||null,validThrough:text(d.valid_through)||null,sources:coverageRows(cov.sources),districts:coverageRows(cov.districts),scope:text(cov.scope),runLabel:({scheduled_refresh:'정기 실행에서 생성',manual_refresh:'수동 갱신 · 정기 실행 성공과 별도',pre_schedule_snapshot:'정기 수집 예정시각 이전 결과',unavailable:'수집 실행 결과 확인 불가'} as Record<string,string>)[text(context.status)]||'실행 유형 미확인',pending:Math.max(0,Number(object(d.withheld).pending)||0),withheldCount:0,aiQuality:aiQuality(d.ai_quality),sourceFailures:sourceFailures(d.source_health),carriedOver:state!=='collection_failed'&&until<=now,timing:state==='partial'?parseTiming(d.pipeline_timing,now):null};
+ const health=object(d.source_health);
+ for(const row of result.sources){
+  if(row.status!=='failed'||!row.source)continue;
+  const last=text(object(health[row.source]).last_success_at);
+  if(timestamp(last)<=generated)row.lastSuccess=last;
+ }
  if(state!=='partial')return result;
  const seen=new Set<string>();
  for(const raw of d.items) {
@@ -182,6 +188,10 @@ export function adapt(value:unknown,now=Date.now()):Briefing {
   for(const k of ['method','funding_source','excluded_methods','minimum_spend','limit'])if(typeof payment[k]==='string')paymentTerms[k]=payment[k];
   if(safeOfficial(payment.evidence_url,source))paymentTerms.evidence_url=text(payment.evidence_url);
   result.items.push({benefitValue,review,source,sourceName:sources[source].name,url:text(i.url),title:text(i.title),summary:text(i.summary),conditions:text(i.conditions),districts,regions,category:displayCategory({source,url:text(i.url),title:text(i.title),summary:text(i.summary)},labels.category),labels,verified_at:text(i.verified_at),display_until:text(i.display_until),valid_from:text(i.valid_from)||null,valid_until:text(i.valid_until)||null,deadline_at:text(i.deadline_at)||null,validity_kind:text(i.validity_kind),fee_status:text(i.fee_status),payment_terms:paymentTerms});
+ }
+ // Count only entries still passing the current display, approval and expiry checks.
+ for(const row of result.sources){
+  if(row.status==='failed')row.visibleCount=result.items.filter(i=>i.source===row.source).length;
  }
  return result;
 }

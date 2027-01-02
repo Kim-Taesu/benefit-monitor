@@ -1,0 +1,140 @@
+"""Bounded collection diagnostics. Never retain a URL, request body, API key or exception text."""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
+from http.client import HTTPSConnection
+import json
+import re
+import sys
+from time import monotonic, sleep
+from urllib.request import HTTPSHandler
+
+from . import operations
+
+TRACKED = frozenset(('government', 'mss_press', 'mafra_press', 'mof_press', 'mmca', 'eshare'))
+_current = ContextVar('collection_source', default=None)
+_event = ContextVar('collection_request', default=None)
+
+
+@dataclass
+class Source:
+    name: str
+    retry_at: float = 0
+    requests: int = 0
+    api_budget: object = None
+
+
+class Deferred(Exception):
+    """Move the existing second attempt to the end of the first pass."""
+
+
+@contextmanager
+def collecting(source):
+    token = _current.set(source if source.name in TRACKED else None)
+    try:
+        if source.retry_at:
+            source.requests = 0
+            sleep(max(0, source.retry_at - monotonic()))
+        yield
+    finally:
+        _current.reset(token)
+
+
+def api_budget(factory, limit):
+    source = _current.get()
+    if source is None:
+        return factory(limit)
+    if source.api_budget is None:
+        source.api_budget = factory(limit)
+    return source.api_budget
+
+
+def retry_now(stage):
+    """Only the first robots lookup or first API page can be replayed without repeating successful reads."""
+    source = _current.get()
+    if source is None or source.requests != 1 or stage not in ('robots', 'api_first'):
+        return True
+    if source.retry_at:
+        return False
+    source.retry_at = monotonic() + 5
+    print(f"collection_deferred source={source.name} stage={stage}", file=sys.stderr)
+    raise Deferred() from None
+
+
+@contextmanager
+def attempt(stage, number, budget):
+    source = _current.get()
+    if source is None:
+        yield
+        return
+    source.requests += 1
+    resumed = bool(source.retry_at and source.requests == 1)
+    event = dict(source=source.name, stage=stage, attempt=2 if resumed else number,
+                 phase='open', result='ok')
+    token = _event.set(event)
+    start = monotonic()
+    try:
+        yield
+    except Exception as error:
+        event['result'] = operations.error_info(error)['category']
+        raise
+    finally:
+        _event.reset(token)
+        event.update(elapsed_ms=int((monotonic()-start)*1000), remaining=budget.limit-budget.used)
+        print('collection_http ' + json.dumps(event), file=sys.stderr)
+
+
+@contextmanager
+def _phase(name):
+    event = _event.get()
+    if event is None:
+        yield
+        return
+    start = monotonic()
+    event['phase'] = name
+    try:
+        yield
+    finally:
+        key = name + '_ms'
+        event[key] = event.get(key, 0) + int((monotonic()-start)*1000)
+
+
+class _Connection(HTTPSConnection):
+    def connect(self):
+        with _phase('connect_tls'):
+            super().connect()
+        event = _event.get()
+        if event is not None:
+            event['phase'] = 'send'
+
+    def getresponse(self):
+        with _phase('headers'):
+            return super().getresponse()
+
+
+def handlers():
+    # Unrelated readers keep the standard transport unchanged.
+    return (TimedHTTPS(),) if _current.get() is not None else ()
+
+
+class TimedHTTPS(HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_Connection, req, context=self._context)
+
+
+def read(response, limit):
+    with _phase('body'):
+        return response.read(limit)
+
+
+def runner_summary(header):
+    # Only accept the hosted runner's setup header, never application log messages.
+    header = header[:3000].split('##[endgroup]', 1)[0]
+    def field(label):
+        match = re.search(r'(?m)^\S+Z ' + label + r': ([a-zA-Z0-9-]{1,40})\r?$', header)
+        return match[1] if match else 'unknown'
+    return f"수집 실행 환경 · {field('Cloud')} · {field('Region')}"
+
+
+if __name__ == '__main__':
+    print(runner_summary(sys.stdin.read(3000)))

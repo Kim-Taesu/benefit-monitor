@@ -10,7 +10,8 @@ from .collectors.rss import collect
 from .collectors.html import collect as collect_html
 from .collectors.districts import collect as collect_districts
 from .collectors.public import collect as collect_public
-from . import cost_policy
+from . import cost_policy, collection_network as network
+from urllib.parse import urlsplit
 from . import festivals
 from . import groceries
 from . import operations
@@ -57,6 +58,28 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
         html_robots = {}  # robots text of page-1 HTML listings read this run (collect_more reuses it)
         successful_sources = []
         subscription_time = None
+        deferred = []
+        waiting_hosts = set()
+
+        def collect_listing(s, request):
+            """Return True when handled (including a queued retry), False for a manual handoff."""
+            host = urlsplit(s.get("html_url") or "").netloc
+            try:
+                with network.collecting(request):
+                    rows = (collect_public(s, now) if s.get("collector") else
+                            collect(s) if s.get("feed_url") else collect_html(s, html_robots))
+                    incoming.extend(rows)
+                successful_sources.append(s["id"])
+                return True
+            except network.Deferred:
+                if host:
+                    waiting_hosts.add(host)
+                deferred.append((s, request))
+                return True
+            except Exception as e:
+                failures.append(dict(source=s["id"], reason=type(e).__name__, **operations.error_info(e)))
+                return False
+
         # AI auto-published records are rechecked every day, even when the AI run fails. The AI run reuses the
         # collection snapshot, so there the recheck goes first, before the AI stages take the shared HTTP
         # budget (2026-11-22: rechecked last, they ran out of budget and expired after 30 hours). The
@@ -144,13 +167,18 @@ def run(root, imports=None, online=False, now=None, ai_review=False, ai_execute=
                                 failures.append(dict(source=s["id"], reason=type(e).__name__, **operations.error_info(e)))
                             continue
                         if online and (s.get("feed_url") or s.get("html_url") or s.get("collector")):
-                            try:
-                                incoming.extend(collect_public(s, now) if s.get("collector") else collect(s) if s.get("feed_url") else collect_html(s, html_robots))
-                                successful_sources.append(s["id"])
+                            request = network.Source(s["id"])
+                            if urlsplit(s.get("html_url") or "").netloc in waiting_hosts:
+                                deferred.append((s, request))
                                 continue
-                            except Exception as e:
-                                failures.append(dict(source=s["id"], reason=type(e).__name__, **operations.error_info(e)))
+                            if collect_listing(s, request):
+                                continue
                         handoffs.append(dict(source=s["id"], routes=s["routes"], reason="official_detail_review_required"))
+                    # Resume failed first requests before optional page 2. Shared robots readers
+                    # follow their owner and reuse its result. No successful listing is replayed.
+                    for s, request in deferred:
+                        if not collect_listing(s, request):
+                            handoffs.append(dict(source=s["id"], routes=s["routes"], reason="official_detail_review_required"))
                     # Approved 2026-11-25: a second listing page for district_feed sources that ask for it, after
                     # every other source so it only uses budget the collection order left over.
                     if online and config.get("seoul_district_coverage"):
