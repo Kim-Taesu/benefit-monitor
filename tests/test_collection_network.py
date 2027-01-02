@@ -94,3 +94,93 @@ class NetworkTests(unittest.TestCase):
         self.assertIn('AWS · us-west-2',net.runner_summary(header))
         self.assertNotIn('AWS',net.runner_summary('##[endgroup]\n'+header))
         self.assertNotIn('sensitive',net.runner_summary('timestampZ Region: sensitive/?key'))
+
+
+class TimingTests(unittest.TestCase):
+    def transport(self, failure=None, proxy=False):
+        from unittest.mock import MagicMock
+        import socket
+        import ssl
+        log = io.StringIO()
+        ctx, first, second = MagicMock(), MagicMock(), MagicMock()
+        first.connect.side_effect = TimeoutError('sensitive')
+        addresses = [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', n)) for n in (1, 2)]
+        if failure == 'tcp':
+            second.connect.side_effect = TimeoutError('sensitive')
+        if failure == 'tls':
+            ctx.wrap_socket.return_value.do_handshake.side_effect = TimeoutError('sensitive')
+        if failure == 'certificate':
+            ctx.wrap_socket.return_value.do_handshake.side_effect = ssl.SSLCertVerificationError('sensitive')
+        with patch('socket.getaddrinfo', return_value=addresses) as resolve, \
+                patch('socket.socket', side_effect=[first, second]), \
+                patch('http.client.HTTPConnection._tunnel') as tunnel, \
+                redirect_stderr(log), net.collecting(net.Source('government')):
+            if failure == 'dns':
+                resolve.side_effect = socket.gaierror('sensitive')
+            if failure == 'proxy_tunnel':
+                tunnel.side_effect = TimeoutError('sensitive')
+            connection = net._Connection('proxy' if proxy else 'www.korea.kr', timeout=15, context=ctx)
+            if proxy:
+                connection.set_tunnel('www.korea.kr')
+            def run():
+                with net.attempt('robots', 1, cost_policy.RequestBudget()):
+                    connection.connect()
+            if failure:
+                error = {'dns': socket.gaierror, 'certificate': ssl.SSLCertVerificationError}.get(failure, TimeoutError)
+                with self.assertRaises(error):
+                    run()
+            else:
+                run()
+                self.assertEqual(ctx.wrap_socket.call_args.kwargs['server_hostname'], 'www.korea.kr')
+                ctx.wrap_socket.return_value.do_handshake.assert_called_once()
+            resolve.assert_called_once()
+            if failure != 'dns':
+                first.close.assert_called_once()
+                second.settimeout.assert_called_once_with(15)
+            if failure == 'tcp':
+                second.close.assert_called_once()
+            if failure in ('tls', 'certificate'):
+                ctx.wrap_socket.return_value.close.assert_called_once()
+        self.assertNotIn('sensitive', log.getvalue())
+        self.assertNotIn('127.0.0.1', log.getvalue())
+        return json.loads(log.getvalue().split('collection_http ')[1])
+
+    def test_transport_failure_phases(self):
+        for phase in ('dns', 'tcp', 'proxy_tunnel', 'tls'):
+            with self.subTest(phase=phase):
+                event = self.transport(phase, proxy=phase == 'proxy_tunnel')
+                self.assertEqual(event['phase'], phase)
+                for field in ('dns_ms', 'dns_tcp_ms', 'connect_tls_ms'):
+                    self.assertIn(field, event)
+                self.assertEqual('tcp_ms' in event, phase != 'dns')
+                self.assertEqual('tls_ms' in event, phase == 'tls')
+                self.assertEqual('tls_setup_ms' in event, phase == 'tls')
+
+    def test_address_fallback_and_tunnel(self):
+        for proxy in (False, True):
+            event = self.transport(proxy=proxy)
+            self.assertEqual(event['phase'], 'send')
+            self.assertEqual(event['tcp_attempts'], 2)
+            self.assertEqual('proxy_tunnel_ms' in event, proxy)
+            self.assertEqual(event['target'], 'proxy' if proxy else 'origin')
+            self.assertIn('tls_ms', event)
+
+    def test_certificate_rejection_is_tls(self):
+        event = self.transport('certificate')
+        self.assertEqual((event['phase'], event['result']), ('tls', 'tls'))
+
+    def test_response_failures(self):
+        for phase in ('headers', 'body'):
+            log = io.StringIO()
+            with redirect_stderr(log), net.collecting(net.Source('eshare')), \
+                    self.assertRaises(TimeoutError), net.attempt('api_first', 1, cost_policy.RequestBudget()):
+                if phase == 'headers':
+                    with patch('http.client.HTTPConnection.getresponse', side_effect=TimeoutError()):
+                        net._Connection('localhost').getresponse()
+                else:
+                    with patch('io.BytesIO', autospec=True) as reader:
+                        reader.return_value.read.side_effect = TimeoutError()
+                        net.read(reader.return_value, 10)
+            event = json.loads(log.getvalue().split('collection_http ')[1])
+            self.assertEqual(event['phase'], phase)
+            self.assertIn(phase + '_ms', event)

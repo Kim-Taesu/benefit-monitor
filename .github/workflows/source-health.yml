@@ -31,15 +31,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs")
-          build=$(jq -r '[.jobs[] | select(.name == "build") | .conclusion][0] // "missing"' <<< "$jobs")
-          if [ "$build" = skipped ]; then
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs")
+          build=$(jq -ce '.jobs[] | select(.name == "build")' <<< "$jobs")
+          step=$(jq -c '[.steps[]? | select(.name == "Collect and export public briefing")][0]' <<< "$build")
+          if [[ $(jq -r .conclusion <<< "$build") == skipped ]] ||
+             [[ $(jq -r .conclusion <<< "$build") == success && $(jq -r .conclusion <<< "$step") == skipped ]]; then
             echo "ran=false" >> "$GITHUB_OUTPUT"
-            echo "수집을 건너뛴 실행(오늘 이미 성공)이라 출처 점검을 생략합니다." >> "$GITHUB_STEP_SUMMARY"
+            echo "목록 수집을 건너뛴 실행이라 출처 점검을 생략합니다." >> "$GITHUB_STEP_SUMMARY"
           else
+            jq -e '.conclusion == "success" and .started_at and .completed_at' <<< "$step" >/dev/null
             echo "ran=true" >> "$GITHUB_OUTPUT"
-            job=$(jq -r '[.jobs[] | select(.name == "build") | .id][0] // empty' <<< "$jobs")
+            echo "started=$(jq -r .started_at <<< "$step")" >> "$GITHUB_OUTPUT"
+            echo "finished=$(jq -r .completed_at <<< "$step")" >> "$GITHUB_OUTPUT"
+            job=$(jq -er .id <<< "$build")
+            echo "수집 실행 $RUN_ID · 시도 $ATTEMPT · 코드 $HEAD_SHA · [실제 수집 로그]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/job/$job#step:$(jq -r .number <<< "$step"):1)" >> "$GITHUB_STEP_SUMMARY"
             if [[ "$job" =~ ^[0-9]+$ ]]; then
               # Only the hosted setup header. No metadata endpoint or added runner permissions.
               (set +o pipefail
@@ -59,5 +67,9 @@ jobs:
       - name: Compare source status with expectations
         if: steps.collected.outputs.ran != 'false'
         env:
-          STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
-        run: python -m benefit_monitor.source_check --briefing "$RUNNER_TEMP/briefing.json" ${STARTED_AT:+--started-at "$STARTED_AT"}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          STARTED_AT: ${{ steps.collected.outputs.started }}
+          FINISHED_AT: ${{ steps.collected.outputs.finished }}
+        run: |
+          python -m benefit_monitor.source_check --briefing "$RUNNER_TEMP/briefing.json" \
+            --run-id "$RUN_ID" --started-at "$STARTED_AT" --finished-at "$FINISHED_AT"

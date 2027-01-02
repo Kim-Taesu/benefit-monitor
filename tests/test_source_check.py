@@ -24,6 +24,14 @@ DEFS = [source('seoul'), source('seven', 'known_failing'), source('kt', 'manual'
 
 
 class SourceCheckTests(unittest.TestCase):
+    def test_other_run_or_later_collection_cannot_pass(self):
+        data = briefing({'seoul':'checked'}, run_id='123')
+        def check(run_id, end):
+            return evaluate([source('seoul')], data, NOW, run_id=run_id, finished_at=end)[0]
+        self.assertFalse(check('123', NOW))
+        self.assertTrue(check('124', NOW))
+        self.assertTrue(check('123', NOW - timedelta(minutes=25)))
+
     def test_expected_failures_and_manual_sources_pass(self):
         errors, warnings, rows = evaluate(DEFS, briefing(dict(seoul='checked', seven='failed', kt='not_connected')), NOW)
         self.assertEqual((errors, warnings), ([], []))
@@ -52,6 +60,18 @@ class SourceCheckTests(unittest.TestCase):
         self.assertTrue(any('predates' in e for e in evaluate(DEFS, before, NOW, started_at=NOW - timedelta(hours=1))[0]))
         failed = briefing({}, status='collection_failed')
         self.assertTrue(any('collection_failed' in e for e in evaluate(DEFS, failed, NOW)[0]))
+
+
+class TimeoutClusterTests(unittest.TestCase):
+    def test_only_all_six_failed_timeouts_trigger_cluster(self):
+        ids = ['government', 'mafra_press', 'mss_press', 'mof_press', 'mmca', 'eshare']
+        defs = [source(k) for k in ids]
+        report = briefing(dict.fromkeys(ids, 'failed'))
+        errors, warnings, _ = evaluate(defs, report, NOW)
+        self.assertEqual(len(errors), 6)
+        self.assertTrue(any('6개 출처' in w for w in warnings))
+        report['source_health']['eshare']['error_category'] = 'tls'
+        self.assertFalse(evaluate(defs, report, NOW)[1])
 
 
 if __name__ == '__main__':

@@ -13,25 +13,30 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .collection_network import TRACKED
 from .source_registry import ROOT, load
 from .operations import TIMEOUT_STAGES
 
 OK = ("checked", "cached")
 
 
-def evaluate(definitions, briefing, now, started_at=None, max_age_hours=30):
+def evaluate(definitions, briefing, now, started_at=None, max_age_hours=30, *, run_id=None, finished_at=None):
     errors, warnings, rows = [], [], []
     coverage = briefing.get("coverage") or {}
     reported = {row["source"]: row for row in coverage.get("sources", [])}
     health = briefing.get("source_health") or {}
     if briefing.get("status") == "collection_failed" or not reported:
         errors.append(f"collection: published status {briefing.get('status')!r} without source coverage")
+    if run_id and briefing.get("run_id") != run_id:
+        errors.append("collection: published report belongs to a different run")
     stamp = briefing.get("source_report_at")
     observed = datetime.fromisoformat(stamp) if stamp else None
     if observed is None:
         errors.append("collection: source_report_at missing")
     elif started_at and observed < started_at:
         errors.append(f"collection: published report {stamp} predates this collection run")
+    elif finished_at and observed >= finished_at + timedelta(seconds=1):
+        errors.append("collection: published report postdates this collection step")
     elif now - observed > timedelta(hours=max_age_hours):
         errors.append(f"collection: published report {stamp} is older than {max_age_hours}h")
     active = [d for d in definitions if d["status"] == "active"]
@@ -69,6 +74,10 @@ def evaluate(definitions, briefing, now, started_at=None, max_age_hours=30):
             warnings.append(f"{d['id']}: known failure recovered; set monitoring.expect to working")
         elif expect == "manual" and status != "not_connected":
             warnings.append(f"{d['id']}: manual source reported {status}; review monitoring.expect")
+    timed_out = {r["source"] for r in rows if r["source"] in TRACKED and r["status"] == "failed"
+                 and (r["category"] or "").split("/")[0] == "timeout"}
+    if timed_out == TRACKED:
+        warnings.append("6개 출처 동시 시간 초과 · 수집 로그 collection_http의 dns, tcp, proxy_tunnel, tls, headers, body 단계와 실행 지역 확인")
     for group in robots_groups.values():
         if any(stage == "robots_cached" for _, stage in group) and sum(stage == "robots" for _, stage in group) == 1:
             warnings.append(f"공유 robots 시간 초과 1건 · 영향 {len(group)}곳 · " + ", ".join(k for k, _ in group))
@@ -98,6 +107,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--briefing", type=Path, required=True)
     parser.add_argument("--started-at", help="ISO time the collection run started; older reports fail")
+    parser.add_argument("--run-id")
+    parser.add_argument("--finished-at")
     parser.add_argument("--max-age-hours", type=int, default=30)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
@@ -105,8 +116,12 @@ def main(argv=None):
     briefing = json.loads(args.briefing.read_text(encoding="utf-8"))
     now = datetime.now().astimezone()
     started = datetime.fromisoformat(args.started_at.replace("Z", "+00:00")) if args.started_at else None
-    errors, warnings, rows = evaluate(definitions, briefing, now, started, args.max_age_hours)
+    finished = datetime.fromisoformat(args.finished_at) if args.finished_at else None
+    errors, warnings, rows = evaluate(definitions, briefing, now, started, args.max_age_hours,
+                                      run_id=args.run_id, finished_at=finished)
     text = summary(errors, warnings, rows, len((briefing.get("coverage") or {}).get("districts", [])))
+    if args.run_id:
+        text += f"\n수집 실행 {args.run_id} · 공개본 수집 시각 {briefing.get('source_report_at') or '미확인'}\n"
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:

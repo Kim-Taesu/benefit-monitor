@@ -2,9 +2,10 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from http.client import HTTPSConnection
+from http.client import HTTPConnection, HTTPSConnection
 import json
 import re
+import socket
 import sys
 from time import monotonic, sleep
 from urllib.request import HTTPSHandler
@@ -100,10 +101,65 @@ def _phase(name):
 
 
 class _Connection(HTTPSConnection):
-    def connect(self):
-        with _phase('connect_tls'):
-            super().connect()
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = self._open_tcp
+
+    def _open_tcp(self, address, timeout, source_address):
+        # Match create_connection's ordered fallback without a second DNS lookup.
         event = _event.get()
+        with _phase('dns_tcp'):
+            with _phase('dns'):
+                addresses = socket.getaddrinfo(*address, 0, socket.SOCK_STREAM)
+            last_error = None
+            with _phase('tcp'):
+                for family, kind, proto, _, endpoint in addresses:
+                    if event is not None:
+                        event['tcp_attempts'] = event.get('tcp_attempts', 0) + 1
+                    sock = None
+                    try:
+                        sock = socket.socket(family, kind, proto)
+                        if timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                            sock.settimeout(timeout)
+                        if source_address:
+                            sock.bind(source_address)
+                        sock.connect(endpoint)
+                        return sock
+                    except OSError as error:
+                        if sock is not None:
+                            sock.close()
+                        last_error = error
+                if last_error is not None:
+                    raise last_error
+                raise OSError('getaddrinfo returns an empty list')
+
+    def _tunnel(self):
+        with _phase('proxy_tunnel'):
+            super()._tunnel()
+
+    def connect(self):
+        event = _event.get()
+        if event is not None:
+            event['target'] = 'proxy' if self._tunnel_host else 'origin'
+        try:
+            with _phase('connect_tls'):
+                HTTPConnection.connect(self)
+                with _phase('tls_setup'):
+                    self.sock = self._context.wrap_socket(
+                        self.sock, server_hostname=self._tunnel_host or self.host,
+                        do_handshake_on_connect=False)
+                    with _phase('tls'):
+                        self.sock.do_handshake()
+        except BaseException:
+            if self.sock is not None:
+                self.sock.close()
+                self.sock = None
+            raise
+        finally:
+            if event is not None and 'tls_setup_ms' in event:
+                # Keep the original aggregate, including setup outside wrap_socket.
+                event['tls_setup_ms'] = max(0, event['connect_tls_ms'] - event['dns_tcp_ms']
+                                            - event.get('proxy_tunnel_ms', 0))
         if event is not None:
             event['phase'] = 'send'
 

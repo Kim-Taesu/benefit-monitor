@@ -193,6 +193,7 @@ jobs:
           from pathlib import Path
           data = json.loads(Path("delivery/public/briefing.json").read_text())
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+              stream.write(f"수집 실행 {os.environ['GITHUB_RUN_ID']} · 코드 {os.environ['GITHUB_SHA']} · 수집 시각 {data.get('source_report_at') or '-'}\n")
               stream.write(f"Public briefing status: **{data['status']}**\n")
               stream.write(f"Generated: {data['generated_at']}\n")
               stream.write(f"Verified public items: {len(data['items'])}\n")
